@@ -34,7 +34,7 @@ repo-clean-worktree-checkpoint:
 	node scripts/repo.mjs clean-worktree-checkpoint
 
 repo-commit:
-	node scripts/repo.mjs commit
+	node scripts/repo.mjs commit "$(MESSAGE)"
 
 repo-fetch:
 	node scripts/repo.mjs fetch
@@ -92,6 +92,23 @@ benchmark-goose-sort:
 	bun scripts/benchmark-all.mjs goose-sort sort
 
 .PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-v-refresh benchmark-v-refresh-assoc benchmark-v-refresh-assoc-small benchmark-v-verify benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
+
+.PHONY: wsbench-goose-fetch wsbench-goose-liburing wsbench-goose-check wsbench-goose-build wsbench-goose-test
+
+wsbench-goose-fetch:
+	bun scripts/wsbench-goose.mjs fetch
+
+wsbench-goose-liburing:
+	bun scripts/wsbench-goose.mjs liburing
+
+wsbench-goose-check:
+	bun scripts/wsbench-goose.mjs check
+
+wsbench-goose-build:
+	bun scripts/wsbench-goose.mjs build
+
+wsbench-goose-test:
+	bun scripts/wsbench-goose.mjs test
 
 benchmark-verify:
 	bun scripts/benchmark-verify.mjs $(WORKLOAD)

@@ -46,6 +46,9 @@ const allowed = [
   'scripts/repo.mjs',
   'sort/sort.goose',
   'str-comb/str-comb.goose',
+  'scripts/wsbench-goose.mjs',
+  'wsbench/README.md',
+  'wsbench/goose-ws-server.goose',
   'wsbench/go.sum',
 ];
 const gooseMoves = [

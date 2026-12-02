@@ -1,12 +1,12 @@
 
 # Simple Echo WebSocket Benchmark
 
-This is a simple echo websocket benchmark, bun/nodejs (uwebsocket) vs go+nbio. 
+This is a simple echo WebSocket benchmark for Bun/Node.js (uWebSockets), Go (nbio), and Goose (goose-http).
 
 benchmark plan:
-- 10k connection
-- echo something every 10ms
-- print the rps
+- 10,000 clients
+- each client sends one binary message and one text message, then sleeps for 100 ms
+- print cumulative requests per second (RPS) and latency
 
 ## setup
 
@@ -22,6 +22,14 @@ bun bun-ws.js
 # node
 bun install uNetworking/uWebSockets.js#v20.27.0
 node node-uws.js
+
+# goose (Goose compiler v2026.4; latest goose-http release)
+make goose-toolchain
+make wsbench-goose-fetch
+make wsbench-goose-liburing # stages liburing-dev under /tmp; no system install
+make wsbench-goose-check
+make wsbench-goose-build
+make wsbench-goose-test # text/binary smoke test, then a bounded 10,000-client run
 
 # benchmark
 go run go-gorilla-client.go localhost:8888
@@ -82,6 +90,29 @@ rps: 114449.91 avg/max latency = 72.62ms/295.33ms elapsed 10.3
 59 MB RAM
 1.0 core usage
 ```
+
+## Goose result (2026-12-03)
+
+Implementation: [Goose v2026.4](https://github.com/aardappel/goose/releases/tag/v2026.4), [goose-http v0.5.10](https://github.com/kaitk/goose-http/releases/tag/v0.5.10) at commit `375a334636acabe194084e6a9a53090f28cd67e0`, and [goose-hash v0.0.4](https://github.com/kaitk/goose-hash/tree/v0.0.4) at commit `ab31df5c62681a76673ae69cb28a2b6f95ba4422`. The compiler reported runtime `dce889723a23`; the C compiler was GCC 13.3.0. The load client was Go 1.26.10 with Gorilla WebSocket v1.5.3.
+
+The server uses `http::serve`, binds only to `127.0.0.1:8888`, and allows 10,000 connections per worker. Goose HTTP uses io_uring when the host allows it and falls back to its ring emulation otherwise; this run did not require or record which path the host selected. The library describes itself as experimental, so expect its API to change between releases.
+
+`make wsbench-goose-test` first checks text and binary echo, then starts the existing Gorilla client with 10,000 goroutines for 13 seconds. The test collects the last five of 12 one-second cumulative samples. The final run reports 188,901.43 mean RPS, 1.33 ms mean cumulative latency, and 430.04 ms maximum latency observed. The Goose server peaked at 47.5 MiB RSS and averaged 3.23 CPU cores. RSS for the server and client is watched together; the run stops if their combined RSS passes 32 GiB. This result is a single run on this host; the older Go/Bun/Node figures above were retained as historical results.
+
+| Elapsed | Cumulative RPS | Cumulative average latency | Maximum latency observed |
+| ---: | ---: | ---: | ---: |
+| 1.3 s | 146,665.52 | 4.28 ms | 430.04 ms |
+| 2.3 s | 167,146.37 | 2.63 ms | 430.04 ms |
+| 3.3 s | 175,537.17 | 2.13 ms | 430.04 ms |
+| 4.3 s | 180,260.60 | 1.79 ms | 430.04 ms |
+| 5.3 s | 183,752.35 | 1.55 ms | 430.04 ms |
+| 6.3 s | 185,919.87 | 1.39 ms | 430.04 ms |
+| 7.3 s | 186,832.22 | 1.47 ms | 430.04 ms |
+| 8.3 s | 187,549.02 | 1.41 ms | 430.04 ms |
+| 9.3 s | 188,239.23 | 1.38 ms | 430.04 ms |
+| 10.3 s | 189,021.02 | 1.33 ms | 430.04 ms |
+| 11.3 s | 189,583.88 | 1.29 ms | 430.04 ms |
+| 12.3 s | 190,114.01 | 1.26 ms | 430.04 ms |
 
 
 
