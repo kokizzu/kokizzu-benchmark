@@ -10,6 +10,8 @@ const allowed = [
   'README.md',
   'assoc/assoc.goose',
   'assoc/assoc-hat-trie.goose',
+  'assoc/go-cornelkhashmap/hashmap.go',
+  'assoc/go.mod',
   'assoc/object.js',
   'assoc/judy.cpp',
   'assoc/map.v',
@@ -274,6 +276,21 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Report stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged report paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-cornelk-removal') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage Cornelk removal with pre-existing staged changes');
+  const names = [
+    'Makefile',
+    'README.md',
+    'assoc/go-cornelkhashmap/hashmap.go',
+    'assoc/go.mod',
+    'scripts/benchmark-dependencies.mjs',
+    'scripts/repo.mjs',
+  ];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Cornelk stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Cornelk removal paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {

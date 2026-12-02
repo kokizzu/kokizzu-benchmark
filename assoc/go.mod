@@ -4,7 +4,6 @@ go 1.20
 
 require (
 	github.com/alphadose/haxmap v1.2.0
-	github.com/cornelk/hashmap v1.0.8
 	github.com/dolthub/swiss v0.1.0
 )
 

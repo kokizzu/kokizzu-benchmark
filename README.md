@@ -16,7 +16,7 @@ For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
 
-Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process 3 times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
+Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process 3 times, with a 60-second limit per sample; samples that exceed it are listed as not measured. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
 
 The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal are installed from upstream checksum-verified archives under the user account without sudo, with command links in `~/go/bin`. Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
 
@@ -55,12 +55,9 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) |  |
 
 <details>
-<summary>Not measured (2)</summary>
+<summary>Not measured (1)</summary>
 
-- JavaScript / Bun · object map: Command exited with non-zero status 124
-CPU: 594.87s	Real: 600.34s	RAM: 3228728KB
- (sample 1)
-- Go · hash map: Command exited with non-zero status 124
+- JavaScript / Bun · object map: previous run exceeded the 10-minute limit; not retried under the 60-second sample cap
 
 </details>
 

@@ -11,7 +11,6 @@ const sumPath = path.join(assocDir, 'go.sum');
 const mode = process.argv[2];
 const pinned = new Map([
   ['github.com/alphadose/haxmap', 'v1.2.0'],
-  ['github.com/cornelk/hashmap', 'v1.0.8'],
   ['github.com/dolthub/swiss', 'v0.1.0'],
   ['github.com/dolthub/maphash', 'v0.0.0-20221220182448-74e1e1ea1577'],
 ]);
