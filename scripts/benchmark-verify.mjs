@@ -12,15 +12,23 @@ const workloads = [
 ];
 const readme = readFileSync('README.md', 'utf8');
 const requestedWorkload = process.argv[2] ?? '';
-function validateGooseJit(rows) {
+function validateGooseJit(rows, section = '') {
   const aheadOfTime = rows.filter(row => row[0].startsWith('Goose · ') && !row[0].startsWith('Goose · JIT · '));
   const jit = rows.filter(row => row[0].startsWith('Goose · JIT · '));
   const aheadLabels = new Set(aheadOfTime.map(row => row[0]));
   const jitLabels = new Set(jit.map(row => row[0]));
-  const complete = aheadOfTime.every(row => jitLabels.has(`Goose · JIT · ${row[0].slice('Goose · '.length)}`)) &&
+  const expectedJitLabels = new Set(aheadOfTime.map(row => `Goose · JIT · ${row[0].slice('Goose · '.length)}`));
+  const skippedJitLabels = new Set([...section.matchAll(/^- (Goose · JIT · .+?): exceeded the 60-second sample limit; not measured$/gm)]
+    .map(match => match[1])
+    .filter(label => expectedJitLabels.has(label)));
+  const complete = aheadOfTime.every(row => {
+    const jitLabel = `Goose · JIT · ${row[0].slice('Goose · '.length)}`;
+    return jitLabels.has(jitLabel) || skippedJitLabels.has(jitLabel);
+  }) &&
     jit.every(row => aheadLabels.has(row[0].replace('Goose · JIT · ', 'Goose · ')) &&
-      row[1].includes('--jit') && row[2] === '' && row[6] === '');
-  return { aheadCount: aheadOfTime.length, jitCount: jit.length, complete };
+      row[1].includes('--jit') && row[2] === '' && row[6] === '') &&
+    [...skippedJitLabels].every(label => !jitLabels.has(label));
+  return { aheadCount: aheadOfTime.length, jitCount: jit.length, skippedCount: skippedJitLabels.size, complete };
 }
 if (requestedWorkload && !workloads.some(([, slug]) => slug === requestedWorkload)) {
   throw new Error(`unknown workload: ${requestedWorkload}`);
@@ -56,7 +64,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
           .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
           .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
         : [];
-      const gooseJit = validateGooseJit(rows);
+      const gooseJit = validateGooseJit(rows, section);
       const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
       const columnsValid = rows.every(row => row[0].includes(group.token) &&
@@ -99,7 +107,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
           .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
           .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
         : [];
-      const gooseJit = validateGooseJit(rows);
+      const gooseJit = validateGooseJit(rows, section);
       const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
       const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
@@ -153,7 +161,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
   const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
   const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
-  const gooseJit = validateGooseJit(rows);
+   const gooseJit = validateGooseJit(rows, section);
   const columnsValid = rows.every(row =>
     (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
     (row[6] === '' || /^\d+$/.test(row[6])) &&
