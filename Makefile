@@ -85,7 +85,7 @@ benchmark-goose-hat-trie:
 benchmark-goose-sort:
 	bun scripts/benchmark-all.mjs goose-sort sort
 
-.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify
+.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
 
 benchmark-verify:
 	bun scripts/benchmark-verify.mjs $(WORKLOAD)
@@ -131,3 +131,39 @@ benchmark-install-toolchains:
 
 benchmark-toolchains-verify:
 	bun scripts/benchmark-toolchains.mjs verify
+
+benchmark-checkpoint-assoc:
+	bun scripts/benchmark-checkpoint.mjs assoc
+
+benchmark-checkpoint-assoc-small:
+	bun scripts/benchmark-checkpoint.mjs assoc-small
+
+benchmark-checkpoint-num-comb:
+	bun scripts/benchmark-checkpoint.mjs num-comb
+
+benchmark-checkpoint-prime:
+	bun scripts/benchmark-checkpoint.mjs prime
+
+benchmark-checkpoint-sort:
+	bun scripts/benchmark-checkpoint.mjs sort
+
+benchmark-checkpoint-str-comb:
+	bun scripts/benchmark-checkpoint.mjs str-comb
+
+benchmark-verify-assoc:
+	bun scripts/benchmark-verify.mjs assoc
+
+benchmark-verify-assoc-small:
+	bun scripts/benchmark-verify.mjs assoc-small
+
+benchmark-verify-num-comb:
+	bun scripts/benchmark-verify.mjs num-comb
+
+benchmark-verify-prime:
+	bun scripts/benchmark-verify.mjs prime
+
+benchmark-verify-sort:
+	bun scripts/benchmark-verify.mjs sort
+
+benchmark-verify-str-comb:
+	bun scripts/benchmark-verify.mjs str-comb

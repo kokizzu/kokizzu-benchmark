@@ -34,6 +34,7 @@ const allowed = [
   'scripts/benchmark-all.mjs',
   'scripts/benchmark-audit.mjs',
   'scripts/benchmark-dependencies.mjs',
+  'scripts/benchmark-checkpoint.mjs',
   'scripts/benchmark-goose-check.mjs',
   'scripts/benchmark-status.mjs',
   'scripts/benchmark-toolchains.mjs',

@@ -75,7 +75,9 @@ for (const name of fs.readdirSync(path.join(root, 'prime')).filter((entry) => /\
 
 const syntax = spawnSync(process.execPath, ['--check', path.join(root, 'scripts', 'benchmark-all.mjs')], { encoding: 'utf8' });
 if (syntax.status !== 0) throw new Error(`benchmark runner syntax check failed: ${syntax.stderr ?? syntax.stdout ?? ''}`);
-process.stdout.write('\nBenchmark runner syntax: ok\n');
+const checkpointSyntax = spawnSync(process.execPath, ['--check', path.join(root, 'scripts', 'benchmark-checkpoint.mjs')], { encoding: 'utf8' });
+if (checkpointSyntax.status !== 0) throw new Error(`benchmark checkpoint syntax check failed: ${checkpointSyntax.stderr ?? checkpointSyntax.stdout ?? ''}`);
+process.stdout.write('\nBenchmark runner and workload checkpoint syntax: ok\n');
 if (firstLine('bun', ['--version']) !== 'not installed') {
   const bunSmoke = spawnSync('bun', ['-e', 'globalThis.print ??= function() {}; require("node:path");'], { encoding: 'utf8' });
   if (bunSmoke.status !== 0) throw new Error('Bun eval/require shim check failed: ' + (bunSmoke.stderr ?? bunSmoke.stdout ?? ''));

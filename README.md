@@ -16,8 +16,7 @@ For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
 Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process 3 times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
-The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal can be installed from upstream checksum-verified archives into the user account without sudo. Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
-Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in source variants are listed under “Not measured” where present.
+The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal are installed from upstream checksum-verified archives under the user account without sudo, with command links in `~/go/bin`. Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
 ### Associative map
 
 12,000,000 entries (the large associative-map workload).
@@ -27,35 +26,36 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
+| V · built-in map | V 0.5.2 ca8db7c | 17.689 | 4.000 (3.950–4.070) | 3.930 (3.900–4.000) | 2.93 (2.93–2.93) | 771 |
+| Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.308 | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) |  |
-| Java · hash map | javac 21.0.13.1 |  | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 4 |
-| C++ / GCC · Cedar trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 13.680 (13.650–13.780) | 13.060 (13.000–13.140) | 725.58 (725.35–725.65) | 32 |
-| Go · swiss | go version go1.26.4 linux/amd64 |  | 15.060 (14.820–16.970) | 15.870 (15.620–17.630) | 1780.72 (1780.67–1781.80) | 2387 |
-| C++ / GCC · HAT-trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 15.780 (15.770–15.870) | 15.400 (15.390–15.500) | 551.05 (550.77–551.51) | 36 |
-| Go · built-in map | go version go1.26.4 linux/amd64 |  | 21.450 (18.690–23.390) | 24.280 (22.150–26.270) | 1691.48 (1689.13–1693.04) | 2349 |
-| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 22.440 (22.000–23.250) | 20.570 (20.220–21.320) | 2749.86 (2749.82–2750.20) | 17 |
-| C++ / GCC · unordered map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 23.130 (22.810–23.780) | 21.970 (21.580–22.620) | 1613.23 (1612.82–1613.36) | 24 |
+| Java · hash map | javac 21.0.13.1 | 1.222 | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 4 |
+| C++ / GCC · Cedar trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.889 | 13.680 (13.650–13.780) | 13.060 (13.000–13.140) | 725.58 (725.35–725.65) | 32 |
+| Go · swiss | go version go1.26.4 linux/amd64 | 1.192 | 15.060 (14.820–16.970) | 15.870 (15.620–17.630) | 1780.72 (1780.67–1781.80) | 2387 |
+| C++ / GCC · HAT-trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.856 | 15.780 (15.770–15.870) | 15.400 (15.390–15.500) | 551.05 (550.77–551.51) | 36 |
+| Crystal · hash map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 12.123 | 19.710 (17.900–22.410) | 22.260 (20.650–24.050) | 2314.46 (2314.46–2322.17) | 1314 |
+| Go · built-in map | go version go1.26.4 linux/amd64 | 0.768 | 21.450 (18.690–23.390) | 24.280 (22.150–26.270) | 1691.48 (1689.13–1693.04) | 2349 |
+| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.376 | 22.440 (22.000–23.250) | 20.570 (20.220–21.320) | 2749.86 (2749.82–2750.20) | 17 |
+| C++ / GCC · unordered map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.905 | 23.130 (22.810–23.780) | 21.970 (21.580–22.620) | 1613.23 (1612.82–1613.36) | 24 |
 | Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 25.540 (25.400–27.180) | 22.010 (21.980–23.300) | 3025.57 (3025.29–3025.79) |  |
-| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) |  | 27.820 (27.670–28.470) | 26.050 (26.040–26.740) | 2749.76 (2749.39–2750.04) | 12 |
-| Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 27.880 (26.560–31.420) | 27.260 (26.110–30.420) | 1925.16 (1923.12–1931.95) | 5836 |
-| Go · haxmap | go version go1.26.4 linux/amd64 |  | 31.150 (29.920–31.690) | 45.130 (44.800–45.810) | 2103.07 (2090.52–2206.61) | 2394 |
-| C++ / GCC · built-in map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 34.920 (34.900–35.470) | 33.730 (33.680–34.270) | 1782.00 (1781.95–1782.81) | 23 |
-| Java · tree map | javac 21.0.13.1 |  | 36.230 (35.950–37.030) | 67.190 (60.290–68.620) | 3984.14 (3640.44–4025.36) | 4 |
+| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 0.068 | 27.820 (27.670–28.470) | 26.050 (26.040–26.740) | 2749.76 (2749.39–2750.04) | 12 |
+| Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 15.920 | 27.880 (26.560–31.420) | 27.260 (26.110–30.420) | 1925.16 (1923.12–1931.95) | 5836 |
+| Goose · HAT-trie | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.274 | 30.330 (23.950–37.820) | 29.150 (22.940–36.370) | 1171.83 (1171.08–1171.83) | 82 |
+| Go · haxmap | go version go1.26.4 linux/amd64 | 1.051 | 31.150 (29.920–31.690) | 45.130 (44.800–45.810) | 2103.07 (2090.52–2206.61) | 2394 |
+| C++ / GCC · built-in map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.580 | 34.920 (34.900–35.470) | 33.730 (33.680–34.270) | 1782.00 (1781.95–1782.81) | 23 |
+| Java · tree map | javac 21.0.13.1 | 0.646 | 36.230 (35.950–37.030) | 67.190 (60.290–68.620) | 3984.14 (3640.44–4025.36) | 4 |
+| Julia · dict | julia version 1.13.4 |  | 36.410 (35.580–43.990) | 33.770 (32.860–39.840) | 3569.80 (3502.73–3645.39) |  |
+| Nim · table | Nim Compiler Version 2.4.2 [Linux: amd64] | 2.366 | 37.230 (33.970–40.040) | 32.660 (30.080–35.580) | 4102.05 (4102.05–4103.80) | 87 |
 | Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 48.920 (47.780–49.720) | 46.670 (45.570–47.520) | 2193.80 (2193.42–2193.88) |  |
 | Python / CPython · dictionary | Python 3.12.3 |  | 52.370 (51.840–58.660) | 49.980 (49.420–54.890) | 3158.61 (3157.93–3158.62) |  |
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) |  |
 
 <details>
-<summary>Not measured (7)</summary>
+<summary>Not measured (3)</summary>
 
 - Go · hash map: Command terminated by signal 15
 - C++ / GCC · Judy array: sample 1 exited 134: assoc-assoc-judy.cpp-bin: /home/kyz/go/src/kokizzu-benchmark/assoc/deps/judySArray.h:1814: bool judySArray<JudyValue>::insert(const char*, JudyValue, unsigned int) [with JudyValue = double]: Assertion `value != 0' failed. | Command terminat
-- V · built-in map: v (exit 1): builder error:  | ================== | C error. This should never happen. |
-- Julia · dict: julia is not installed
-- Crystal · hash map: crystal is not installed
 - JavaScript / Bun · object map: completed in under 5 ms; omitted as an incomplete or no-op workload
-- Nim · table: nim is not installed
 
 </details>
 ### Associative map (small)
