@@ -30,7 +30,7 @@ const tools = [
     url: `https://github.com/crystal-lang/crystal/releases/download/1.22.3/${crystalArchive}`,
     apiUrl: 'https://api.github.com/repos/crystal-lang/crystal/releases/tags/1.22.3',
     assetName: crystalArchive,
-    binary: ['bin', 'crystal'], args: ['--version'],
+    binary: ['bin', 'crystal'], args: ['version'], stripComponents: 2,
   },
 ];
 
@@ -76,8 +76,14 @@ function inspectVCheckout() {
 
 function currentVersion(tool, binaryPath) {
   if (!existsSync(binaryPath)) return null;
-  const output = run(binaryPath, tool.args);
-  return output.split(/\r?\n/)[0].trim();
+  const result = spawnSync(binaryPath, tool.args, { encoding: 'utf8', timeout: 10_000 });
+  if (result.error || result.status !== 0) {
+    throw new Error(`${binaryPath} ${tool.args.join(' ')} failed: ${result.error?.message ?? result.stderr ?? result.stdout ?? `exit ${result.status}`}`);
+  }
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+  const reported = output.split(/\r?\n/).find(Boolean)?.trim() ?? null;
+  if (!reported) throw new Error(`${binaryPath} ${tool.args.join(' ')} exited ${result.status} without version output (signal=${result.signal ?? 'none'}, stdout=${JSON.stringify(result.stdout ?? '')}, stderr=${JSON.stringify(result.stderr ?? '')})`);
+  return reported;
 }
 
 async function getExpectedDigest(tool) {
@@ -146,8 +152,13 @@ async function installTool(tool) {
     const actual = createHash('sha256').update(readFileSync(archivePath)).digest('hex');
     if (actual !== expected) throw new Error(`${tool.name} archive SHA-256 mismatch: expected ${expected}, got ${actual}`);
     const compressionFlag = tool.archive.endsWith('.xz') ? '-xJf' : '-xzf';
-    run('/usr/bin/tar', [compressionFlag, archivePath, '-C', stage, '--strip-components=1']);
+    run('/usr/bin/tar', [compressionFlag, archivePath, '-C', stage, `--strip-components=${tool.stripComponents ?? 1}`]);
     const stagedBinary = path.join(stage, ...tool.binary);
+    if (!existsSync(stagedBinary)) {
+      const listFlag = tool.archive.endsWith('.xz') ? '-tJf' : '-tzf';
+      const entries = run('/usr/bin/tar', [listFlag, archivePath]).split(/\r?\n/).filter(Boolean).slice(0, 30);
+      throw new Error(`${tool.name} archive does not contain expected ${tool.binary.join('/')}; first entries: ${entries.join(', ')}`);
+    }
     const reported = currentVersion(tool, stagedBinary);
     if (!reported?.includes(tool.version)) throw new Error(`${tool.name} version check failed: ${reported ?? 'no version output'}`);
     renameSync(stage, destination);
