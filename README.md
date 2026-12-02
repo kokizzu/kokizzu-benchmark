@@ -134,6 +134,7 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Go · bigint | go version go1.26.4 linux/amd64 | 0.995 | 0.020 (0.010–0.020) | 0.010 (0.010–0.010) | 5.84 (5.36–6.59) | 2559 |
+| Dart · bigint | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 3.351 | 0.030 (0.030–0.030) | 0.020 (0.020–0.020) | 18.96 (18.46–19.09) | 5876 |
 | C / GCC · bigint | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.156 | 0.050 (0.050–0.050) | 0.050 (0.050–0.050) | 1.82 (1.81–1.82) | 21 |
 | C++ / GCC · bigint | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.191 | 0.050 (0.050–0.050) | 0.050 (0.040–0.050) | 1.82 (1.82–1.82) | 21 |
 | Python / CPython · bigint | Python 3.12.3 |  | 0.050 (0.040–0.060) | 0.040 (0.030–0.050) | 10.44 (10.19–10.72) |  |
