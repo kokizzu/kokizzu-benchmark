@@ -100,29 +100,23 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · Numeric comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.450 (0.410–0.500) | 0.400 (0.370–0.450) | 77.33 (77.14–77.33) | 78 |
-| Go · comb sort | go version go1.26.4 linux/amd64 |  | 0.520 (0.520–0.540) | 0.480 (0.470–0.500) | 78.76 (77.70–79.01) | 2342 |
-| Rust · comb sort | rustc 1.93.1 (01f6ddf75 2026-02-11) |  | 0.530 (0.530–0.540) | 0.490 (0.490–0.500) | 77.38 (77.18–77.43) | 3803 |
+| Go · comb sort | go version go1.26.4 linux/amd64 | 0.841 | 0.520 (0.520–0.540) | 0.480 (0.470–0.500) | 78.76 (77.70–79.01) | 2342 |
+| Rust · comb sort | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.589 | 0.530 (0.530–0.540) | 0.490 (0.490–0.500) | 77.38 (77.18–77.43) | 3803 |
 | JavaScript / Bun · comb sort | 1.0.6 |  | 0.540 (0.540–0.630) | 0.500 (0.490–0.590) | 121.36 (121.29–121.45) |  |
-| C++ / GCC · comb sort | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.560 (0.550–0.600) | 0.510 (0.500–0.560) | 78.75 (78.75–78.75) | 16 |
-| C / GCC · comb sort | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.630 (0.620–0.640) | 0.580 (0.570–0.600) | 76.58 (76.30–77.05) | 16 |
-| Java · comb sort | javac 21.0.13.1 |  | 0.670 (0.640–0.680) | 0.620 (0.590–0.630) | 115.03 (113.83–115.90) | 1 |
-| C / TCC · comb sort | tcc version 0.9.27 (x86_64 Linux) |  | 1.100 (1.010–1.200) | 1.050 (0.970–1.160) | 77.07 (76.34–77.34) | 4 |
-| Dart · comb sort | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 1.410 (1.400–1.430) | 1.360 (1.340–1.390) | 85.91 (84.65–86.50) | 5813 |
+| C++ / GCC · comb sort | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.099 | 0.560 (0.550–0.600) | 0.510 (0.500–0.560) | 78.75 (78.75–78.75) | 16 |
+| C / GCC · comb sort | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.057 | 0.630 (0.620–0.640) | 0.580 (0.570–0.600) | 76.58 (76.30–77.05) | 16 |
+| Crystal · comb sort | Crystal 1.22.3 [3462c0774] (2026-11-13) | 10.316 | 0.650 (0.640–0.690) | 0.560 (0.550–0.580) | 134.06 (125.55–134.42) | 1294 |
+| Java · comb sort | javac 21.0.13.1 | 0.413 | 0.670 (0.640–0.680) | 0.620 (0.590–0.630) | 115.03 (113.83–115.90) | 1 |
+| Nim · comb sort | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.341 | 0.820 (0.780–0.820) | 0.760 (0.720–0.770) | 76.80 (76.30–77.05) | 73 |
+| Julia · comb sort | julia version 1.13.4 |  | 0.970 (0.970–0.970) | 1.930 (1.900–1.990) | 294.61 (292.86–294.84) |  |
+| C / TCC · comb sort | tcc version 0.9.27 (x86_64 Linux) | 0.006 | 1.100 (1.010–1.200) | 1.050 (0.970–1.160) | 77.07 (76.34–77.34) | 4 |
+| Dart · comb sort | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.788 | 1.410 (1.400–1.430) | 1.360 (1.340–1.390) | 85.91 (84.65–86.50) | 5813 |
 | Python / PyPy · comb sort | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.240 (2.200–2.240) | 2.170 (2.140–2.180) | 133.63 (131.81–133.92) |  |
+| V · comb sort | V 0.5.2 ca8db7c | 0.331 | 2.250 (2.250–2.430) | 2.180 (2.180–2.340) | 78.43 (78.19–78.93) | 771 |
 | Lua / LuaJIT · comb sort | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.520 (3.420–3.550) | 3.410 (3.320–3.440) | 129.41 (129.16–130.43) |  |
 | PHP · comb sort | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 7.900 (7.870–8.030) | 7.750 (7.720–7.860) | 170.14 (169.32–170.22) |  |
 | Python / CPython · comb sort | Python 3.12.3 |  | 23.910 (23.720–24.070) | 23.540 (23.360–23.710) | 390.68 (390.26–392.04) |  |
 | Ruby · comb sort | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 27.520 (27.430–27.820) | 27.280 (27.190–27.580) | 96.53 (95.78–97.07) |  |
-
-<details>
-<summary>Not measured (4)</summary>
-
-- V · comb sort: v (exit 1): builder error:  | ================== | C error. This should never happen. |
-- Crystal · comb sort: crystal is not installed
-- Julia · comb sort: julia is not installed
-- Nim · comb sort: nim is not installed
-
-</details>
 ### Prime generation
 
 Odd-candidate search through the first prime above 9,999,999.
