@@ -11,12 +11,12 @@ const repetitions = 3;
 const sampleTimeoutMs = 60 * 1000;
 const addressSpaceLimitBytes = 32 * 1024 ** 3;
 const limitCommand = '/usr/bin/prlimit';
-const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v']);
+const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb']);
 const versionCommands = {
   gcc: ['--version'], 'g++': ['--version'], go: ['version'], javac: ['-version'], java: ['--version'],
   bun: ['--version'], node: ['--version'], pypy: ['--version'], python3: ['--version'], luajit: ['-v'], ruby: ['--version'],
   php: ['--version'], julia: ['--version'], v: ['-version'], nim: ['--version'], crystal: ['--version'],
-  dart: ['--version'], tcc: ['--version'], rustc: ['--version'],
+  dart: ['--version'], tcc: ['--version'], rustc: ['--version'], dotnet: ['--version'],
 };
 const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
@@ -60,6 +60,7 @@ for (const userBin of userBins) {
 }
 const chartsDir = path.join(root, 'benchmarks', 'charts');
 const installed = new Map();
+let dotnetSdkVersion = null;
 const results = [];
 const skipped = [];
 const failed = [];
@@ -78,7 +79,17 @@ function probe(command, args) {
 }
 
 function installVersions() {
-  for (const [command, args] of Object.entries(versionCommands)) installed.set(command, probe(command, args));
+  for (const [command, args] of Object.entries(versionCommands)) {
+    if (command === 'dotnet') continue;
+    installed.set(command, probe(command, args));
+  }
+  const dotnetSdks = spawnSync('dotnet', ['--list-sdks'], { encoding: 'utf8', timeout: 5000, env: offlineEnv });
+  dotnetSdkVersion = dotnetSdks.error || dotnetSdks.status !== 0 ? null : (dotnetSdks.stdout ?? '').split(/\r?\n/)
+    .map((line) => line.trim().match(/^(\d+\.\d+\.\d+(?:-[\w.-]+)?)/)?.[1])
+    .filter((version) => version?.startsWith('11.'))
+    .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }))
+    .at(-1) ?? null;
+  installed.set('dotnet', dotnetSdkVersion ? `dotnet SDK ${dotnetSdkVersion}` : null);
 }
 
 function commandResult(command, args, cwd, extra = {}) {
@@ -138,6 +149,21 @@ function buildPlans(workload, sourcePath, relativePath) {
     add({ suffix: 'C / TCC', command: 'tcc', compileArgs: [sourcePath, '-o', `${artifact}-tcc`], runCommand: `${artifact}-tcc`, runArgs: [], binary: `${artifact}-tcc`, cwd: directory });
   } else if (extension === '.cpp' || extension === '.cc') {
     add({ suffix: 'C++ / GCC', command: 'g++', compileArgs: ['-O2', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+  } else if (extension === '.cs' || extension === '.vb') {
+    const projectDir = `${artifact}-project`;
+    const outputDir = `${artifact}-output`;
+    const assembly = path.join(outputDir, 'PrimeBench.dll');
+    const language = extension === '.cs' ? 'C#' : 'Visual Basic';
+    add({
+      suffix: language,
+      command: 'dotnet',
+      dotnetProject: { sourcePath, projectDir, outputDir, assembly, sdkVersion: dotnetSdkVersion, language },
+      runEnv: { DOTNET_GCHeapHardLimit: '0x40000000', DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_NOLOGO: '1' },
+      runCommand: 'dotnet',
+      runArgs: [assembly],
+      binary: assembly,
+      cwd: projectDir,
+    });
   } else if (extension === '.go') {
     const isAssocModulePackage = relativePath.startsWith('assoc/go-');
     const buildCwd = isAssocModulePackage ? path.join(root, 'assoc') : directory;
@@ -294,7 +320,7 @@ function expectedWorkloadOutput(workload) {
 async function measure(plan, expected = undefined) {
   const compilerVersion = plan.compilerLabel ?? installed.get(plan.command);
   if (!compilerVersion) {
-    skipped.push({ workload: plan.workload, implementation: resultLabel(plan), reason: `${plan.command} is not installed` });
+    skipped.push({ workload: plan.workload, implementation: resultLabel(plan), reason: plan.command === 'dotnet' ? '.NET 11 SDK is not installed' : `${plan.command} is not installed` });
     return null;
   }
   const safetyReason = plan.sourcePath ? safeSource(plan.sourcePath) : null;
@@ -306,7 +332,23 @@ async function measure(plan, expected = undefined) {
   try {
     if (plan.classDir) fs.mkdirSync(plan.classDir, { recursive: true });
     let compileSeconds = null;
-    if (plan.compileArgs) {
+    if (plan.dotnetProject) {
+      const { sourcePath, projectDir, outputDir, sdkVersion, language } = plan.dotnetProject;
+      const configFile = path.join(projectDir, 'NuGet.Config');
+      const xmlPath = sourcePath.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+      fs.mkdirSync(projectDir, { recursive: true });
+      fs.writeFileSync(path.join(projectDir, 'global.json'), JSON.stringify({ sdk: { version: sdkVersion, rollForward: 'disable' } }));
+      fs.writeFileSync(configFile, '<configuration><packageSources><clear /></packageSources></configuration>');
+      const projectExtension = language === 'C#' ? 'csproj' : 'vbproj';
+      const generatedProject = path.join(projectDir, `PrimeBench.${projectExtension}`);
+      const languageProperties = language === 'C#' ? '<ImplicitUsings>disable</ImplicitUsings>' : '<RootNamespace></RootNamespace>';
+      fs.writeFileSync(generatedProject, `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><AssemblyName>PrimeBench</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NuGetAudit>false</NuGetAudit>${languageProperties}</PropertyGroup><ItemGroup><Compile Include="${xmlPath}" /></ItemGroup></Project>`);
+      const dotnetEnv = { ...offlineEnv, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_NOLOGO: '1', DOTNET_GCHeapHardLimit: '0x40000000', DOTNET_CLI_HOME: projectDir, NUGET_PACKAGES: path.join(projectDir, '.nuget') };
+      const compileStarted = performance.now();
+      commandResult('dotnet', ['restore', generatedProject, '--configfile', configFile, '--ignore-failed-sources', '--verbosity', 'quiet'], projectDir, { env: dotnetEnv });
+      commandResult('dotnet', ['build', generatedProject, '--configuration', 'Release', '--no-restore', '--output', outputDir, '--nologo', '--verbosity', 'quiet', '--disable-build-servers'], projectDir, { env: dotnetEnv });
+      compileSeconds = (performance.now() - compileStarted) / 1000;
+    } else if (plan.compileArgs) {
       const compileStarted = performance.now();
       commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
       compileSeconds = (performance.now() - compileStarted) / 1000;
@@ -324,7 +366,7 @@ async function measure(plan, expected = undefined) {
         plan.runCommand, ...plan.runArgs,
       ], {
         cwd: plan.cwd,
-        env: offlineEnv,
+        env: { ...offlineEnv, ...(plan.runEnv ?? {}) },
         encoding: 'utf8',
         timeout: sampleTimeoutMs + 10_000,
         maxBuffer: 32 * 1024 * 1024,
@@ -871,7 +913,9 @@ async function main() {
   : ['repair-workload', 'repair-variant'].includes(mode)
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && repairLabels.has(resultLabel(plan)))
    : mode === 'prime-variants'
-     ? mainPlans().filter((plan) => plan.workload === 'prime' && /^prime\/prime[-_]segmented\./.test(plan.relativePath) && !alreadyMeasured(plan))
+     ? mainPlans().filter((plan) => plan.workload === 'prime' &&
+       (/^prime\/prime[-_]segmented\./.test(plan.relativePath) || ['prime/prime.cs', 'prime/prime.vb'].includes(plan.relativePath)) &&
+       !alreadyMeasured(plan))
    : mode === 'timsort'
      ? mainPlans().filter((plan) => plan.workload === 'sort' && Object.values(timsortPaths).includes(plan.relativePath) && (!requestedVariant || plan.relativePath === timsortPaths[requestedVariant]))
     : [];
@@ -944,7 +988,7 @@ async function main() {
        : mode === 'prime-missing'
         ? !invalidPrimeLabels.has(item.implementation)
          : mode === 'prime-variants'
-           ? !(item.workload === 'prime' && (item.implementation.includes('(segmented sieve)') || item.implementation === 'Goose · prime (trial division)'))
+            ? !(item.workload === 'prime' && (item.implementation.includes('(segmented sieve)') || item.implementation === 'Goose · prime (trial division)' || item.implementation.startsWith('C# · prime') || item.implementation.startsWith('Visual Basic · prime')))
       : mode === 'assoc' ? !assocGoLabels.has(item.implementation)
         : mode === 'v' || mode === 'v-refresh' ? !(item.workload === requestedWorkload && item.implementation.startsWith('V ·'))
           : mode === 'toolchains' ? !(item.workload === requestedWorkload && ['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)))

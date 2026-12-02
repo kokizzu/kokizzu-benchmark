@@ -196,6 +196,8 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | JavaScript / Bun · prime | 1.0.6 |  | 0.440 (0.440–0.450) | 0.440 (0.430–0.440) | 54.89 (54.10–55.33) |  |
 | Lua / LuaJIT · prime | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.470 (0.470–0.470) | 0.460 (0.460–0.460) | 10.18 (9.93–10.48) |  |
 | Crystal · prime | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.284 | 0.470 (0.470–0.480) | 0.460 (0.440–0.470) | 12.43 (9.61–12.46) | 1293 |
+| C# · prime | dotnet SDK 11.0.100 | 2.454 | 0.470 (0.450–0.500) | 0.450 (0.430–0.470) | 32.42 (32.23–32.70) | 5 |
+| Visual Basic · prime | dotnet SDK 11.0.100 | 2.342 | 0.470 (0.460–0.480) | 0.450 (0.440–0.460) | 32.30 (32.01–33.51) | 5 |
 | Goose · prime (trial division) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.108 | 0.480 (0.480–0.490) | 0.480 (0.470–0.490) | 3.83 (2.83–3.83) | 78 |
 | Go · prime | go version go1.26.4 linux/amd64 | 0.792 | 0.500 (0.490–0.500) | 0.510 (0.500–0.510) | 22.28 (20.91–22.34) | 2342 |
 | Nim · prime | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.390 | 0.510 (0.500–0.510) | 0.490 (0.490–0.490) | 13.30 (11.84–13.30) | 74 |
@@ -225,6 +227,8 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | Lua / LuaJIT · prime (segmented sieve) | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.030 (0.020–0.030) | 0.020 (0.020–0.020) | 2.66 (2.40–2.70) |  |
 | JavaScript / Bun · prime (segmented sieve) | 1.0.6 |  | 0.040 (0.030–0.040) | 0.050 (0.040–0.050) | 49.80 (49.64–49.98) |  |
 | V · prime (segmented sieve) | V 0.5.2 ca8db7c | 0.255 | 0.040 (0.040–0.040) | 0.030 (0.030–0.040) | 2.42 (2.21–2.46) | 771 |
+| C# · prime (segmented sieve) | dotnet SDK 11.0.100 | 3.200 | 0.040 (0.040–0.040) | 0.030 (0.030–0.030) | 27.36 (27.17–27.91) | 5 |
+| Visual Basic · prime (segmented sieve) | dotnet SDK 11.0.100 | 2.513 | 0.040 (0.040–0.050) | 0.030 (0.020–0.030) | 26.76 (26.29–27.46) | 5 |
 | Java · prime (segmented sieve) | javac 21.0.13.1 | 0.441 | 0.090 (0.080–0.090) | 0.110 (0.100–0.110) | 40.82 (40.33–40.98) | 2 |
 | Python / PyPy · prime (segmented sieve) | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.090 (0.090–0.120) | 0.060 (0.060–0.080) | 60.06 (59.88–60.68) |  |
 | PHP · prime (segmented sieve) | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.190 (0.180–0.210) | 0.180 (0.170–0.200) | 18.02 (17.74–18.41) |  |

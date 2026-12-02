@@ -113,9 +113,11 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
     const comparable = languageSets[0]?.length === languageSets[1]?.length &&
       languageSets[0]?.every((language, index) => language === languageSets[1][index]);
     if (!comparable) console.error('FAIL Prime algorithm groups do not contain the same language implementations');
+    const dotnetLanguagesPresent = ['C#', 'Visual Basic'].every((language) => languageSets[0]?.includes(language));
+    if (!dotnetLanguagesPresent) console.error('FAIL C# and Visual Basic are not both present in the prime tables');
     const gooseDivision = section.includes('| Goose · prime (trial division) |');
     if (!gooseDivision) console.error('FAIL Goose trial-division implementation is missing from the prime report');
-    primeOk &&= comparable && gooseDivision;
+    primeOk &&= comparable && dotnetLanguagesPresent && gooseDivision;
     rowTotal += primeRows;
     ok &&= primeOk;
     continue;

@@ -1,5 +1,7 @@
 const implementationColors = [
   ['Goose ·', '#719c29'],
+  ['C# ·', '#512bd4'],
+  ['Visual Basic ·', '#68217a'],
   ['C++ /', '#416b9b'],
   ['C /', '#587da5'],
   ['Go ·', '#00a3c4'],

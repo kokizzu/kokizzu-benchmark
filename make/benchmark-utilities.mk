@@ -10,6 +10,9 @@ benchmark-prime-missing:
 benchmark-prime-variants:
 	bun scripts/benchmark-all.mjs prime-variants prime
 
+benchmark-dotnet-verify:
+	node scripts/benchmark-dotnet.mjs verify
+
 benchmark-render:
 	bun scripts/benchmark-all.mjs render
 
