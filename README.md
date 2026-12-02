@@ -186,6 +186,7 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 | Julia · comb sort | julia version 1.13.4 |  | 0.970 (0.970–0.970) | 1.930 (1.900–1.990) | 294.61 (292.86–294.84) |  |
 | C / TCC · comb sort | tcc version 0.9.27 (x86_64 Linux) | 0.006 | 1.100 (1.010–1.200) | 1.050 (0.970–1.160) | 77.07 (76.34–77.34) | 4 |
 | Dart · comb sort | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.788 | 1.410 (1.400–1.430) | 1.360 (1.340–1.390) | 85.91 (84.65–86.50) | 5813 |
+| Goose · JIT · Numeric comb sort | Goose v2026.4 --jit (TinyCC) |  | 1.630 (1.630–1.690) | 1.590 (1.560–1.620) | 89.47 (88.67–89.62) |  |
 | Python / PyPy · comb sort | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.240 (2.200–2.240) | 2.170 (2.140–2.180) | 133.63 (131.81–133.92) |  |
 | V · comb sort | V 0.5.2 ca8db7c | 0.331 | 2.250 (2.250–2.430) | 2.180 (2.180–2.340) | 78.43 (78.19–78.93) | 771 |
 | Lua / LuaJIT · comb sort | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.520 (3.420–3.550) | 3.410 (3.320–3.440) | 129.41 (129.16–130.43) |  |
