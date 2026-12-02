@@ -8,6 +8,34 @@ const remoteURL = 'git@github.com:kokizzu/kokizzu-benchmark.git';
 const allowed = [
   'Makefile',
   'README.md',
+  'make/benchmark-parse.mk',
+  'make/benchmark.mk',
+  'make/benchmark-utilities.mk',
+  'make/goose.mk',
+  'make/repo.mk',
+  'make/wsbench.mk',
+  'parse/convert.c',
+  'parse/convert.cpp',
+  'parse/convert.cr',
+  'parse/convert.dart',
+  'parse/convert.go',
+  'parse/convert.goose',
+  'parse/convert.java',
+  'parse/convert.jl',
+  'parse/convert.js',
+  'parse/convert.lua',
+  'parse/convert.nim',
+  'parse/convert.php',
+  'parse/convert.py',
+  'parse/convert.rb',
+  'parse/convert.rs',
+  'parse/convert.v',
+  'parse/data/bigint.tsv',
+  'parse/data/conversions.tsv',
+  'parse/data/manifest.txt',
+  'parse/tools/go.mod',
+  'parse/tools/go.sum',
+  'parse/tools/main.go',
   'assoc/assoc.goose',
   'assoc/assoc-hat-trie.goose',
   'assoc/assoc-cedar-trie.goose',
@@ -35,6 +63,8 @@ const allowed = [
   'benchmarks/charts/sort-200k-memory.svg',
   'benchmarks/charts/str-comb.svg',
   'benchmarks/charts/str-comb-memory.svg',
+  'benchmarks/charts/parse.svg',
+  'benchmarks/charts/parse-memory.svg',
   'assoc-small/map.dart',
   'assoc-small/assoc.goose',
   'assoc-small/object.js',
@@ -48,6 +78,7 @@ const allowed = [
   'ser-deser/README.md',
   'ser-deser/go.sum',
   'scripts/benchmark-all.mjs',
+  'scripts/parse-inputs.mjs',
   'scripts/benchmark-colors.mjs',
   'scripts/benchmark-audit.mjs',
   'scripts/benchmark-dependencies.mjs',
@@ -258,6 +289,31 @@ if (operation === 'state') {
   verifyPrimary();
   git(['add', '-A', '--', ...pathsToStage()]);
   console.log(`Staged ${stagedPaths().length} explicit project paths.`);
+} else if (operation === 'stage-parse') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage parse benchmarks with pre-existing staged changes');
+  const names = [
+    'Makefile',
+    'README.md',
+    'make/benchmark-parse.mk',
+    'make/benchmark.mk',
+    'make/benchmark-utilities.mk',
+    'make/goose.mk',
+    'make/repo.mk',
+    'make/wsbench.mk',
+    'parse/convert.c', 'parse/convert.cpp', 'parse/convert.cr', 'parse/convert.dart',
+    'parse/convert.go', 'parse/convert.goose', 'parse/convert.java', 'parse/convert.jl',
+    'parse/convert.js', 'parse/convert.lua', 'parse/convert.nim', 'parse/convert.php',
+    'parse/convert.py', 'parse/convert.rb', 'parse/convert.rs', 'parse/convert.v',
+    'parse/data/bigint.tsv', 'parse/data/conversions.tsv', 'parse/data/manifest.txt',
+    'parse/tools/go.mod', 'parse/tools/go.sum', 'parse/tools/main.go',
+    'benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg',
+    'scripts/benchmark-all.mjs', 'scripts/parse-inputs.mjs', 'scripts/repo.mjs',
+  ];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Parse stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged parse benchmark paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-judy') {
   verifyPrimary();
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage Judy fix with pre-existing staged changes');

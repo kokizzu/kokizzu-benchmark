@@ -1,0 +1,81 @@
+.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-cedar-trie-assoc benchmark-goose-cedar-trie-assoc-small benchmark-goose-swiss-assoc benchmark-goose-swiss-assoc-small benchmark-goose-haxmap-assoc benchmark-goose-haxmap-assoc-small benchmark-goose-judy-assoc benchmark-goose-judy-assoc-small benchmark-goose-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-timsort benchmark-timsort-cpp benchmark-timsort-go benchmark-timsort-rust benchmark-timsort-goose benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
+
+benchmark-audit:
+	bun scripts/benchmark-audit.mjs
+
+benchmark-all:
+	bun scripts/benchmark-all.mjs
+
+benchmark-goose:
+	bun scripts/benchmark-all.mjs goose
+
+benchmark-goose-check:
+	bun scripts/benchmark-goose-check.mjs
+
+benchmark-goose-hat-trie:
+	bun scripts/benchmark-all.mjs goose-hat-trie $(WORKLOAD)
+
+benchmark-goose-hat-trie-assoc:
+	bun scripts/benchmark-all.mjs goose-hat-trie assoc
+
+benchmark-goose-hat-trie-assoc-small:
+	bun scripts/benchmark-all.mjs goose-hat-trie assoc-small
+
+benchmark-goose-cedar-trie-assoc:
+	bun scripts/benchmark-all.mjs goose-cedar-trie assoc
+
+benchmark-goose-cedar-trie-assoc-small:
+	bun scripts/benchmark-all.mjs goose-cedar-trie assoc-small
+
+benchmark-goose-swiss-assoc:
+	bun scripts/benchmark-all.mjs goose-swiss assoc
+
+benchmark-goose-swiss-assoc-small:
+	bun scripts/benchmark-all.mjs goose-swiss assoc-small
+
+benchmark-goose-haxmap-assoc:
+	bun scripts/benchmark-all.mjs goose-haxmap assoc
+
+benchmark-goose-haxmap-assoc-small:
+	bun scripts/benchmark-all.mjs goose-haxmap assoc-small
+
+benchmark-goose-judy-assoc:
+	bun scripts/benchmark-all.mjs goose-judy assoc
+
+benchmark-goose-judy-assoc-small:
+	bun scripts/benchmark-all.mjs goose-judy assoc-small
+
+benchmark-goose-assoc-small:
+	bun scripts/benchmark-all.mjs goose-assoc-small assoc-small
+
+benchmark-goose-sort:
+	bun scripts/benchmark-all.mjs goose-sort sort
+
+benchmark-timsort:
+	bun scripts/benchmark-all.mjs timsort sort $(VARIANT)
+
+benchmark-timsort-cpp:
+	bun scripts/benchmark-all.mjs timsort sort cpp
+
+benchmark-timsort-go:
+	bun scripts/benchmark-all.mjs timsort sort go
+
+benchmark-timsort-rust:
+	bun scripts/benchmark-all.mjs timsort sort rust
+
+benchmark-timsort-goose:
+	bun scripts/benchmark-all.mjs timsort sort goose
+
+benchmark-goose-prime:
+	bun scripts/benchmark-all.mjs goose-prime prime
+
+benchmark-repair-assoc:
+	bun scripts/benchmark-all.mjs repair-workload assoc
+
+benchmark-repair-assoc-small:
+	bun scripts/benchmark-all.mjs repair-workload assoc-small
+
+benchmark-repair-assoc-js:
+	bun scripts/benchmark-all.mjs repair-variant assoc "JavaScript / Bun · object map"
+
+.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-v-prime benchmark-v-sort benchmark-v-refresh benchmark-v-refresh-assoc benchmark-v-refresh-assoc-small benchmark-v-verify benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb

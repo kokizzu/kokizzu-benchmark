@@ -96,6 +96,44 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Python / CPython · dictionary | Python 3.12.3 |  | 4.710 (4.650–4.760) | 4.510 (4.450–4.560) | 244.76 (244.41–245.70) |  |
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 5.990 (5.790–6.190) | 5.630 (5.460–5.800) | 366.37 (364.78–366.74) |  |
 
+### Integer and floating-point conversion
+
+Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.
+
+![Integer and floating-point conversion runtime chart](benchmarks/charts/parse.svg)
+![Integer and floating-point conversion peak memory chart](benchmarks/charts/parse-memory.svg)
+
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · Integer and floating-point conversion | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.756 | 0.020 (0.020–0.020) | 0.010 (0.010–0.010) | 3.09 (3.07–3.33) | 103 |
+| C++ / GCC · convert | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.449 | 0.030 (0.030–0.030) | 0.030 (0.030–0.030) | 4.59 (4.27–4.89) | 22 |
+| Go · convert | go version go1.26.4 linux/amd64 | 0.900 | 0.050 (0.050–0.050) | 0.050 (0.040–0.050) | 6.41 (5.85–6.91) | 2418 |
+| Rust · convert | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.323 | 0.060 (0.060–0.060) | 0.050 (0.050–0.060) | 3.85 (3.59–4.14) | 3876 |
+| Nim · convert | Nim Compiler Version 2.4.2 [Linux: amd64] | 0.890 | 0.060 (0.060–0.070) | 0.060 (0.050–0.070) | 4.11 (3.56–4.42) | 107 |
+| C / GCC · convert | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.062 | 0.070 (0.070–0.070) | 0.070 (0.060–0.070) | 2.60 (2.39–2.60) | 16 |
+| C / TCC · convert | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 0.070 (0.070–0.070) | 0.070 (0.060–0.070) | 2.59 (2.59–2.60) | 6 |
+| Dart · convert | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.548 | 0.100 (0.100–0.110) | 0.080 (0.070–0.090) | 43.58 (43.10–43.77) | 5883 |
+| Crystal · convert | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.306 | 0.110 (0.110–0.110) | 0.110 (0.110–0.120) | 6.09 (6.02–6.69) | 1807 |
+| Lua / LuaJIT · convert | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.140 (0.130–0.140) | 0.130 (0.130–0.140) | 7.55 (7.52–7.96) |  |
+| JavaScript / Bun · convert | 1.0.6 |  | 0.160 (0.150–0.170) | 0.120 (0.120–0.140) | 102.61 (102.31–103.70) |  |
+| PHP · convert | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.200 (0.200–0.200) | 0.180 (0.170–0.180) | 26.44 (26.34–26.55) |  |
+| Python / PyPy · convert | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.220 (0.210–0.230) | 0.190 (0.180–0.190) | 68.61 (68.00–69.29) |  |
+| V · convert | V 0.5.2 ca8db7c | 0.476 | 0.250 (0.250–0.270) | 0.250 (0.240–0.270) | 8.22 (8.08–8.47) | 1001 |
+| Python / CPython · convert | Python 3.12.3 |  | 0.280 (0.280–0.280) | 0.270 (0.270–0.270) | 16.98 (16.79–17.26) |  |
+| Java · convert | javac 21.0.13.1 | 0.425 | 0.400 (0.390–0.420) | 1.320 (1.280–1.350) | 190.50 (178.92–191.76) | 3 |
+| Ruby · convert | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.540 (0.520–0.550) | 0.520 (0.500–0.520) | 25.55 (25.26–26.07) |  |
+| Julia · convert | julia version 1.13.4 |  | 1.210 (1.060–1.240) | 2.200 (2.010–2.230) | 275.52 (274.72–276.89) |  |
+
+### Big integer arithmetic
+
+1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.
+
+![Big integer arithmetic runtime chart](benchmarks/charts/bigint.svg)
+![Big integer arithmetic peak memory chart](benchmarks/charts/bigint-memory.svg)
+
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+
 ### Numeric comb sort
 
 10,000,000 numeric values.

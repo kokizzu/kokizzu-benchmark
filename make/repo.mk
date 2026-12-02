@@ -1,0 +1,136 @@
+.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-v-prime repo-stage-v-sort repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-v-prime repo-commit-v-sort repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
+
+repo-state:
+	node scripts/repo.mjs state
+
+repo-stage:
+	node scripts/repo.mjs stage
+
+repo-stage-judy:
+	node scripts/repo.mjs stage-judy
+
+repo-stage-report:
+	node scripts/repo.mjs stage-report
+
+repo-stage-cornelk:
+	node scripts/repo.mjs stage-cornelk-removal
+
+repo-stage-repair-assoc-small:
+	node scripts/repo.mjs stage-repair-assoc-small
+
+repo-stage-prime-check:
+	node scripts/repo.mjs stage-prime-check
+
+repo-stage-v-prime:
+	node scripts/repo.mjs stage-v-prime
+
+repo-stage-v-sort:
+	node scripts/repo.mjs stage-v-sort
+
+repo-stage-goose-cedar:
+	node scripts/repo.mjs stage-goose-cedar
+
+repo-stage-goose-swiss:
+	node scripts/repo.mjs stage-goose-swiss
+
+repo-stage-goose-haxmap:
+	node scripts/repo.mjs stage-goose-haxmap
+
+repo-stage-goose-judy:
+	node scripts/repo.mjs stage-goose-judy
+
+repo-stage-goose-assoc-small:
+	node scripts/repo.mjs stage-goose-assoc-small
+
+repo-stage-timsort:
+	node scripts/repo.mjs stage-timsort
+
+repo-stage-chart-colors:
+	node scripts/repo.mjs stage-chart-colors
+
+repo-plan-goose-moves:
+	node scripts/repo.mjs plan-goose-moves
+
+repo-move-goose:
+	node scripts/repo.mjs move-goose
+
+repo-review:
+	node scripts/repo.mjs review
+
+repo-review-worktree:
+	node scripts/repo.mjs review-worktree
+
+repo-plan-worktree:
+	node scripts/repo.mjs plan-worktree
+
+repo-preserve-worktree:
+	node scripts/repo.mjs preserve-worktree
+
+repo-plan-sum-merge:
+	node scripts/repo.mjs plan-sum-merge
+
+repo-restore-worktree:
+	node scripts/repo.mjs restore-worktree
+
+repo-clean-worktree-checkpoint:
+	node scripts/repo.mjs clean-worktree-checkpoint
+
+repo-commit:
+	node scripts/repo.mjs commit "$(MESSAGE)"
+
+repo-commit-hat-trie:
+	node scripts/repo.mjs commit "Optimize Goose HAT-trie buckets"
+
+repo-commit-prime:
+	node scripts/repo.mjs commit "Optimize Goose prime generation"
+
+repo-commit-prime-check:
+	node scripts/repo.mjs commit "Verify Goose prime checkpoints"
+
+repo-commit-v-prime:
+	node scripts/repo.mjs commit "Add V prime-generation benchmark"
+
+repo-commit-v-sort:
+	node scripts/repo.mjs commit "Add V sorting algorithm benchmarks"
+
+repo-commit-goose-cedar:
+	node scripts/repo.mjs commit "Add Goose Cedar trie benchmark"
+
+repo-commit-goose-swiss:
+	node scripts/repo.mjs commit "Add Goose Swiss table benchmark"
+
+repo-commit-goose-haxmap:
+	node scripts/repo.mjs commit "Add Goose haxmap benchmark"
+
+repo-commit-goose-judy:
+	node scripts/repo.mjs commit "Add Goose Judy array benchmark"
+
+repo-commit-goose-assoc-small:
+	node scripts/repo.mjs commit "Add Goose small associative-map source"
+
+repo-commit-timsort:
+	node scripts/repo.mjs commit "Add cross-language TimSort benchmark"
+
+repo-commit-chart-colors:
+	node scripts/repo.mjs commit "Colorize benchmark charts by language"
+
+repo-commit-judy:
+	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
+
+repo-commit-report:
+	node scripts/repo.mjs commit "Deduplicate HAT-trie and split sorting reports"
+
+repo-commit-repair-assoc:
+	node scripts/repo.mjs commit "Repair associative-map benchmark variants"
+
+repo-commit-repair-assoc-small:
+	node scripts/repo.mjs commit "Repair small associative-map benchmark variants"
+
+repo-fetch:
+	node scripts/repo.mjs fetch
+
+repo-merge:
+	node scripts/repo.mjs merge
+
+repo-push:
+	node scripts/repo.mjs push

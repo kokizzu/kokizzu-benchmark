@@ -21,6 +21,8 @@ const versionCommands = {
 const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
   'assoc-small': { title: 'Associative map (small)', description: '1,230,000 entries.' },
+  parse: { title: 'Integer and floating-point conversion', description: 'Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.' },
+  bigint: { title: 'Big integer arithmetic', description: '1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '10,000,000 numeric values.' },
   prime: { title: 'Prime generation', description: 'Odd-candidate search through the first prime above 9,999,999.' },
   sort: { title: 'Sorting algorithms', description: 'Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.' },
@@ -172,13 +174,15 @@ function buildPlans(workload, sourcePath, relativePath) {
 }
 
 function collectSources(workload) {
-  const directory = path.join(root, workload);
+  const parseWorkload = workload === 'parse' || workload === 'bigint';
+  const directory = path.join(root, parseWorkload ? 'parse' : workload);
   if (!fs.existsSync(directory)) return [];
   const found = [];
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     if (entry.isFile() && sourceExtensions.has(path.extname(entry.name).toLowerCase())) {
+      if (parseWorkload && !entry.name.startsWith(workload === 'parse' ? 'convert.' : 'bigint.')) continue;
       if (workload === 'assoc' && entry.name === 'judy-findbug.cpp') continue;
-      found.push({ absolute: path.join(directory, entry.name), relative: `${workload}/${entry.name}` });
+      found.push({ absolute: path.join(directory, entry.name), relative: `${parseWorkload ? 'parse' : workload}/${entry.name}` });
     }
     if (workload === 'assoc' && entry.isDirectory() && entry.name.startsWith('go-')) {
       const nested = path.join(directory, entry.name);
@@ -246,6 +250,40 @@ function outputCheck(workload, stdout, expected) {
       throw new Error('prime workload must emit the six exact expected checkpoint primes');
     }
   }
+}
+
+function expectedWorkloadOutput(workload) {
+  if (workload === 'parse') {
+    const rows = fs.readFileSync(path.join(root, 'parse/data/conversions.tsv'), 'utf8').trim().split(/\r?\n/);
+    let i32Chars = 0, i64Chars = 0, f32Chars = 0, f64Chars = 0;
+    let i32Sum = 0, i64Sum = 0n, floatScaledSum = 0;
+    for (const line of rows) {
+      const [small, wide, scaledText] = line.split('\t');
+      const scaled = Number(scaledText);
+      i32Chars += small.length;
+      i64Chars += wide.length;
+      const floatText = `${Math.floor(scaled / 100000)}.${String(scaled % 100000).padStart(5, '0')}`;
+      f32Chars += floatText.length;
+      f64Chars += floatText.length;
+      i32Sum += Number(small);
+      i64Sum += BigInt(wide);
+      floatScaledSum += scaled;
+    }
+    return `i32_chars=${i32Chars} i32_sum=${i32Sum} i64_chars=${i64Chars} i64_sum=${i64Sum} f32_chars=${f32Chars} f32_scaled_sum=${floatScaledSum} f64_chars=${f64Chars} f64_scaled_sum=${floatScaledSum}\n`;
+  }
+  if (workload === 'bigint') {
+    const rows = fs.readFileSync(path.join(root, 'parse/data/bigint.tsv'), 'utf8').trim().split(/\r?\n/);
+    const sums = [0n, 0n, 0n, 0n];
+    const modulus = 1000000007n;
+    for (const line of rows) {
+      const [leftText, rightText] = line.split('\t');
+      const left = BigInt(leftText), right = BigInt(rightText);
+      const values = [left + right, left * right, left / right, left % right];
+      for (let i = 0; i < values.length; i += 1) sums[i] = (sums[i] + values[i] % modulus) % modulus;
+    }
+    return `add=${sums[0]} mul=${sums[1]} div=${sums[2]} rem=${sums[3]}\n`;
+  }
+  return undefined;
 }
 
 async function measure(plan, expected = undefined) {
@@ -353,6 +391,19 @@ function goosePlans(goosePath) {
       command: goosePath,
       compilerLabel: `Goose v2026.4 + ${gcc}`,
       compileArgs: ['build', '-o', makeOutputPath(workload, 'goose'), `${workload}/${workload}.goose`],
+      binary: makeOutputPath(workload, 'goose'),
+      runCommand: makeOutputPath(workload, 'goose'),
+      runArgs: [],
+      cwd: root,
+    })),
+    ...['parse', 'bigint'].map((workload) => ({
+      workload,
+      label: `Goose · ${workloadInfo[workload].title}`,
+      relativePath: `parse/${workload === 'parse' ? 'convert' : 'bigint'}.goose`,
+      sourcePath: path.join(root, 'parse', `${workload === 'parse' ? 'convert' : 'bigint'}.goose`),
+      command: goosePath,
+      compilerLabel: `Goose v2026.4 + ${gcc}`,
+      compileArgs: ['build', '-o', makeOutputPath(workload, 'goose'), `parse/${workload === 'parse' ? 'convert' : 'bigint'}.goose`],
       binary: makeOutputPath(workload, 'goose'),
       runCommand: makeOutputPath(workload, 'goose'),
       runArgs: [],
@@ -728,8 +779,8 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'repair-workload', 'repair-variant'];
-  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-v WORKLOAD=<workload> | make benchmark-toolchains WORKLOAD=<workload> | make benchmark-goose-hat-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-cedar-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-swiss WORKLOAD=assoc|assoc-small | make benchmark-goose-haxmap WORKLOAD=assoc|assoc-small | make benchmark-goose-judy WORKLOAD=assoc|assoc-small | make benchmark-goose-assoc-small | make benchmark-goose-sort | make benchmark-timsort | make benchmark-goose-prime | make benchmark-render');
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh'];
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
   if (mode === 'goose-hat-trie' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose HAT-trie supports WORKLOAD=assoc or WORKLOAD=assoc-small');
@@ -772,6 +823,8 @@ async function main() {
       (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
   : mode === 'v' || mode === 'v-refresh' || mode === 'toolchains'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' || mode === 'v-refresh' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && (mode === 'v-refresh' || !alreadyMeasured(plan)))
+  : mode === 'workload' || mode === 'workload-refresh'
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
   : ['repair-workload', 'repair-variant'].includes(mode)
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && repairLabels.has(resultLabel(plan)))
    : mode === 'timsort'
@@ -780,7 +833,7 @@ async function main() {
   if (mode === 'v-refresh' && planned.length === 0) {
     throw new Error(`No V implementation found for ${requestedWorkload}; refusing to replace existing results`);
   }
-  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'v', 'toolchains'].includes(mode) && !(mode === 'timsort' && requestedVariant && requestedVariant !== 'goose') ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
+  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'v', 'toolchains', 'workload', 'workload-refresh'].includes(mode) && !(mode === 'timsort' && requestedVariant && requestedVariant !== 'goose') ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {
@@ -791,6 +844,7 @@ async function main() {
   const gooseBenchmarks = goosePath ? goosePlans(goosePath) : [];
   const selectedGoose = mode === 'all' || mode === 'goose'
     ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
+    : mode === 'workload' || mode === 'workload-refresh' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime')
     : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-hat-trie.goose'))
       : mode === 'goose-cedar-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-cedar-trie.goose'))
@@ -805,7 +859,9 @@ async function main() {
   if (['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) {
     const prior = priorForMode;
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
-    results.push(...prior.results.filter((item) => ['repair-workload', 'repair-variant'].includes(mode)
+    results.push(...prior.results.filter((item) => mode === 'workload-refresh'
+      ? item.workload !== requestedWorkload
+      : ['repair-workload', 'repair-variant'].includes(mode)
       ? !(item.workload === requestedWorkload && repairLabels.has(item.label))
       : mode === 'prime'
       ? item.workload !== 'prime'
@@ -832,7 +888,10 @@ async function main() {
               : mode === 'v-refresh'
               ? !(item.workload === requestedWorkload && item.label.startsWith('V ·'))
               : true));
-    skipped.push(...prior.notMeasured.filter((item) => ['repair-workload', 'repair-variant'].includes(mode)
+    skipped.push(...prior.notMeasured.filter((item) => mode === 'workload-refresh'
+      ? item.workload !== requestedWorkload
+      : mode === 'workload' ? item.workload !== requestedWorkload
+      : ['repair-workload', 'repair-variant'].includes(mode)
       ? !(item.workload === requestedWorkload && repairLabels.has(item.implementation))
       : mode === 'prime'
       ? item.workload !== 'prime'
@@ -886,7 +945,7 @@ async function main() {
       failed.push({ workload: plan.workload, implementation: resultLabel(plan), reason: 'Go baseline did not run, so Goose output cannot be validated' });
       continue;
     }
-    const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : undefined;
+    const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : expectedWorkloadOutput(plan.workload);
     await measure(plan, expected);
   }
   if (selectiveModes.includes(mode) && !['v-refresh', 'goose-prime', 'repair-workload', 'repair-variant'].includes(mode)) {

@@ -1,0 +1,9 @@
+algorithm=gotro S.XXH3 / github.com/zeebo/xxh3 v1.1.0 HashString(decimal(previous))
+start=1
+conversion_values=10000
+bigint_pairs=1000
+int32_modulus=214748
+int64_modulus=922337203685477
+float_scaled_modulus=1000001
+sha256_conversions=d021877f96d9bef3c55b043d0cf569db07b02ffc7fcd498e4cca9bd0db4ffc64
+sha256_bigint=4578bbf1d9c7eeaa2e3a54171d13bedde7e18b8eaaaca4d73a617391761157fc
