@@ -1,16 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="378" viewBox="0 0 1240 378" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="408" viewBox="0 0 1240 408" role="img" aria-labelledby="title desc">
 <title id="title">Big integer arithmetic memory comparison</title><desc id="desc">Median peak resident memory over 3 runs. Horizontal axis uses a logarithmic MiB scale. Measured 2026-12-02.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">Big integer arithmetic · median peak RAM</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-02 · MiB, logarithmic scale · lower uses less memory</text>
-<line x1="460" y1="66" x2="460" y2="316" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="340" text-anchor="middle" fill="#526173" font-size="13">1 MiB</text>
-<line x1="750" y1="66" x2="750" y2="316" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="340" text-anchor="middle" fill="#526173" font-size="13">10 MiB</text>
-<line x1="1040" y1="66" x2="1040" y2="316" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="340" text-anchor="middle" fill="#526173" font-size="13">100 MiB</text>
+<line x1="460" y1="66" x2="460" y2="346" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="370" text-anchor="middle" fill="#526173" font-size="13">1 MiB</text>
+<line x1="750" y1="66" x2="750" y2="346" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="370" text-anchor="middle" fill="#526173" font-size="13">10 MiB</text>
+<line x1="1040" y1="66" x2="1040" y2="346" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="370" text-anchor="middle" fill="#526173" font-size="13">100 MiB</text>
 <text x="446" y="95" text-anchor="end" fill="#243447" font-size="13">C / GCC · bigint</text><rect x="460" y="79" width="75.42070251567169" height="18" rx="4" fill="#587da5"/><text x="543.4207025156717" y="94" fill="#243447" font-size="12">1.82 MiB</text>
 <text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">C++ / GCC · bigint</text><rect x="460" y="109" width="75.42070251567169" height="18" rx="4" fill="#416b9b"/><text x="543.4207025156717" y="124" fill="#243447" font-size="12">1.82 MiB</text>
 <text x="446" y="155" text-anchor="end" fill="#243447" font-size="13">C / TCC · bigint</text><rect x="460" y="139" width="75.42070251567169" height="18" rx="4" fill="#587da5"/><text x="543.4207025156717" y="154" fill="#243447" font-size="12">1.82 MiB</text>
-<text x="446" y="185" text-anchor="end" fill="#243447" font-size="13">Go · bigint</text><rect x="460" y="169" width="222.2563559310937" height="18" rx="4" fill="#00a3c4"/><text x="690.2563559310937" y="184" fill="#243447" font-size="12">5.84 MiB</text>
+<text x="446" y="185" text-anchor="end" fill="#243447" font-size="13">Go · bigint</text><rect x="460" y="169" width="222.25972566259583" height="18" rx="4" fill="#00a3c4"/><text x="690.2597256625959" y="184" fill="#243447" font-size="12">5.84 MiB</text>
 <text x="446" y="215" text-anchor="end" fill="#243447" font-size="13">Python / CPython · bigint</text><rect x="460" y="199" width="295.4231446132106" height="18" rx="4" fill="#d4a017"/><text x="763.4231446132105" y="214" fill="#243447" font-size="12">10.44 MiB</text>
 <text x="446" y="245" text-anchor="end" fill="#243447" font-size="13">Ruby · bigint</text><rect x="460" y="229" width="385.5253850147024" height="18" rx="4" fill="#c0394b"/><text x="853.5253850147024" y="244" fill="#243447" font-size="12">21.35 MiB</text>
 <text x="446" y="275" text-anchor="end" fill="#243447" font-size="13">Python / PyPy · bigint</text><rect x="460" y="259" width="517.3320379890931" height="18" rx="4" fill="#d4a017"/><text x="985.3320379890931" y="274" fill="#243447" font-size="12">60.80 MiB</text>
 <text x="446" y="305" text-anchor="end" fill="#243447" font-size="13">JavaScript / Bun · bigint</text><rect x="460" y="289" width="522.3473719931532" height="18" rx="4" fill="#a98b00"/><text x="990.3473719931532" y="304" fill="#243447" font-size="12">63.27 MiB</text>
-<text x="750" y="366" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Peak RAM (MiB, log scale)</text>
+<text x="446" y="335" text-anchor="end" fill="#243447" font-size="13">Java · bigint</text><rect x="460" y="319" width="543.5773925445881" height="18" rx="4" fill="#d66d24"/><text x="1011.5773925445881" y="334" fill="#243447" font-size="12">74.89 MiB</text>
+<text x="750" y="396" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Peak RAM (MiB, log scale)</text>
 </svg>

@@ -141,6 +141,7 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 | JavaScript / Bun · bigint | 1.0.6 |  | 0.070 (0.060–0.070) | 0.040 (0.040–0.050) | 63.27 (63.05–63.41) |  |
 | Ruby · bigint | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.090 (0.080–0.090) | 0.060 (0.050–0.060) | 21.35 (20.80–21.43) |  |
 | C / TCC · bigint | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 0.130 (0.130–0.140) | 0.130 (0.120–0.130) | 1.82 (1.56–1.87) | 10 |
+| Java · bigint | javac 21.0.13.1 | 0.781 | 0.190 (0.190–0.200) | 0.520 (0.480–0.530) | 74.89 (73.88–78.64) | 3 |
 
 ### Numeric comb sort
 
