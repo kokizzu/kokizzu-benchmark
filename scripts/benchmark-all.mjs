@@ -577,7 +577,7 @@ function gooseJitPlans(goosePath) {
       binary: undefined,
       jit: true,
       runCommand: goosePath,
-      runArgs: [...stackArgs, '--jit', source, ...plan.runArgs],
+      runArgs: [...stackArgs, '--jit', source, ...(plan.runArgs.length ? ['--', ...plan.runArgs] : [])],
       cwd: root,
     };
   });
