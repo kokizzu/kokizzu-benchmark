@@ -64,6 +64,14 @@ if (operation === 'state') {
   console.log(git(['diff', '--cached', '--stat']));
   console.log(git(['diff', '--cached', '--']));
   console.log(`staged paths (${names.length}):\n${names.join('\n')}`);
+} else if (operation === 'review-worktree') {
+  verifyPrimary();
+  const names = git(['diff', '--name-only']).split('\n').filter(Boolean);
+  const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean);
+  console.log(git(['diff', '--stat']));
+  console.log(`modified paths (${names.length}):\n${names.join('\n') || '(none)'}`);
+  console.log(`untracked paths (${untracked.length}):\n${untracked.join('\n') || '(none)'}`);
+  if (names.length) console.log(git(['diff', '--', ...names]));
 } else if (operation === 'commit') {
   verifyPrimary();
   const names = stagedPaths();
@@ -76,12 +84,17 @@ if (operation === 'state') {
   verifyPrimary();
   git(['fetch', 'origin', 'master']);
   console.log('Fetched origin/master without changing the working branch.');
+} else if (operation === 'merge') {
+  verifyPrimary();
+  git(['merge', '--no-edit', 'origin/master']);
+  console.log('Merged origin/master into master.');
 } else if (operation === 'push') {
   verifyPrimary();
-  const ahead = Number(git(['rev-list', '--count', '@{u}..HEAD']));
-  if (ahead !== 1) throw new Error(`Expected exactly one new commit to push, found ${ahead}`);
+  const [behind, ahead] = git(['rev-list', '--left-right', '--count', '@{u}...HEAD']).split(/\s+/).map(Number);
+  if (behind !== 0) throw new Error(`Refusing push while master is ${behind} commits behind origin/master`);
+  if (ahead === 0) throw new Error('No local commits to push');
   git(['push']);
   console.log('Pushed master to origin/master.');
 } else {
-  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-commit | repo-fetch | repo-push');
+  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-review-worktree | repo-commit | repo-fetch | repo-merge | repo-push');
 }

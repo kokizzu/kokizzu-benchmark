@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-review repo-commit repo-fetch repo-push
+.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-commit repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -9,11 +9,17 @@ repo-stage:
 repo-review:
 	node scripts/repo.mjs review
 
+repo-review-worktree:
+	node scripts/repo.mjs review-worktree
+
 repo-commit:
 	node scripts/repo.mjs commit
 
 repo-fetch:
 	node scripts/repo.mjs fetch
+
+repo-merge:
+	node scripts/repo.mjs merge
 
 repo-push:
 	node scripts/repo.mjs push
