@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -39,6 +39,9 @@ repo-commit:
 repo-commit-hat-trie:
 	node scripts/repo.mjs commit "Optimize Goose HAT-trie buckets"
 
+repo-commit-prime:
+	node scripts/repo.mjs commit "Optimize Goose prime generation"
+
 repo-fetch:
 	node scripts/repo.mjs fetch
 
@@ -74,7 +77,7 @@ goose-bench-assoc:
 goose-bench-assoc-small:
 	node scripts/goose.mjs bench assoc-small
 
-.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-sort
+.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-prime benchmark-goose-sort
 
 benchmark-audit:
 	bun scripts/benchmark-audit.mjs
@@ -99,6 +102,9 @@ benchmark-goose-hat-trie-assoc-small:
 
 benchmark-goose-sort:
 	bun scripts/benchmark-all.mjs goose-sort sort
+
+benchmark-goose-prime:
+	bun scripts/benchmark-all.mjs goose-prime prime
 
 .PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-v-refresh benchmark-v-refresh-assoc benchmark-v-refresh-assoc-small benchmark-v-verify benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
 
