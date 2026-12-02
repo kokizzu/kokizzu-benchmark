@@ -309,6 +309,14 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Small associative-map stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged small associative-map paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-prime-check') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage Goose prime checks with pre-existing staged changes');
+  const names = ['Makefile', 'scripts/benchmark-goose-check.mjs', 'scripts/repo.mjs'];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Goose prime stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Goose prime verification paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {

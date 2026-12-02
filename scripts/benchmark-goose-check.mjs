@@ -1,10 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const compilerRoot = '/tmp/kokizzu-goose-v2026.4';
-const sources = ['assoc/assoc-hat-trie.goose', 'sort/sort.goose'];
+const sources = ['assoc/assoc-hat-trie.goose', 'prime/prime.goose', 'sort/sort.goose'];
+const expectedPrimeCheckpoints = ['1299721', '2750161', '4256249', '5800139', '7368791', '8960467'];
+const addressSpaceLimitBytes = 32 * 1024 ** 3;
 
 function findCompiler(directory) {
   if (!fs.existsSync(directory)) return null;
@@ -35,4 +38,30 @@ for (const source of sources) {
     throw new Error(`${source} failed Goose typechecking: ${result.error?.message ?? result.stderr ?? result.stdout ?? `exit ${result.status}`}`);
   }
   console.log(`PASS ${source}: Goose check`);
+}
+
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kokizzu-goose-prime-check-'));
+try {
+  const binary = path.join(tempDir, 'prime');
+  const runLimited = (command, args) => spawnSync('/usr/bin/prlimit', [`--as=${addressSpaceLimitBytes}`, '--', command, ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 60_000,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  const build = runLimited(compiler, ['build', '-o', binary, 'prime/prime.goose']);
+  if (build.error || build.status !== 0) {
+    throw new Error(`prime/prime.goose failed to build: ${build.error?.message ?? build.stderr ?? build.stdout ?? `exit ${build.status}`}`);
+  }
+  const run = runLimited(binary, []);
+  if (run.error || run.status !== 0) {
+    throw new Error(`compiled Goose prime failed: ${run.error?.message ?? run.stderr ?? run.stdout ?? `exit ${run.status}`}`);
+  }
+  const checkpoints = (run.stdout ?? '').trim().split(/\r?\n/);
+  if (checkpoints.length !== expectedPrimeCheckpoints.length || checkpoints.some((value, index) => value !== expectedPrimeCheckpoints[index])) {
+    throw new Error(`prime checkpoint mismatch: expected ${expectedPrimeCheckpoints.join(',')}; got ${checkpoints.join(',')}`);
+  }
+  console.log('PASS prime/prime.goose: six exact prime checkpoints');
+} finally {
+  fs.rmSync(tempDir, { recursive: true, force: true });
 }

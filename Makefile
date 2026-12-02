@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -17,6 +17,9 @@ repo-stage-cornelk:
 
 repo-stage-repair-assoc-small:
 	node scripts/repo.mjs stage-repair-assoc-small
+
+repo-stage-prime-check:
+	node scripts/repo.mjs stage-prime-check
 
 repo-plan-goose-moves:
 	node scripts/repo.mjs plan-goose-moves
@@ -53,6 +56,9 @@ repo-commit-hat-trie:
 
 repo-commit-prime:
 	node scripts/repo.mjs commit "Optimize Goose prime generation"
+
+repo-commit-prime-check:
+	node scripts/repo.mjs commit "Verify Goose prime checkpoints"
 
 repo-commit-judy:
 	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
