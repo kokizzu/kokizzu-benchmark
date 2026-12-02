@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="648" viewBox="0 0 1240 648" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="678" viewBox="0 0 1240 678" role="img" aria-labelledby="title desc">
 <title id="title">String comb sort runtime comparison</title><desc id="desc">Median real runtime over 3 runs. Horizontal axis uses a logarithmic seconds scale. Measured 2026-12-02.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">String comb sort · median real time</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-02 · seconds, logarithmic scale · lower is faster</text>
-<line x1="460" y1="66" x2="460" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="610" text-anchor="middle" fill="#526173" font-size="13">1 s</text>
-<line x1="750" y1="66" x2="750" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="610" text-anchor="middle" fill="#526173" font-size="13">10 s</text>
-<line x1="1040" y1="66" x2="1040" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="610" text-anchor="middle" fill="#526173" font-size="13">100 s</text>
+<line x1="460" y1="66" x2="460" y2="616" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="640" text-anchor="middle" fill="#526173" font-size="13">1 s</text>
+<line x1="750" y1="66" x2="750" y2="616" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="640" text-anchor="middle" fill="#526173" font-size="13">10 s</text>
+<line x1="1040" y1="66" x2="1040" y2="616" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="640" text-anchor="middle" fill="#526173" font-size="13">100 s</text>
 <text x="446" y="95" text-anchor="end" fill="#243447" font-size="13">Goose · String comb sort</text><rect x="460" y="79" width="133.22382145017693" height="18" rx="4" fill="#111111"/><text x="601.223821450177" y="94" fill="#243447" font-size="12">2.880 s</text>
 <text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">Go · scomb</text><rect x="460" y="109" width="145.7038647954855" height="18" rx="4" fill="#00a3c4"/><text x="613.7038647954855" y="124" fill="#243447" font-size="12">3.180 s</text>
 <text x="446" y="155" text-anchor="end" fill="#243447" font-size="13">C++ / GCC · scomb</text><rect x="460" y="139" width="161.3277252225133" height="18" rx="4" fill="#416b9b"/><text x="629.3277252225133" y="154" fill="#243447" font-size="12">3.600 s</text>
@@ -18,8 +18,9 @@
 <text x="446" y="425" text-anchor="end" fill="#243447" font-size="13">Dart · scomb</text><rect x="460" y="409" width="308.03968455771667" height="18" rx="4" fill="#0086a8"/><text x="776.0396845577167" y="424" fill="#243447" font-size="12">11.540 s</text>
 <text x="446" y="455" text-anchor="end" fill="#243447" font-size="13">V · scomb</text><rect x="460" y="439" width="316.07248231742545" height="18" rx="4" fill="#568f31"/><text x="784.0724823174255" y="454" fill="#243447" font-size="12">12.300 s</text>
 <text x="446" y="485" text-anchor="end" fill="#243447" font-size="13">Lua / LuaJIT · scomb</text><rect x="460" y="469" width="328.07636101331065" height="18" rx="4" fill="#285b9a"/><text x="796.0763610133106" y="484" fill="#243447" font-size="12">13.530 s</text>
-<text x="446" y="515" text-anchor="end" fill="#243447" font-size="13">PHP · scomb</text><rect x="460" y="499" width="416.07127711612975" height="18" rx="4" fill="#777bb4"/><text x="884.0712771161297" y="514" fill="#243447" font-size="12">27.210 s</text>
-<text x="446" y="545" text-anchor="end" fill="#243447" font-size="13">Python / CPython · scomb</text><rect x="460" y="529" width="449.6726101719051" height="18" rx="4" fill="#d4a017"/><text x="917.672610171905" y="544" fill="#243447" font-size="12">35.530 s</text>
-<text x="446" y="575" text-anchor="end" fill="#243447" font-size="13">Ruby · scomb</text><rect x="460" y="559" width="510.7191562978612" height="18" rx="4" fill="#c0394b"/><text x="978.7191562978612" y="574" fill="#243447" font-size="12">57.690 s</text>
-<text x="750" y="636" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Real duration (seconds, log scale)</text>
+<text x="446" y="515" text-anchor="end" fill="#243447" font-size="13">Goose · JIT · String comb sort</text><rect x="460" y="499" width="350.9147464637898" height="18" rx="4" fill="#111111"/><text x="818.9147464637898" y="514" fill="#243447" font-size="12">16.220 s</text>
+<text x="446" y="545" text-anchor="end" fill="#243447" font-size="13">PHP · scomb</text><rect x="460" y="529" width="416.07127711612975" height="18" rx="4" fill="#777bb4"/><text x="884.0712771161297" y="544" fill="#243447" font-size="12">27.210 s</text>
+<text x="446" y="575" text-anchor="end" fill="#243447" font-size="13">Python / CPython · scomb</text><rect x="460" y="559" width="449.6726101719051" height="18" rx="4" fill="#d4a017"/><text x="917.672610171905" y="574" fill="#243447" font-size="12">35.530 s</text>
+<text x="446" y="605" text-anchor="end" fill="#243447" font-size="13">Ruby · scomb</text><rect x="460" y="589" width="510.7191562978612" height="18" rx="4" fill="#c0394b"/><text x="978.7191562978612" y="604" fill="#243447" font-size="12">57.690 s</text>
+<text x="750" y="666" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Real duration (seconds, log scale)</text>
 </svg>

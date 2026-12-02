@@ -314,11 +314,10 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 
 
 <details>
-<summary>Not measured (3)</summary>
+<summary>Not measured (2)</summary>
 
 - V · bubble sort (N=200,000): exceeded the 60-second sample limit; not measured
 - V · selection sort (N=200,000): exceeded the 60-second sample limit; not measured
-- Goose · JIT · bubble sort (N=200,000): exceeded the 60-second sample limit; not measured
 
 </details>
 
@@ -345,6 +344,7 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 | Dart · scomb | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.906 | 11.540 (11.400–11.700) | 11.540 (11.390–11.630) | 443.13 (417.33–495.76) | 5813 |
 | V · scomb | V 0.5.2 ca8db7c | 0.365 | 12.300 (12.270–12.860) | 11.870 (11.870–12.450) | 543.94 (542.44–544.37) | 771 |
 | Lua / LuaJIT · scomb | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 13.530 (13.440–13.620) | 12.960 (12.920–13.070) | 640.02 (639.42–640.74) |  |
+| Goose · JIT · String comb sort | Goose v2026.4 --jit (TinyCC) |  | 16.220 (15.760–16.560) | 15.950 (15.530–16.280) | 173.62 (173.36–174.23) |  |
 | PHP · scomb | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 27.210 (26.990–28.610) | 26.830 (26.580–28.150) | 473.47 (473.01–473.72) |  |
 | Python / CPython · scomb | Python 3.12.3 |  | 35.530 (35.480–35.600) | 35.010 (34.950–35.100) | 542.98 (542.20–543.50) |  |
 | Ruby · scomb | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 57.690 (57.310–58.050) | 57.000 (56.560–57.260) | 688.77 (688.34–689.03) |  |
