@@ -138,6 +138,7 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 | Python / CPython · bigint | Python 3.12.3 |  | 0.050 (0.040–0.060) | 0.040 (0.030–0.050) | 10.44 (10.19–10.72) |  |
 | Python / PyPy · bigint | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.060 (0.060–0.070) | 0.030 (0.020–0.030) | 60.80 (60.77–61.29) |  |
 | JavaScript / Bun · bigint | 1.0.6 |  | 0.070 (0.060–0.070) | 0.040 (0.040–0.050) | 63.27 (63.05–63.41) |  |
+| Ruby · bigint | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.090 (0.080–0.090) | 0.060 (0.050–0.060) | 21.35 (20.80–21.43) |  |
 | C / TCC · bigint | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 0.130 (0.130–0.140) | 0.130 (0.120–0.130) | 1.82 (1.56–1.87) | 10 |
 
 ### Numeric comb sort
