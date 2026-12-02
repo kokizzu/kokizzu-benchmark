@@ -1,7 +1,15 @@
 import { execFileSync } from 'node:child_process';
 
 const remoteURL = 'git@github.com:kokizzu/kokizzu-benchmark.git';
-const allowed = ['Makefile', 'scripts/repo.mjs'];
+const allowed = [
+  'Makefile',
+  'README.md',
+  'goose/num-comb.goose',
+  'goose/prime.goose',
+  'goose/str-comb.goose',
+  'scripts/goose.mjs',
+  'scripts/repo.mjs',
+];
 const git = (args, allowFailure = false) => {
   try { return execFileSync('git', args, { encoding: 'utf8' }).trimEnd(); }
   catch (error) {
@@ -31,12 +39,16 @@ if (operation === 'state') {
   const branch = git(['branch', '--show-current']);
   const remote = git(['remote', 'get-url', 'origin']);
   const upstream = git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']);
-  const ahead = git(['rev-list', '--count', '@{u}..HEAD']);
+  const [behind, ahead] = git(['rev-list', '--left-right', '--count', '@{u}...HEAD']).split(/\s+/);
+  const remoteCommits = git(['log', '--oneline', 'HEAD..@{u}']);
+  const remotePaths = git(['diff', '--name-status', 'HEAD..@{u}']);
   const status = git(['status', '--short', '--untracked-files=all']);
   console.log(`branch: ${branch}`);
   console.log(`origin: ${remote}`);
   console.log(`upstream: ${upstream}`);
-  console.log(`unpushed commits: ${ahead}`);
+  console.log(`behind/ahead: ${behind}/${ahead}`);
+  console.log(`upstream commits:\n${remoteCommits || '(none)'}`);
+  console.log(`upstream changed paths:\n${remotePaths || '(none)'}`);
   console.log(`status:\n${status || '(clean)'}`);
 } else if (operation === 'stage') {
   verifyPrimary();
@@ -44,10 +56,12 @@ if (operation === 'state') {
   console.log(`Staged ${stagedPaths().length} explicit project paths.`);
 } else if (operation === 'review') {
   const names = stagedPaths();
+  if (!names.length) throw new Error('No staged changes to review');
   git(['diff', '--cached', '--check']);
   const unstaged = git(['diff', '--name-only', '--', ...names]);
   if (unstaged) throw new Error(`Staged paths still have unstaged edits: ${unstaged}`);
   console.log(git(['diff', '--cached', '--stat']));
+  console.log(git(['diff', '--cached', '--']));
   console.log(`staged paths (${names.length}):\n${names.join('\n')}`);
 } else if (operation === 'commit') {
   verifyPrimary();
@@ -55,8 +69,12 @@ if (operation === 'state') {
   if (!names.length) throw new Error('No staged changes to commit');
   git(['diff', '--cached', '--check']);
   if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged paths still have unstaged edits');
-  git(['commit', '-m', 'Add repository command workflow']);
+  git(['commit', '-m', process.argv[3] || 'Add Goose language benchmarks and results']);
   console.log(`Committed ${names.length} validated project paths.`);
+} else if (operation === 'fetch') {
+  verifyPrimary();
+  git(['fetch', 'origin', 'master']);
+  console.log('Fetched origin/master without changing the working branch.');
 } else if (operation === 'push') {
   verifyPrimary();
   const ahead = Number(git(['rev-list', '--count', '@{u}..HEAD']));
@@ -64,5 +82,5 @@ if (operation === 'state') {
   git(['push']);
   console.log('Pushed master to origin/master.');
 } else {
-  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-commit | repo-push');
+  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-commit | repo-fetch | repo-push');
 }
