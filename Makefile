@@ -18,7 +18,7 @@ repo-fetch:
 repo-push:
 	node scripts/repo.mjs push
 
-.PHONY: goose-inspect goose-toolchain goose-check goose-bench
+.PHONY: goose-inspect goose-toolchain goose-check goose-resources goose-bench goose-bench-assoc goose-bench-assoc-small
 
 goose-inspect:
 	node scripts/goose.mjs inspect
@@ -29,5 +29,14 @@ goose-toolchain:
 goose-check:
 	node scripts/goose.mjs check
 
+goose-resources:
+	node scripts/goose.mjs resources
+
 goose-bench:
 	node scripts/goose.mjs bench
+
+goose-bench-assoc:
+	node scripts/goose.mjs bench assoc
+
+goose-bench-assoc-small:
+	node scripts/goose.mjs bench assoc-small

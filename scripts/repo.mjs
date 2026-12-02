@@ -4,6 +4,7 @@ const remoteURL = 'git@github.com:kokizzu/kokizzu-benchmark.git';
 const allowed = [
   'Makefile',
   'README.md',
+  'goose/assoc.goose',
   'goose/num-comb.goose',
   'goose/prime.goose',
   'goose/str-comb.goose',
@@ -69,7 +70,7 @@ if (operation === 'state') {
   if (!names.length) throw new Error('No staged changes to commit');
   git(['diff', '--cached', '--check']);
   if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged paths still have unstaged edits');
-  git(['commit', '-m', process.argv[3] || 'Add Goose language benchmarks and results']);
+  git(['commit', '-m', process.argv[3] || 'Add Goose association benchmarks and measurements']);
   console.log(`Committed ${names.length} validated project paths.`);
 } else if (operation === 'fetch') {
   verifyPrimary();
