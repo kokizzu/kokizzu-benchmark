@@ -178,26 +178,20 @@ Input count is included in each implementation label; the legacy suite uses 200,
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · String comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 2.880 (2.720–2.900) | 2.780 (2.620–2.790) | 162.33 (162.08–162.58) | 78 |
-| Go · scomb | go version go1.26.4 linux/amd64 |  | 3.180 (3.180–3.240) | 3.090 (3.040–3.120) | 233.39 (233.14–233.89) | 2342 |
-| C++ / GCC · scomb | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 3.600 (3.370–3.720) | 3.430 (3.200–3.530) | 306.50 (306.22–307.50) | 17 |
-| C / GCC · scomb | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 4.170 (4.150–4.220) | 3.970 (3.940–4.030) | 381.35 (381.10–382.60) | 16 |
-| C / TCC · scomb | tcc version 0.9.27 (x86_64 Linux) |  | 5.080 (4.990–5.240) | 4.840 (4.770–4.980) | 379.84 (379.59–380.41) | 5 |
-| Java · scomb | javac 21.0.13.1 |  | 5.970 (5.350–6.030) | 6.820 (6.210–6.970) | 682.85 (649.79–689.04) | 2 |
+| Go · scomb | go version go1.26.4 linux/amd64 | 0.774 | 3.180 (3.180–3.240) | 3.090 (3.040–3.120) | 233.39 (233.14–233.89) | 2342 |
+| C++ / GCC · scomb | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.325 | 3.600 (3.370–3.720) | 3.430 (3.200–3.530) | 306.50 (306.22–307.50) | 17 |
+| C / GCC · scomb | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.066 | 4.170 (4.150–4.220) | 3.970 (3.940–4.030) | 381.35 (381.10–382.60) | 16 |
+| Nim · scomb | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.609 | 4.230 (3.980–4.680) | 4.020 (3.790–4.450) | 307.55 (306.55–307.55) | 78 |
+| C / TCC · scomb | tcc version 0.9.27 (x86_64 Linux) | 0.006 | 5.080 (4.990–5.240) | 4.840 (4.770–4.980) | 379.84 (379.59–380.41) | 5 |
+| Java · scomb | javac 21.0.13.1 | 0.465 | 5.970 (5.350–6.030) | 6.820 (6.210–6.970) | 682.85 (649.79–689.04) | 2 |
+| Crystal · scomb | Crystal 1.22.3 [3462c0774] (2026-11-13) | 10.418 | 6.470 (6.250–6.760) | 6.820 (6.690–7.510) | 449.92 (449.13–521.25) | 1295 |
 | JavaScript / Bun · scomb | 1.0.6 |  | 6.620 (6.590–6.700) | 6.350 (6.340–6.430) | 597.26 (596.64–600.57) |  |
 | Python / PyPy · scomb | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 7.020 (6.940–7.090) | 6.690 (6.630–6.770) | 505.52 (505.29–506.34) |  |
-| Dart · scomb | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 11.540 (11.400–11.700) | 11.540 (11.390–11.630) | 443.13 (417.33–495.76) | 5813 |
+| Julia · scomb | julia version 1.13.4 |  | 11.500 (11.380–11.580) | 12.170 (12.090–12.260) | 704.11 (697.70–705.57) |  |
+| Dart · scomb | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.906 | 11.540 (11.400–11.700) | 11.540 (11.390–11.630) | 443.13 (417.33–495.76) | 5813 |
+| V · scomb | V 0.5.2 ca8db7c | 0.365 | 12.300 (12.270–12.860) | 11.870 (11.870–12.450) | 543.94 (542.44–544.37) | 771 |
 | Lua / LuaJIT · scomb | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 13.530 (13.440–13.620) | 12.960 (12.920–13.070) | 640.02 (639.42–640.74) |  |
 | PHP · scomb | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 27.210 (26.990–28.610) | 26.830 (26.580–28.150) | 473.47 (473.01–473.72) |  |
 | Python / CPython · scomb | Python 3.12.3 |  | 35.530 (35.480–35.600) | 35.010 (34.950–35.100) | 542.98 (542.20–543.50) |  |
 | Ruby · scomb | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 57.690 (57.310–58.050) | 57.000 (56.560–57.260) | 688.77 (688.34–689.03) |  |
-
-<details>
-<summary>Not measured (4)</summary>
-
-- V · scomb: v (exit 1): builder error:  | ================== | C error. This should never happen. |
-- Crystal · scomb: crystal is not installed
-- Julia · scomb: julia is not installed
-- Nim · scomb: nim is not installed
-
-</details>
 These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc` or `make benchmark-toolchains WORKLOAD=assoc`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.
