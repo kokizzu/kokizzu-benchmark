@@ -30,6 +30,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.308 | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
+| C++ / GCC · Judy array | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.631 | 10.380 (9.640–12.720) | 9.950 (9.270–11.850) | 583.95 (583.93–584.27) | 31 |
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) |  |
 | Goose · HAT-trie | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.338 | 12.710 (12.680–13.890) | 12.280 (12.230–13.380) | 577.83 (577.33–578.08) | 82 |
 | Java · hash map | javac 21.0.13.1 | 1.222 | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 4 |
@@ -44,7 +45,6 @@ The benchmark programs and pinned source dependencies were taken from this check
 | V · built-in map | V 0.5.2 ca8db7c | 0.210 | 27.730 (24.950–27.990) | 21.030 (19.000–21.310) | 2719.96 (2719.54–2720.35) | 771 |
 | C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 0.068 | 27.820 (27.670–28.470) | 26.050 (26.040–26.740) | 2749.76 (2749.39–2750.04) | 12 |
 | Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 15.920 | 27.880 (26.560–31.420) | 27.260 (26.110–30.420) | 1925.16 (1923.12–1931.95) | 5836 |
-| Goose · HAT-trie | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.274 | 30.330 (23.950–37.820) | 29.150 (22.940–36.370) | 1171.83 (1171.08–1171.83) | 82 |
 | Go · haxmap | go version go1.26.4 linux/amd64 | 1.051 | 31.150 (29.920–31.690) | 45.130 (44.800–45.810) | 2103.07 (2090.52–2206.61) | 2394 |
 | C++ / GCC · built-in map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.580 | 34.920 (34.900–35.470) | 33.730 (33.680–34.270) | 1782.00 (1781.95–1782.81) | 23 |
 | Java · tree map | javac 21.0.13.1 | 0.646 | 36.230 (35.950–37.030) | 67.190 (60.290–68.620) | 3984.14 (3640.44–4025.36) | 4 |
@@ -55,11 +55,12 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) |  |
 
 <details>
-<summary>Not measured (3)</summary>
+<summary>Not measured (2)</summary>
 
-- Go · hash map: Command terminated by signal 15
-- C++ / GCC · Judy array: sample 1 exited 134: assoc-assoc-judy.cpp-bin: /home/kyz/go/src/kokizzu-benchmark/assoc/deps/judySArray.h:1814: bool judySArray<JudyValue>::insert(const char*, JudyValue, unsigned int) [with JudyValue = double]: Assertion `value != 0' failed. | Command terminat
-- JavaScript / Bun · object map: completed in under 5 ms; omitted as an incomplete or no-op workload
+- JavaScript / Bun · object map: Command exited with non-zero status 124
+CPU: 594.87s	Real: 600.34s	RAM: 3228728KB
+ (sample 1)
+- Go · hash map: Command exited with non-zero status 124
 
 </details>
 
@@ -79,7 +80,6 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Java · hash map | javac 21.0.13.1 | 0.477 | 1.150 (1.150–1.180) | 2.860 (2.850–2.870) | 437.17 (431.40–453.57) | 3 |
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 1.200 (1.180–1.230) | 1.030 (1.020–1.040) | 193.44 (192.84–193.50) |  |
 | Go · built-in map | go version go1.26.4 linux/amd64 | 1.529 | 1.340 (1.270–1.390) | 1.640 (1.540–1.880) | 193.93 (191.51–197.45) | 2349 |
-| Goose · HAT-trie (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.202 | 1.960 (1.700–2.060) | 1.880 (1.650–1.950) | 113.33 (113.08–114.08) | 82 |
 | C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.120 | 1.980 (1.920–2.060) | 1.800 (1.720–1.870) | 280.38 (280.29–280.64) | 17 |
 | Julia · dict | julia version 1.13.4 |  | 2.000 (1.990–2.060) | 2.910 (2.890–2.940) | 495.35 (493.98–497.08) |  |
 | Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.380 (2.170–2.410) | 2.040 (1.850–2.050) | 319.84 (319.37–320.43) |  |
@@ -152,16 +152,32 @@ Odd-candidate search through the first prime above 9,999,999.
 
 ### Sorting algorithms
 
-Input count is included in each implementation label; the legacy suite uses 200,000 items for quadratic algorithms and 10,000,000 for the others.
+Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.
 
-![Sorting algorithms runtime chart](benchmarks/charts/sort.svg)
-![Sorting algorithms peak memory chart](benchmarks/charts/sort-memory.svg)
+#### N=200,000
+
+![Sorting algorithms · 200,000 items runtime chart](benchmarks/charts/sort-200k.svg)
+![Sorting algorithms · 200,000 items peak memory chart](benchmarks/charts/sort-200k-memory.svg)
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | C++ / GCC · binary insertion sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.295 | 0.520 (0.510–0.570) | 0.520 (0.510–0.570) | 3.27 (3.20–3.45) | 16 |
-| C++ / GCC · introsort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.344 | 0.620 (0.620–0.630) | 0.600 (0.600–0.600) | 40.50 (40.46–40.75) | 17 |
 | Goose · binary insertion sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.393 | 0.670 (0.640–0.680) | 0.660 (0.640–0.670) | 2.08 (2.08–2.08) | 83 |
+| Goose · insertion sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.295 | 2.780 (2.750–2.860) | 2.760 (2.730–2.850) | 1.87 (1.83–2.08) | 83 |
+| C++ / GCC · insertion sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.233 | 4.950 (4.520–5.060) | 4.930 (4.510–5.020) | 3.51 (3.50–3.53) | 16 |
+| C++ / GCC · selection sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.329 | 32.170 (31.380–32.530) | 32.010 (31.260–32.370) | 3.51 (3.50–3.53) | 16 |
+| Goose · selection sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.315 | 33.100 (33.060–33.220) | 32.980 (32.900–33.090) | 2.08 (2.07–2.08) | 83 |
+| C++ / GCC · bubble sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.274 | 95.800 (94.160–96.690) | 95.100 (93.730–96.010) | 3.50 (3.45–3.53) | 16 |
+| Goose · bubble sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.450 | 98.300 (97.920–98.700) | 97.420 (97.270–97.690) | 2.08 (2.08–2.08) | 83 |
+
+#### N=10,000,000
+
+![Sorting algorithms · 10,000,000 items runtime chart](benchmarks/charts/sort.svg)
+![Sorting algorithms · 10,000,000 items peak memory chart](benchmarks/charts/sort-memory.svg)
+
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C++ / GCC · introsort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.344 | 0.620 (0.620–0.630) | 0.600 (0.600–0.600) | 40.50 (40.46–40.75) | 17 |
 | Goose · introsort (N=10,000,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.275 | 0.680 (0.680–0.690) | 0.650 (0.650–0.670) | 39.33 (39.33–39.58) | 83 |
 | C++ / GCC · merge sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.627 | 0.960 (0.950–0.960) | 0.910 (0.900–0.910) | 69.11 (68.93–69.24) | 17 |
 | C++ / GCC · comb sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.326 | 1.010 (0.990–1.020) | 0.990 (0.970–0.990) | 40.26 (39.71–40.71) | 16 |
@@ -170,13 +186,8 @@ Input count is included in each implementation label; the legacy suite uses 200,
 | C++ / GCC · Shell sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.449 | 1.290 (1.260–1.380) | 1.260 (1.240–1.350) | 40.50 (40.15–40.50) | 17 |
 | Goose · Shell sort (N=10,000,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.281 | 1.520 (1.490–1.530) | 1.490 (1.470–1.490) | 39.33 (38.83–39.58) | 83 |
 | C++ / GCC · heap sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.621 | 1.740 (1.550–1.850) | 1.710 (1.520–1.810) | 39.95 (39.75–40.75) | 16 |
-| Goose · insertion sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.295 | 2.780 (2.750–2.860) | 2.760 (2.730–2.850) | 1.87 (1.83–2.08) | 83 |
 | Goose · heap sort (N=10,000,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.353 | 3.320 (3.150–3.420) | 3.280 (3.060–3.380) | 39.58 (39.08–39.58) | 83 |
-| C++ / GCC · insertion sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.233 | 4.950 (4.520–5.060) | 4.930 (4.510–5.020) | 3.51 (3.50–3.53) | 16 |
-| C++ / GCC · selection sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.329 | 32.170 (31.380–32.530) | 32.010 (31.260–32.370) | 3.51 (3.50–3.53) | 16 |
-| Goose · selection sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.315 | 33.100 (33.060–33.220) | 32.980 (32.900–33.090) | 2.08 (2.07–2.08) | 83 |
-| C++ / GCC · bubble sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.274 | 95.800 (94.160–96.690) | 95.100 (93.730–96.010) | 3.50 (3.45–3.53) | 16 |
-| Goose · bubble sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.450 | 98.300 (97.920–98.700) | 97.420 (97.270–97.690) | 2.08 (2.08–2.08) | 83 |
+
 
 ### String comb sort
 

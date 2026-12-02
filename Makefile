@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-stage-judy repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-judy repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -8,6 +8,9 @@ repo-stage:
 
 repo-stage-judy:
 	node scripts/repo.mjs stage-judy
+
+repo-stage-report:
+	node scripts/repo.mjs stage-report
 
 repo-plan-goose-moves:
 	node scripts/repo.mjs plan-goose-moves
@@ -47,6 +50,9 @@ repo-commit-prime:
 
 repo-commit-judy:
 	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
+
+repo-commit-report:
+	node scripts/repo.mjs commit "Deduplicate HAT-trie and split sorting reports"
 
 repo-commit-repair-assoc:
 	node scripts/repo.mjs commit "Repair associative-map benchmark variants"

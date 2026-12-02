@@ -26,6 +26,47 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   }
   const next = readme.indexOf('\n### ', start + marker.length);
   const section = readme.slice(start, next < 0 ? undefined : next);
+  if (slug === 'sort') {
+    let sortRows = 0;
+    let sortOk = true;
+    const groups = [
+      { heading: '#### N=200,000', token: 'N=200,000', chart: 'sort-200k' },
+      { heading: '#### N=10,000,000', token: 'N=10,000,000', chart: 'sort' },
+    ];
+    for (const group of groups) {
+      const groupStart = section.indexOf(group.heading);
+      const nextGroup = groupStart < 0 ? -1 : section.indexOf('\n#### ', groupStart + group.heading.length);
+      const groupSection = groupStart < 0 ? '' : section.slice(groupStart, nextGroup < 0 ? undefined : nextGroup);
+      const groupHeader = groupSection.match(/^\| Implementation \|.*$/m)?.[0];
+      const rows = groupHeader
+        ? groupSection.slice(groupSection.indexOf(groupHeader) + groupHeader.length).split('\n')
+          .filter(line => line.startsWith('| '))
+          .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
+          .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
+        : [];
+      const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+      const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
+      const columnsValid = rows.every(row => row[0].includes(group.token) &&
+        (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
+        (row[6] === '' || /^\d+$/.test(row[6])) &&
+        (row[6] !== '' || row[2] === ''));
+      const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
+      const runtimePath = `benchmarks/charts/${group.chart}.svg`;
+      const memoryPath = `benchmarks/charts/${group.chart}-memory.svg`;
+      const runtimeChart = existsSync(runtimePath) ? readFileSync(runtimePath, 'utf8') : '';
+      const memoryChart = existsSync(memoryPath) ? readFileSync(memoryPath, 'utf8') : '';
+      const chartsValid = groupSection.includes(`](${runtimePath})`) && groupSection.includes(`](${memoryPath})`) &&
+        runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
+        memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
+      const groupOk = rows.length > 0 && sorted && columnsValid && labelsUnique && chartsValid;
+      console.log(`${groupOk ? 'PASS' : 'FAIL'} Sorting algorithms ${group.token}: ${rows.length} unique rows, sorted within size; charts ${chartsValid ? 'linked and separate' : 'missing or invalid'}`);
+      sortRows += rows.length;
+      sortOk &&= groupOk;
+    }
+    rowTotal += sortRows;
+    ok &&= sortOk;
+    continue;
+  }
   const header = section.match(/^\| Implementation \|.*$/m)?.[0];
   const chartPath = `benchmarks/charts/${slug}.svg`;
   if (!header || /\bWorkload\b/i.test(header)) {
@@ -44,6 +85,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const rows = cells;
   const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
   const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
+  const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
   const columnsValid = rows.every(row =>
     (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
     (row[6] === '' || /^\d+$/.test(row[6])) &&
@@ -57,9 +99,12 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const memoryChartExists = existsSync(memoryChartPath);
   const memoryChart = memoryChartExists ? readFileSync(memoryChartPath, 'utf8') : '';
   const memoryChartValid = memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
+  const hatLabel = slug === 'assoc' ? 'Goose · HAT-trie' : slug === 'assoc-small' ? 'Goose · HAT-trie (small)' : null;
+  const hatRowCount = hatLabel ? rows.filter(row => row[0] === hatLabel).length : 1;
+  const hatChartsUnique = !hatLabel || [chart, memoryChart].every(svg => svg.split(`>${hatLabel}</text>`).length - 1 === 1);
   rowTotal += rows.length;
-  const sectionOk = rows.length > 0 && sorted && columnsValid && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
-  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} rows, sorted by median time; compile and size columns ${columnsValid ? 'valid' : 'invalid'}; runtime and memory charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
+  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && hatRowCount === 1 && hatChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
+  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
   ok &&= sectionOk;
 }
 
