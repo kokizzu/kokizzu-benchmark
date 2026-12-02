@@ -562,6 +562,27 @@ function goosePlans(goosePath) {
   return [...standardPlans, ...hatTriePlans, ...cedarTriePlans, ...swissPlans, ...haxmapPlans, ...judyPlans, ...gooseSortPlans];
 }
 
+function gooseJitPlans(goosePath) {
+  return goosePlans(goosePath).map((plan) => {
+    const label = resultLabel(plan);
+    const variant = label.startsWith('Goose · ') ? label.slice('Goose · '.length) : label;
+    const stackArgs = plan.compileArgs?.includes('--stack-reserve') ? ['--stack-reserve', '4G'] : [];
+    const source = path.relative(root, plan.sourcePath).split(path.sep).join('/');
+    return {
+      ...plan,
+      label: `Goose · JIT · ${variant}`,
+      suffix: 'Goose JIT',
+      compilerLabel: 'Goose v2026.4 --jit (TinyCC)',
+      compileArgs: undefined,
+      binary: undefined,
+      jit: true,
+      runCommand: goosePath,
+      runArgs: [...stackArgs, '--jit', source, ...plan.runArgs],
+      cwd: root,
+    };
+  });
+}
+
 function vSortPlans() {
   return sortAlgorithms.map((algorithm) => {
     const count = smallSortAlgorithms.has(algorithm) ? 200000 : 10000000;
@@ -839,14 +860,14 @@ function updateReadme(date) {
   const section = [
     '## Comparative language benchmarks',
     '',
-    `Measured ${date} on ${hostCpu}. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process ${repetitions} times, with a 60-second limit per sample; samples that exceed it are listed as not measured. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
+     `Measured ${date} on ${hostCpu}. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process ${repetitions} times, with a 60-second limit per sample; samples that exceed it are listed as not measured. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
     '',
-    `The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in \`assoc/go.mod\` through the official Go module proxy with checksum database verification, then verified offline against \`assoc/go.sum\`; subsequent Go builds ran with module downloads disabled. ${optionalToolchainNote} Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.`,
+     `The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in \`assoc/go.mod\` through the official Go module proxy with checksum database verification, then verified offline against \`assoc/go.sum\`; subsequent Go builds ran with module downloads disabled. ${optionalToolchainNote} Goose used the local v2026.4 compiler. Goose JIT rows use \`goose --jit\` with TinyCC, so their measured time and peak RAM include compiler startup, compilation, and execution. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.`,
     ...(missingToolchains.length ? ['', `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Not measured” where present.`] : []),
     '',
     ...Object.keys(workloadInfo).flatMap((workload, index) => [tableFor(workload, date), ...(index < Object.keys(workloadInfo).length - 1 ? [''] : [])]),
     '',
-    'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc` or `make benchmark-toolchains WORKLOAD=assoc`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.',
+     'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc`, `make benchmark-toolchains WORKLOAD=assoc`, or `make benchmark-goose-jit-parse`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.',
     '',
   ].join('\n');
   const prefix = readme.slice(0, sectionIndex).replace(/\n*$/, '\n\n');
@@ -863,8 +884,8 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh'];
-  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-render');
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh'];
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
   if (mode === 'goose-hat-trie' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose HAT-trie supports WORKLOAD=assoc or WORKLOAD=assoc-small');
@@ -922,7 +943,7 @@ async function main() {
   if (mode === 'v-refresh' && planned.length === 0) {
     throw new Error(`No V implementation found for ${requestedWorkload}; refusing to replace existing results`);
   }
-  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'v', 'toolchains', 'workload', 'workload-refresh'].includes(mode) && !(mode === 'timsort' && requestedVariant && requestedVariant !== 'goose') ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
+  let goosePath = ['all', 'goose', 'goose-jit', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'v', 'toolchains', 'workload', 'workload-refresh'].includes(mode) && !(mode === 'timsort' && requestedVariant && requestedVariant !== 'goose') ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {
@@ -931,6 +952,7 @@ async function main() {
     }
   }
   const gooseBenchmarks = goosePath ? goosePlans(goosePath) : [];
+  const gooseJitBenchmarks = goosePath ? gooseJitPlans(goosePath) : [];
   const selectedGoose = mode === 'all' || mode === 'goose'
     ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
     : mode === 'workload' || mode === 'workload-refresh' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
@@ -945,7 +967,14 @@ async function main() {
         : mode === 'prime-variants' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime-division.goose' && !alreadyMeasured(plan))
        : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('sort/sort.goose:') && !alreadyMeasured(plan))
        : mode === 'timsort' && (!requestedVariant || requestedVariant === 'goose') ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath === 'sort/sort.goose:timsort') : [];
-  const allPlans = [...planned, ...selectedGoose];
+  const selectedGooseJit = mode === 'all' || mode === 'goose'
+    ? gooseJitBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
+    : mode === 'goose-jit'
+      ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyMeasured(plan))
+      : mode === 'workload' || mode === 'workload-refresh'
+        ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
+        : [];
+  const allPlans = [...planned, ...selectedGoose, ...selectedGooseJit];
   if (['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) {
     const prior = priorForMode;
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
@@ -991,7 +1020,8 @@ async function main() {
             ? !(item.workload === 'prime' && (item.implementation.includes('(segmented sieve)') || item.implementation === 'Goose · prime (trial division)' || item.implementation.startsWith('C# · prime') || item.implementation.startsWith('Visual Basic · prime')))
       : mode === 'assoc' ? !assocGoLabels.has(item.implementation)
         : mode === 'v' || mode === 'v-refresh' ? !(item.workload === requestedWorkload && item.implementation.startsWith('V ·'))
-          : mode === 'toolchains' ? !(item.workload === requestedWorkload && ['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)))
+       : mode === 'toolchains' ? !(item.workload === requestedWorkload && ['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)))
+         : mode === 'goose-jit' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · JIT ·'))
            : mode === 'goose' ? !item.implementation.startsWith('Goose ·')
               : mode === 'goose-hat-trie' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · HAT-trie'))
                : mode === 'goose-cedar-trie' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · Cedar trie'))
@@ -1004,7 +1034,7 @@ async function main() {
                    : mode === 'timsort' ? !(item.workload === 'sort' && (requestedVariant
                      ? item.implementation.startsWith(({ cpp: 'C++ / GCC', go: 'Go', rust: 'Rust', goose: 'Goose' })[requestedVariant] + ' · TimSort')
                      : item.implementation.includes('TimSort'))) : true));
-    if (mode === 'goose' || mode === 'goose-hat-trie' || mode === 'goose-cedar-trie' || mode === 'goose-swiss' || mode === 'goose-haxmap' || mode === 'goose-judy' || mode === 'goose-assoc-small') await loadGoBaselines();
+    if (mode === 'goose' || mode === 'goose-jit' || mode === 'goose-hat-trie' || mode === 'goose-cedar-trie' || mode === 'goose-swiss' || mode === 'goose-haxmap' || mode === 'goose-judy' || mode === 'goose-assoc-small') await loadGoBaselines();
   }
   if (['repair-workload', 'repair-variant'].includes(mode) && ['assoc', 'assoc-small'].includes(requestedWorkload)) {
     process.stdout.write(`Preparing the ${requestedWorkload} Go output baseline for correctness checks.\n`);
@@ -1013,7 +1043,7 @@ async function main() {
   process.stdout.write(mode === 'render'
     ? 'Rendering tables and charts from existing measurements; no implementations will run.\n'
     : `Starting ${allPlans.length} local implementation plans; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
-  if (!goosePath && ['goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'goose-prime', 'prime-variants'].includes(mode) ||
+  if (!goosePath && ['goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'goose-prime', 'prime-variants'].includes(mode) ||
       (!goosePath && mode === 'timsort' && (!requestedVariant || requestedVariant === 'goose'))) {
     throw new Error('The verified Goose v2026.4 compiler is required for this requested benchmark');
   }
@@ -1040,7 +1070,7 @@ async function main() {
     const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : expectedWorkloadOutput(plan.workload);
     await measure(plan, expected);
   }
-  if (selectiveModes.includes(mode) && !['v-refresh', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant'].includes(mode)) {
+  if (selectiveModes.includes(mode) && !['v-refresh', 'goose-jit', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant'].includes(mode)) {
     const knownPlans = mainPlans();
     if (goosePath) knownPlans.push(...goosePlans(goosePath));
     compileMissingForWorkload(requestedWorkload, knownPlans);

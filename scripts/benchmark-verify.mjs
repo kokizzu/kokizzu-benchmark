@@ -12,6 +12,16 @@ const workloads = [
 ];
 const readme = readFileSync('README.md', 'utf8');
 const requestedWorkload = process.argv[2] ?? '';
+function validateGooseJit(rows) {
+  const aheadOfTime = rows.filter(row => row[0].startsWith('Goose · ') && !row[0].startsWith('Goose · JIT · '));
+  const jit = rows.filter(row => row[0].startsWith('Goose · JIT · '));
+  const aheadLabels = new Set(aheadOfTime.map(row => row[0]));
+  const jitLabels = new Set(jit.map(row => row[0]));
+  const complete = aheadOfTime.every(row => jitLabels.has(`Goose · JIT · ${row[0].slice('Goose · '.length)}`)) &&
+    jit.every(row => aheadLabels.has(row[0].replace('Goose · JIT · ', 'Goose · ')) &&
+      row[1].includes('--jit') && row[2] === '' && row[6] === '');
+  return { aheadCount: aheadOfTime.length, jitCount: jit.length, complete };
+}
 if (requestedWorkload && !workloads.some(([, slug]) => slug === requestedWorkload)) {
   throw new Error(`unknown workload: ${requestedWorkload}`);
 }
@@ -46,6 +56,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
           .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
           .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
         : [];
+      const gooseJit = validateGooseJit(rows);
       const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
       const columnsValid = rows.every(row => row[0].includes(group.token) &&
@@ -60,8 +71,8 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       const chartsValid = groupSection.includes(`](${runtimePath})`) && groupSection.includes(`](${memoryPath})`) &&
         runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
         memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
-      const groupOk = rows.length > 0 && sorted && columnsValid && labelsUnique && chartsValid;
-      console.log(`${groupOk ? 'PASS' : 'FAIL'} Sorting algorithms ${group.token}: ${rows.length} unique rows, sorted within size; charts ${chartsValid ? 'linked and separate' : 'missing or invalid'}`);
+      const groupOk = rows.length > 0 && sorted && columnsValid && labelsUnique && gooseJit.complete && chartsValid;
+      console.log(`${groupOk ? 'PASS' : 'FAIL'} Sorting algorithms ${group.token}: ${rows.length} unique rows, sorted within size; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; charts ${chartsValid ? 'linked and separate' : 'missing or invalid'}`);
       sortRows += rows.length;
       sortOk &&= groupOk;
     }
@@ -88,6 +99,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
           .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
           .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
         : [];
+      const gooseJit = validateGooseJit(rows);
       const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
       const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
@@ -105,8 +117,8 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       const chartsValid = groupSection.includes(`](${runtimePath})`) && groupSection.includes(`](${memoryPath})`) &&
         runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
         memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
-      const groupOk = rows.length > 0 && sorted && labelsUnique && algorithmsMatch && columnsValid && chartsValid;
-      console.log(`${groupOk ? 'PASS' : 'FAIL'} Prime ${group.segmented ? 'segmented sieve' : 'trial division'}: ${rows.length} unique rows, sorted by median time; strategy labels ${algorithmsMatch ? 'consistent' : 'mixed'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}`);
+      const groupOk = rows.length > 0 && sorted && labelsUnique && algorithmsMatch && columnsValid && gooseJit.complete && chartsValid;
+      console.log(`${groupOk ? 'PASS' : 'FAIL'} Prime ${group.segmented ? 'segmented sieve' : 'trial division'}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; strategy labels ${algorithmsMatch ? 'consistent' : 'mixed'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}`);
       primeRows += rows.length;
       primeOk &&= groupOk;
     }
@@ -141,6 +153,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
   const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
   const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
+  const gooseJit = validateGooseJit(rows);
   const columnsValid = rows.every(row =>
     (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
     (row[6] === '' || /^\d+$/.test(row[6])) &&
@@ -170,8 +183,8 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const judyRowCount = judyLabel ? rows.filter(row => row[0] === judyLabel).length : 1;
   const judyChartsUnique = !judyLabel || [chart, memoryChart].every(svg => svg.split(`>${judyLabel}</text>`).length - 1 === 1);
   rowTotal += rows.length;
-  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && hatRowCount === 1 && hatChartsUnique && cedarRowCount === 1 && cedarChartsUnique && swissRowCount === 1 && swissChartsUnique && haxmapRowCount === 1 && haxmapChartsUnique && judyRowCount === 1 && judyChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
-  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; Cedar-trie row/chart count ${cedarLabel ? `${cedarRowCount}/${cedarChartsUnique ? 1 : 0}` : 'n/a'}; Swiss-table row/chart count ${swissLabel ? `${swissRowCount}/${swissChartsUnique ? 1 : 0}` : 'n/a'}; haxmap row/chart count ${haxmapLabel ? `${haxmapRowCount}/${haxmapChartsUnique ? 1 : 0}` : 'n/a'}; Judy-array row/chart count ${judyLabel ? `${judyRowCount}/${judyChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
+  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && gooseJit.complete && hatRowCount === 1 && hatChartsUnique && cedarRowCount === 1 && cedarChartsUnique && swissRowCount === 1 && swissChartsUnique && haxmapRowCount === 1 && haxmapChartsUnique && judyRowCount === 1 && judyChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
+  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}, labels/columns ${gooseJit.complete ? 'valid' : 'incomplete'}; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; Cedar-trie row/chart count ${cedarLabel ? `${cedarRowCount}/${cedarChartsUnique ? 1 : 0}` : 'n/a'}; Swiss-table row/chart count ${swissLabel ? `${swissRowCount}/${swissChartsUnique ? 1 : 0}` : 'n/a'}; haxmap row/chart count ${haxmapLabel ? `${haxmapRowCount}/${haxmapChartsUnique ? 1 : 0}` : 'n/a'}; Judy-array row/chart count ${judyLabel ? `${judyRowCount}/${judyChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
   ok &&= sectionOk;
 }
 
