@@ -531,6 +531,16 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Goose JIT stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Goose JIT paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-zig-bootstrap') {
+  verifyPrimary();
+  const names = ['make/benchmark-utilities.mk', 'make/repo.mk', 'scripts/benchmark-toolchains.mjs', 'scripts/repo.mjs'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Zig installer changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Zig installer stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Zig installer paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-cedar') {
   verifyPrimary();
   const names = [

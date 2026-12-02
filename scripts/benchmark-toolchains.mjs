@@ -12,6 +12,12 @@ const binRoot = path.join(home, 'go', 'bin');
 const juliaArchive = 'julia-1.13.4-linux-x86_64.tar.gz';
 const nimArchive = 'nim-2.4.2-linux_x64.tar.xz';
 const crystalArchive = 'crystal-1.22.3-1-linux-x86_64-bundled.tar.gz';
+const zigTool = {
+  name: 'zig', version: '0.17.1', archive: 'zig-x86_64-linux-0.17.1.tar.xz',
+  url: 'https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz',
+  indexUrl: 'https://ziglang.org/download/index.json', jsonVersion: '0.17.1', jsonTarget: 'x86_64-linux',
+  binary: ['zig'], args: ['version'],
+};
 const tools = [
   {
     name: 'julia', version: '1.13.4', archive: juliaArchive,
@@ -87,6 +93,17 @@ function currentVersion(tool, binaryPath) {
 }
 
 async function getExpectedDigest(tool) {
+  if (tool.indexUrl) {
+    const response = await fetch(tool.indexUrl, { signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(`Official toolchain index returned HTTP ${response.status}`);
+    const index = await response.json();
+    const release = index[tool.jsonVersion];
+    const asset = release?.[tool.jsonTarget];
+    if (release?.version !== tool.version || asset?.tarball !== tool.url || !/^[0-9a-f]{64}$/i.test(asset?.shasum ?? '')) {
+      throw new Error(`Official Zig index has no matching SHA-256 for ${tool.archive}`);
+    }
+    return asset.shasum.toLowerCase();
+  }
   if (tool.apiUrl) {
     const response = await fetch(tool.apiUrl, { signal: AbortSignal.timeout(30_000) });
     if (!response.ok) throw new Error(`GitHub release metadata returned HTTP ${response.status}`);
@@ -212,6 +229,15 @@ if (mode === 'install') {
   process.exit(0);
 }
 
+if (mode === 'install-zig') {
+  if (process.platform !== 'linux' || process.arch !== 'x64') throw new Error(`Pinned Zig archive is for Linux x86_64, got ${process.platform} ${process.arch}`);
+  mkdirSync(installRoot, { recursive: true });
+  accessSync(installRoot, constants.W_OK);
+  await installTool(zigTool);
+  console.log(`Zig ${zigTool.version} is installed under ${installRoot}; command link: ${binRoot}/zig`);
+  process.exit(0);
+}
+
 if (mode === 'verify') {
   for (const tool of tools) {
     const binary = path.join(installRoot, `${tool.name}-${tool.version}`, ...tool.binary);
@@ -222,4 +248,14 @@ if (mode === 'verify') {
   process.exit(0);
 }
 
-throw new Error('Usage: make benchmark-toolchains-plan | make benchmark-update-v | make benchmark-install-toolchains | make benchmark-toolchains-verify');
+if (mode === 'verify-zig') {
+  const binary = path.join(installRoot, `zig-${zigTool.version}`, ...zigTool.binary);
+  const version = currentVersion(zigTool, binary);
+  if (!version?.includes(zigTool.version)) throw new Error(`Zig ${zigTool.version} is not installed`);
+  const link = path.join(binRoot, 'zig');
+  if (!existsSync(link) || realpathSync(link) !== realpathSync(binary)) throw new Error(`Zig command link is missing or points elsewhere: ${link}`);
+  console.log(version);
+  process.exit(0);
+}
+
+throw new Error('Usage: make benchmark-toolchains-plan | make benchmark-update-v | make benchmark-install-toolchains | make benchmark-toolchains-verify | make benchmark-install-zig | make benchmark-zig-verify');

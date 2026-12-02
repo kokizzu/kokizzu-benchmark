@@ -67,6 +67,13 @@ benchmark-install-toolchains:
 benchmark-toolchains-verify:
 	bun scripts/benchmark-toolchains.mjs verify
 
+.PHONY: benchmark-install-zig benchmark-zig-verify
+benchmark-install-zig:
+	bun scripts/benchmark-toolchains.mjs install-zig
+
+benchmark-zig-verify:
+	bun scripts/benchmark-toolchains.mjs verify-zig
+
 benchmark-checkpoint-assoc:
 	bun scripts/benchmark-checkpoint.mjs assoc
 
