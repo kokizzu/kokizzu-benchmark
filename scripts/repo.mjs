@@ -11,6 +11,7 @@ const allowed = [
   'assoc/assoc.goose',
   'assoc/assoc-hat-trie.goose',
   'assoc/assoc-cedar-trie.goose',
+  'assoc/assoc-swiss.goose',
   'assoc/go-cornelkhashmap/hashmap.go',
   'assoc/go.mod',
   'assoc/object.js',
@@ -340,6 +341,28 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Goose Cedar stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Goose Cedar paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-goose-swiss') {
+  verifyPrimary();
+  const names = [
+    'Makefile',
+    'README.md',
+    'assoc/assoc-swiss.goose',
+    'benchmarks/charts/assoc.svg',
+    'benchmarks/charts/assoc-memory.svg',
+    'benchmarks/charts/assoc-small.svg',
+    'benchmarks/charts/assoc-small-memory.svg',
+    'scripts/benchmark-all.mjs',
+    'scripts/benchmark-goose-check.mjs',
+    'scripts/benchmark-verify.mjs',
+    'scripts/repo.mjs',
+  ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Goose Swiss changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Goose Swiss stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Goose Swiss paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {
