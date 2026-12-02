@@ -337,6 +337,7 @@ if (operation === 'state') {
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage BigInt benchmarks with pre-existing staged changes');
   const names = [
     'README.md',
+    'make/repo.mk',
     'parse/bigint.c', 'parse/bigint.cpp', 'parse/bigint.cr', 'parse/bigint.dart',
     'parse/bigint.go', 'parse/bigint.goose', 'parse/bigint.java', 'parse/bigint.jl',
     'parse/bigint.js', 'parse/bigint.lua', 'parse/bigint.nim', 'parse/bigint.php',

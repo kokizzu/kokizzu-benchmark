@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="198" viewBox="0 0 1240 198" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="228" viewBox="0 0 1240 228" role="img" aria-labelledby="title desc">
 <title id="title">Big integer arithmetic runtime comparison</title><desc id="desc">Median real runtime over 3 runs. Horizontal axis uses a logarithmic seconds scale. Measured 2026-12-02.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">Big integer arithmetic · median real time</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-02 · seconds, logarithmic scale · lower is faster</text>
-<line x1="460" y1="66" x2="460" y2="136" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="160" text-anchor="middle" fill="#526173" font-size="13">0.01 s</text>
-<line x1="750" y1="66" x2="750" y2="136" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="160" text-anchor="middle" fill="#526173" font-size="13">0.1 s</text>
-<line x1="1040" y1="66" x2="1040" y2="136" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="160" text-anchor="middle" fill="#526173" font-size="13">1 s</text>
+<line x1="460" y1="66" x2="460" y2="166" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="190" text-anchor="middle" fill="#526173" font-size="13">0.01 s</text>
+<line x1="750" y1="66" x2="750" y2="166" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="190" text-anchor="middle" fill="#526173" font-size="13">0.1 s</text>
+<line x1="1040" y1="66" x2="1040" y2="166" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="190" text-anchor="middle" fill="#526173" font-size="13">1 s</text>
 <text x="446" y="95" text-anchor="end" fill="#243447" font-size="13">C / GCC · bigint</text><rect x="460" y="79" width="202.70130125744544" height="18" rx="4" fill="#587da5"/><text x="670.7013012574455" y="94" fill="#243447" font-size="12">0.050 s</text>
-<text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">C / TCC · bigint</text><rect x="460" y="109" width="323.04357216898273" height="18" rx="4" fill="#587da5"/><text x="791.0435721689828" y="124" fill="#243447" font-size="12">0.130 s</text>
-<text x="750" y="186" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Real duration (seconds, log scale)</text>
+<text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">C++ / GCC · bigint</text><rect x="460" y="109" width="202.70130125744544" height="18" rx="4" fill="#416b9b"/><text x="670.7013012574455" y="124" fill="#243447" font-size="12">0.050 s</text>
+<text x="446" y="155" text-anchor="end" fill="#243447" font-size="13">C / TCC · bigint</text><rect x="460" y="139" width="323.04357216898273" height="18" rx="4" fill="#587da5"/><text x="791.0435721689828" y="154" fill="#243447" font-size="12">0.130 s</text>
+<text x="750" y="216" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Real duration (seconds, log scale)</text>
 </svg>
