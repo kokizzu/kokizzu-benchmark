@@ -67,26 +67,27 @@ The benchmark programs and pinned source dependencies were taken from this check
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 82 |
-| Java · hash map | javac 21.0.13.1 |  | 1.150 (1.150–1.180) | 2.860 (2.850–2.870) | 437.17 (431.40–453.57) | 3 |
+| V · built-in map | V 0.5.2 ca8db7c | 0.354 | 0.370 (0.340–0.380) | 0.360 (0.330–0.370) | 2.93 (2.44–2.93) | 771 |
+| Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.299 | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 82 |
+| Nim · table | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.730 | 1.060 (1.050–1.110) | 0.940 (0.920–0.970) | 258.30 (257.30–258.55) | 87 |
+| Crystal · hash map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 9.977 | 1.100 (1.020–1.160) | 1.360 (1.260–1.400) | 276.89 (265.63–277.92) | 1314 |
+| Java · hash map | javac 21.0.13.1 | 0.477 | 1.150 (1.150–1.180) | 2.860 (2.850–2.870) | 437.17 (431.40–453.57) | 3 |
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 1.200 (1.180–1.230) | 1.030 (1.020–1.040) | 193.44 (192.84–193.50) |  |
-| Go · built-in map | go version go1.26.4 linux/amd64 |  | 1.340 (1.270–1.390) | 1.640 (1.540–1.880) | 193.93 (191.51–197.45) | 2349 |
-| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 1.980 (1.920–2.060) | 1.800 (1.720–1.870) | 280.38 (280.29–280.64) | 17 |
+| Go · built-in map | go version go1.26.4 linux/amd64 | 1.529 | 1.340 (1.270–1.390) | 1.640 (1.540–1.880) | 193.93 (191.51–197.45) | 2349 |
+| Goose · HAT-trie (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.202 | 1.960 (1.700–2.060) | 1.880 (1.650–1.950) | 113.33 (113.08–114.08) | 82 |
+| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.120 | 1.980 (1.920–2.060) | 1.800 (1.720–1.870) | 280.38 (280.29–280.64) | 17 |
+| Julia · dict | julia version 1.13.4 |  | 2.000 (1.990–2.060) | 2.910 (2.890–2.940) | 495.35 (493.98–497.08) |  |
 | Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.380 (2.170–2.410) | 2.040 (1.850–2.050) | 319.84 (319.37–320.43) |  |
-| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) |  | 2.650 (2.600–2.670) | 2.450 (2.430–2.460) | 280.76 (280.48–280.93) | 12 |
+| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 2.650 (2.600–2.670) | 2.450 (2.430–2.460) | 280.76 (280.48–280.93) | 12 |
 | Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.790 (3.690–3.930) | 3.570 (3.470–3.700) | 279.36 (279.27–279.74) |  |
 | Python / CPython · dictionary | Python 3.12.3 |  | 4.710 (4.650–4.760) | 4.510 (4.450–4.560) | 244.76 (244.41–245.70) |  |
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 5.990 (5.790–6.190) | 5.630 (5.460–5.800) | 366.37 (364.78–366.74) |  |
 
 <details>
-<summary>Not measured (6)</summary>
+<summary>Not measured (2)</summary>
 
 - Dart · built-in map: dart (exit 64): Info: Compiling with sound null safety | map.dart:42:10: Error: A value of type 'num' can't be assigned to a variable of type 'int'. | 		verify += key.length; | 		       ^
-- V · built-in map: v (exit 1): builder error:  | ================== | C error. This should never happen. |
-- Julia · dict: julia is not installed
-- Crystal · hash map: crystal is not installed
 - JavaScript / Bun · object map: completed in under 5 ms; omitted as an incomplete or no-op workload
-- Nim · table: nim is not installed
 
 </details>
 ### Numeric comb sort
