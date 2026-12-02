@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -35,6 +35,9 @@ repo-stage-goose-judy:
 
 repo-stage-goose-assoc-small:
 	node scripts/repo.mjs stage-goose-assoc-small
+
+repo-stage-timsort:
+	node scripts/repo.mjs stage-timsort
 
 repo-stage-chart-colors:
 	node scripts/repo.mjs stage-chart-colors
@@ -93,6 +96,9 @@ repo-commit-goose-judy:
 repo-commit-goose-assoc-small:
 	node scripts/repo.mjs commit "Add Goose small associative-map source"
 
+repo-commit-timsort:
+	node scripts/repo.mjs commit "Add cross-language TimSort benchmark"
+
 repo-commit-chart-colors:
 	node scripts/repo.mjs commit "Colorize benchmark charts by language"
 
@@ -143,7 +149,7 @@ goose-bench-assoc:
 goose-bench-assoc-small:
 	node scripts/goose.mjs bench assoc-small
 
-.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-cedar-trie-assoc benchmark-goose-cedar-trie-assoc-small benchmark-goose-swiss-assoc benchmark-goose-swiss-assoc-small benchmark-goose-haxmap-assoc benchmark-goose-haxmap-assoc-small benchmark-goose-judy-assoc benchmark-goose-judy-assoc-small benchmark-goose-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
+.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-cedar-trie-assoc benchmark-goose-cedar-trie-assoc-small benchmark-goose-swiss-assoc benchmark-goose-swiss-assoc-small benchmark-goose-haxmap-assoc benchmark-goose-haxmap-assoc-small benchmark-goose-judy-assoc benchmark-goose-judy-assoc-small benchmark-goose-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-timsort benchmark-timsort-cpp benchmark-timsort-go benchmark-timsort-rust benchmark-timsort-goose benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
 
 benchmark-audit:
 	bun scripts/benchmark-audit.mjs
@@ -195,6 +201,21 @@ benchmark-goose-assoc-small:
 
 benchmark-goose-sort:
 	bun scripts/benchmark-all.mjs goose-sort sort
+
+benchmark-timsort:
+	bun scripts/benchmark-all.mjs timsort sort $(VARIANT)
+
+benchmark-timsort-cpp:
+	bun scripts/benchmark-all.mjs timsort sort cpp
+
+benchmark-timsort-go:
+	bun scripts/benchmark-all.mjs timsort sort go
+
+benchmark-timsort-rust:
+	bun scripts/benchmark-all.mjs timsort sort rust
+
+benchmark-timsort-goose:
+	bun scripts/benchmark-all.mjs timsort sort goose
 
 benchmark-goose-prime:
 	bun scripts/benchmark-all.mjs goose-prime prime

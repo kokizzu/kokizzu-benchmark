@@ -59,6 +59,9 @@ const allowed = [
   'scripts/goose.mjs',
   'scripts/repo.mjs',
   'sort/sort.goose',
+  'sort/timsort.cpp',
+  'sort/timsort.go',
+  'sort/timsort.rs',
   'str-comb/str-comb.goose',
   'scripts/wsbench-goose.mjs',
   'wsbench/README.md',
@@ -430,6 +433,27 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Goose small associative-map stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Goose small associative-map paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-timsort') {
+  verifyPrimary();
+  const names = [
+    'Makefile',
+    'README.md',
+    'benchmarks/charts/sort.svg',
+    'benchmarks/charts/sort-memory.svg',
+    'scripts/benchmark-all.mjs',
+    'scripts/repo.mjs',
+    'sort/sort.goose',
+    'sort/timsort.cpp',
+    'sort/timsort.go',
+    'sort/timsort.rs',
+  ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage TimSort changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`TimSort stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged TimSort paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-chart-colors') {
   verifyPrimary();
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage chart colors with pre-existing staged changes');

@@ -213,6 +213,167 @@ fn merge_sort(values: i32[>..]&) {
     }
 }
 
+fn tim_min_run_length(length: i64) -> i64 {
+    var remaining = length;
+    var remainder = 0;
+    while remaining >= 64 {
+        if remaining % 2 == 1 { remainder = 1; }
+        remaining /= 2;
+    }
+    return remaining + remainder;
+}
+
+fn tim_reverse_range(values: i32[>..]&, start: i64, end: i64) {
+    var left = start;
+    var right = end - 1;
+    while left < right {
+        swap(values[left], values[right]);
+        left += 1;
+        right -= 1;
+    }
+}
+
+fn tim_count_run(values: i32[>..]&, start: i64) -> i64 {
+    if start + 1 == values.len { return 1; }
+    var end = start + 2;
+    if values[start + 1] < values[start] {
+        while end < values.len && values[end] < values[end - 1] { end += 1; }
+        tim_reverse_range(values, start, end);
+    } else {
+        while end < values.len && values[end] >= values[end - 1] { end += 1; }
+    }
+    return end - start;
+}
+
+fn tim_binary_insertion_sort(values: i32[>..]&, low: i64, high: i64, first: i64) {
+    var start = first;
+    if start == low { start += 1; }
+    while start < high {
+        let pivot = values[start];
+        var left = low;
+        var right = start;
+        while left < right {
+            let middle = left + (right - left) / 2;
+            if pivot < values[middle] { right = middle; }
+            else { left = middle + 1; }
+        }
+        var at = start;
+        while at > left {
+            values[at] = values[at - 1];
+            at -= 1;
+        }
+        values[left] = pivot;
+        start += 1;
+    }
+}
+
+fn tim_merge_at(
+    values: i32[>..]&, temporary: i32[>..]&, run_bases: i64[>..]&, run_lengths: i64[>..]&, stack_size: i64&, at: i64,
+) {
+    let base = run_bases[at];
+    let left_length = run_lengths[at];
+    let right_length = run_lengths[at + 1];
+    let right_base = base + left_length;
+    if values[right_base - 1] <= values[right_base] {
+        run_lengths[at] += right_length;
+    } else {
+        var index = 0;
+        while index < left_length {
+            temporary[index] = values[base + index];
+            index += 1;
+        }
+        var left = 0;
+        var right = right_base;
+        let end = right_base + right_length;
+        var output = base;
+        while left < left_length && right < end {
+            if temporary[left] <= values[right] {
+                values[output] = temporary[left];
+                left += 1;
+            } else {
+                values[output] = values[right];
+                right += 1;
+            }
+            output += 1;
+        }
+        while left < left_length {
+            values[output] = temporary[left];
+            left += 1;
+            output += 1;
+        }
+        run_lengths[at] += right_length;
+    }
+
+    var shift = at;
+    while shift + 1 < stack_size - 1 {
+        run_bases[shift + 1] = run_bases[shift + 2];
+        run_lengths[shift + 1] = run_lengths[shift + 2];
+        shift += 1;
+    }
+    stack_size -= 1;
+}
+
+fn tim_merge_collapse(
+    values: i32[>..]&, temporary: i32[>..]&, run_bases: i64[>..]&, run_lengths: i64[>..]&, stack_size: i64&,
+) {
+    while stack_size > 1 {
+        var n = stack_size - 2;
+        var must_merge = false;
+        if n > 0 {
+            if run_lengths[n - 1] <= run_lengths[n] + run_lengths[n + 1] { must_merge = true; }
+        }
+        if n > 1 {
+            if run_lengths[n - 2] <= run_lengths[n - 1] + run_lengths[n] { must_merge = true; }
+        }
+        if must_merge {
+            if n > 0 {
+                if run_lengths[n - 1] < run_lengths[n + 1] { n -= 1; }
+            }
+            tim_merge_at(values, temporary, run_bases, run_lengths, stack_size, n);
+        } else if run_lengths[n] <= run_lengths[n + 1] {
+            tim_merge_at(values, temporary, run_bases, run_lengths, stack_size, n);
+        } else {
+            break;
+        }
+    }
+}
+
+fn tim_sort(values: i32[>..]&) {
+    if values.len < 2 { return; }
+    var temporary: i32[>..] = [];
+    temporary.resize(values.len, 0);
+    var run_bases: i64[>..] = [];
+    var run_lengths: i64[>..] = [];
+    run_bases.resize(128, 0);
+    run_lengths.resize(128, 0);
+    var stack_size = 0;
+    let min_run = tim_min_run_length(values.len);
+    var start = 0;
+
+    while start < values.len {
+        var run_length = tim_count_run(values, start);
+        var forced_length = min_run;
+        if forced_length > values.len - start { forced_length = values.len - start; }
+        if run_length < forced_length {
+            tim_binary_insertion_sort(values, start, start + forced_length, start + run_length);
+            run_length = forced_length;
+        }
+        run_bases[stack_size] = start;
+        run_lengths[stack_size] = run_length;
+        stack_size += 1;
+        tim_merge_collapse(values, temporary, run_bases, run_lengths, stack_size);
+        start += run_length;
+    }
+
+    while stack_size > 1 {
+        var n = stack_size - 2;
+        if n > 0 {
+            if run_lengths[n - 1] < run_lengths[n + 1] { n -= 1; }
+        }
+        tim_merge_at(values, temporary, run_bases, run_lengths, stack_size, n);
+    }
+}
+
 fn selection_sort(values: i32[>..]&) {
     if values.len < 2 { return; }
     for at in 0..(values.len - 1) {
@@ -255,7 +416,7 @@ fn shell_sort(values: i32[>..]&) {
 fn main() {
     let argv = args();
     if argv.len < 2 {
-        print("usage: goose-sort <bin-ins|bub|comb|heap|ins|intro|merge|sel|shell>");
+        print("usage: goose-sort <bin-ins|bub|comb|heap|ins|intro|merge|sel|shell|timsort>");
         exit(2);
     }
     let algorithm = argv[1];
@@ -274,6 +435,7 @@ fn main() {
     else if algorithm == "merge" { merge_sort(values); }
     else if algorithm == "sel" { selection_sort(values); }
     else if algorithm == "shell" { shell_sort(values); }
+    else if algorithm == "timsort" { tim_sort(values); }
     else {
         print("unknown sorting algorithm: ", algorithm);
         exit(2);
