@@ -220,6 +220,7 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | Julia · prime | julia version 1.13.4 |  | 0.670 (0.650–0.690) | 1.730 (1.700–1.730) | 212.26 (212.20–212.75) |  |
 | V · prime | V 0.5.2 ca8db7c | 0.523 | 0.670 (0.670–0.680) | 0.670 (0.670–0.680) | 7.21 (7.18–7.43) | 771 |
 | Python / PyPy · prime | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.760 (0.740–0.790) | 0.690 (0.690–0.740) | 68.14 (67.99–68.86) |  |
+| Goose · JIT · prime (trial division) | Goose v2026.4 --jit (TinyCC) |  | 1.060 (0.990–1.150) | 1.040 (0.970–1.130) | 10.29 (9.97–11.01) |  |
 | PHP · prime | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 4.540 (4.520–4.590) | 4.500 (4.480–4.530) | 32.40 (32.00–32.99) |  |
 | Ruby · prime | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 13.460 (13.280–13.610) | 13.350 (13.200–13.520) | 24.78 (24.52–25.02) |  |
 | Python / CPython · prime | Python 3.12.3 |  | 22.070 (21.800–22.980) | 21.900 (21.650–22.810) | 33.55 (33.14–33.96) |  |
@@ -243,6 +244,7 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | V · prime (segmented sieve) | V 0.5.2 ca8db7c | 0.255 | 0.040 (0.040–0.040) | 0.030 (0.030–0.040) | 2.42 (2.21–2.46) | 771 |
 | C# · prime (segmented sieve) | dotnet SDK 11.0.100 | 3.200 | 0.040 (0.040–0.040) | 0.030 (0.030–0.030) | 27.36 (27.17–27.91) | 5 |
 | Visual Basic · prime (segmented sieve) | dotnet SDK 11.0.100 | 2.513 | 0.040 (0.040–0.050) | 0.030 (0.020–0.030) | 26.76 (26.29–27.46) | 5 |
+| Goose · JIT · Prime generation (segmented sieve) | Goose v2026.4 --jit (TinyCC) |  | 0.040 (0.040–0.040) | 0.040 (0.040–0.040) | 9.05 (9.02–9.25) |  |
 | Java · prime (segmented sieve) | javac 21.0.13.1 | 0.441 | 0.090 (0.080–0.090) | 0.110 (0.100–0.110) | 40.82 (40.33–40.98) | 2 |
 | Python / PyPy · prime (segmented sieve) | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.090 (0.090–0.120) | 0.060 (0.060–0.080) | 60.06 (59.88–60.68) |  |
 | PHP · prime (segmented sieve) | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.190 (0.180–0.210) | 0.180 (0.170–0.200) | 18.02 (17.74–18.41) |  |
