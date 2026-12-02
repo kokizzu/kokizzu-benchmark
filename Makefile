@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-v-prime repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-v-prime repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -20,6 +20,9 @@ repo-stage-repair-assoc-small:
 
 repo-stage-prime-check:
 	node scripts/repo.mjs stage-prime-check
+
+repo-stage-v-prime:
+	node scripts/repo.mjs stage-v-prime
 
 repo-stage-goose-cedar:
 	node scripts/repo.mjs stage-goose-cedar
@@ -80,6 +83,9 @@ repo-commit-prime:
 
 repo-commit-prime-check:
 	node scripts/repo.mjs commit "Verify Goose prime checkpoints"
+
+repo-commit-v-prime:
+	node scripts/repo.mjs commit "Add V prime-generation benchmark"
 
 repo-commit-goose-cedar:
 	node scripts/repo.mjs commit "Add Goose Cedar trie benchmark"
@@ -229,7 +235,7 @@ benchmark-repair-assoc-small:
 benchmark-repair-assoc-js:
 	bun scripts/benchmark-all.mjs repair-variant assoc "JavaScript / Bun · object map"
 
-.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-v-refresh benchmark-v-refresh-assoc benchmark-v-refresh-assoc-small benchmark-v-verify benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
+.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-v-prime benchmark-v-refresh benchmark-v-refresh-assoc benchmark-v-refresh-assoc-small benchmark-v-verify benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
 
 .PHONY: wsbench-goose-fetch wsbench-goose-liburing wsbench-goose-check wsbench-goose-build wsbench-goose-test
 
@@ -277,6 +283,9 @@ benchmark-process-status:
 
 benchmark-v:
 	bun scripts/benchmark-all.mjs v $(WORKLOAD)
+
+benchmark-v-prime:
+	bun scripts/benchmark-all.mjs v prime
 
 benchmark-v-refresh:
 	bun scripts/benchmark-all.mjs v-refresh $(WORKLOAD)

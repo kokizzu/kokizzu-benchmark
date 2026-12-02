@@ -43,6 +43,7 @@ const allowed = [
   'prime/prime.goose',
   'prime/prime.js',
   'prime/prime.php',
+  'prime/prime.v',
   'prime/prime.cr',
   'ser-deser/README.md',
   'ser-deser/go.sum',
@@ -326,6 +327,23 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Goose prime stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Goose prime verification paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-v-prime') {
+  verifyPrimary();
+  const names = [
+    'Makefile',
+    'README.md',
+    'benchmarks/charts/prime.svg',
+    'benchmarks/charts/prime-memory.svg',
+    'prime/prime.v',
+    'scripts/repo.mjs',
+  ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage V prime changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`V prime stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged V prime paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-cedar') {
   verifyPrimary();
   const names = [
