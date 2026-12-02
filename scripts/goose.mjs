@@ -27,7 +27,7 @@ function run(command, args, options = {}) {
 }
 
 async function inspect() {
-  for (const path of ["Makefile", "scripts/repo.mjs", "README.md", "num-comb/comb.go", "str-comb/scomb.go", "prime/prime.go", "assoc/map.go", "assoc-small/map.go", "ser-deser/README.md", "ser-deser/json_test.go", "ser-deser/jsonlike_test.go", "ser-deser/msgp_test.go"]) {
+  for (const path of ["Makefile", "README.md", "scripts/goose.mjs", "scripts/repo.mjs", "num-comb/comb.go", "str-comb/scomb.go", "prime/prime.go", "assoc/map.go", "assoc-small/map.go", "ser-deser/README.md", "ser-deser/json_test.go", "ser-deser/jsonlike_test.go", "ser-deser/msgp_test.go"]) {
     process.stdout.write(`\n===== ${path} =====\n`);
     process.stdout.write(await readFile(join(root, path), "utf8"));
   }
@@ -48,6 +48,14 @@ async function inspect() {
     const summary = memory.split("\n").filter((line) => /^(MemTotal|MemAvailable|SwapTotal|SwapFree):/.test(line));
     process.stdout.write(`\n===== host memory =====\n${summary.join("\n")}\n`);
   } catch {}
+}
+
+async function shellAliases() {
+  const configPath = "/home/kyz/.zshrc";
+  const config = await readFile(configPath, "utf8");
+  const candidates = config.split("\n").filter((line) => /^\s*alias\b/i.test(line) && /\b(time|mem|ram|memory|measure|benchmark|bench|perf|stat)\b/i.test(line));
+  process.stdout.write(`Timing and memory aliases in ${configPath}:\n`);
+  process.stdout.write(candidates.length ? `${candidates.join("\n")}\n` : "(no matching alias definitions)\n");
 }
 
 async function findGoose(dir) {
@@ -100,8 +108,14 @@ async function resources() {
   process.stdout.write(`${summary.join("\n")}\n`);
 }
 
+function summarize(samples) {
+  const sorted = [...samples].sort((a, b) => a - b);
+  return { median: sorted[Math.floor(sorted.length / 2)], min: sorted[0], max: sorted.at(-1) };
+}
+
 async function bench() {
   const goose = await compiler();
+  const gccVersion = execFileSync("gcc", ["-dumpfullversion"], { cwd: root, encoding: "utf8" }).trim();
   const results = [];
   const repetitions = 3;
   const requested = process.argv[3];
@@ -115,12 +129,18 @@ async function bench() {
       expectedOutput = execFileSync("go", ["run", item.goBaseline], { cwd: root, encoding: "utf8" });
     }
     const samples = [];
+    const cpuSamples = [];
+    const memorySamples = [];
     for (let repetition = 1; repetition <= repetitions; repetition++) {
-      const start = process.hrtime.bigint();
-      const result = spawnSync(binary, item.args ?? [], { cwd: root, encoding: "utf8" });
-      samples.push(Number(process.hrtime.bigint() - start) / 1e9);
+      const result = spawnSync("/usr/bin/time", ["-f", "\nCPU: %Us\tReal: %es\tRAM: %MKB", binary, ...(item.args ?? [])], { cwd: root, encoding: "utf8" });
+      const measurement = /CPU:\s*([\d.]+)s\s+Real:\s*([\d.]+)s\s+RAM:\s*(\d+)KB\s*$/.exec(result.stderr ?? "");
+      if (!measurement) throw new Error(`${item.name} timing and RAM measurements missing from /usr/bin/time`);
+      cpuSamples.push(Number(measurement[1]));
+      samples.push(Number(measurement[2]));
+      memorySamples.push(Number(measurement[3]) / 1024);
       if (result.stdout) process.stdout.write(result.stdout);
-      if (result.stderr) process.stderr.write(result.stderr);
+      const programStderr = (result.stderr ?? "").slice(0, measurement.index).trimEnd();
+      if (programStderr) process.stderr.write(programStderr);
       if (result.status !== 0) throw new Error(`${item.name} exited with status ${result.status}`);
       if (expectedOutput !== undefined && result.stdout !== expectedOutput) {
         throw new Error(`${item.name} output differs from its Go baseline`);
@@ -134,24 +154,26 @@ async function bench() {
       const status = expectedOutput !== undefined ? "matches Go baseline" : item.outputCheck ? "verified" : "completed";
       process.stdout.write(`${item.name} run ${repetition}: ${status}\n`);
     }
-    const sortedSamples = [...samples].sort((a, b) => a - b);
+    const sizeBytes = (await stat(binary)).size;
     results.push({
       benchmark: item.name,
-      median: sortedSamples[Math.floor(sortedSamples.length / 2)],
-      min: sortedSamples[0],
-      max: sortedSamples.at(-1),
+      duration: summarize(samples),
+      cpu: summarize(cpuSamples),
+      peakRSS: summarize(memorySamples),
+      binaryKiB: sizeBytes / 1024,
     });
   }
-  process.stdout.write(`\nGoose measurements (${new Date().toISOString()}, median of ${repetitions} runs):\n`);
+  process.stdout.write(`\nGoose v2026.4 + GCC ${gccVersion} measurements (${new Date().toISOString()}, median of ${repetitions} runs):\n`);
   for (const row of results) {
-    process.stdout.write(`${row.benchmark}: median ${row.median.toFixed(3)} s; min ${row.min.toFixed(3)} s; max ${row.max.toFixed(3)} s\n`);
+    process.stdout.write(`${row.benchmark}: real ${row.duration.median.toFixed(3)} s (${row.duration.min.toFixed(3)}–${row.duration.max.toFixed(3)}); CPU ${row.cpu.median.toFixed(3)} s (${row.cpu.min.toFixed(3)}–${row.cpu.max.toFixed(3)}); RAM ${row.peakRSS.median.toFixed(2)} MiB (${row.peakRSS.min.toFixed(2)}–${row.peakRSS.max.toFixed(2)}); binary ${row.binaryKiB.toFixed(2)} KiB\n`);
   }
 }
 
 const command = process.argv[2];
 if (command === "inspect") await inspect();
+else if (command === "shell-aliases") await shellAliases();
 else if (command === "toolchain") await toolchain();
 else if (command === "check") await check();
 else if (command === "resources") await resources();
 else if (command === "bench") await bench();
-else throw new Error("Usage: node scripts/goose.mjs inspect|toolchain|check|resources|bench");
+else throw new Error("Usage: node scripts/goose.mjs inspect|shell-aliases|toolchain|check|resources|bench");

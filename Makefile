@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-restore-worktree repo-clean-worktree-checkpoint repo-commit repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-commit repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -18,6 +18,9 @@ repo-plan-worktree:
 repo-preserve-worktree:
 	node scripts/repo.mjs preserve-worktree
 
+repo-plan-sum-merge:
+	node scripts/repo.mjs plan-sum-merge
+
 repo-restore-worktree:
 	node scripts/repo.mjs restore-worktree
 
@@ -36,10 +39,13 @@ repo-merge:
 repo-push:
 	node scripts/repo.mjs push
 
-.PHONY: goose-inspect goose-toolchain goose-check goose-resources goose-bench goose-bench-assoc goose-bench-assoc-small
+.PHONY: goose-inspect goose-inspect-measure-alias goose-toolchain goose-check goose-resources goose-bench goose-bench-assoc goose-bench-assoc-small
 
 goose-inspect:
 	node scripts/goose.mjs inspect
+
+goose-inspect-measure-alias:
+	node scripts/goose.mjs shell-aliases
 
 goose-toolchain:
 	node scripts/goose.mjs toolchain

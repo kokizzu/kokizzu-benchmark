@@ -36,21 +36,24 @@ make goose-bench
 
 For either association workload alone, use `make goose-bench-assoc` or
 `make goose-bench-assoc-small`. `goose-bench` builds each program with Goose
-v2026.4 and runs each binary three times. The table reports median process
-runtime, with the minimum and maximum of those runs. Compilation is not
-included. Association output is compared with the matching Go program; the
-sort runs verify final order; the prime run prints every 100,000th generated
-prime.
+v2026.4 and GCC, then runs each binary three times. Compilation is not included
+in duration. Measurements use GNU `time` with the same `%U` CPU, `%e` real, and
+`%M` RAM fields as the local `time` alias. Real duration and CPU time are in
+seconds; peak resident memory is converted from KiB to MiB; binary size is the
+compiled executable's byte size converted to KiB. Duration, CPU, and memory
+show the median and min–max across the three runs. Association output is
+compared with the matching Go program; sort output is checked for final order;
+the prime run prints every 100,000th generated prime.
 
-Measured on 2026-12-02 with GCC 13.3.0:
+Measured on 2026-12-02:
 
-| Workload | Input | Median | Min–max |
-| --- | ---: | ---: | ---: |
-| Associative map | 12,000,000 iterations | 12.749 s | 12.557–12.857 s |
-| Associative map (small) | 1,230,000 iterations | 0.875 s | 0.858–0.891 s |
-| Numeric comb sort | 10,000,000 `f64` values | 0.699 s | 0.606–0.701 s |
-| Prime generation | odd candidates through first prime above 9,999,999 | 0.483 s | 0.477–0.530 s |
-| String comb sort | 10,000,000 decimal strings | 2.998 s | 2.946–3.038 s |
+| Language | Compiler / version | Workload | Input | Duration (real, s) | CPU time (s) | Peak memory (MiB) | Binary size (KiB) |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| Goose | Goose v2026.4 + GCC 13.3.0 | Associative map | 12,000,000 iterations | 9.450 (8.880–9.580) | 8.350 (7.900–8.490) | 1,942.61 (1,942.33–1,942.81) | 81.84 |
+| Goose | Goose v2026.4 + GCC 13.3.0 | Associative map (small) | 1,230,000 iterations | 0.790 (0.700–0.850) | 0.710 (0.630–0.770) | 126.06 (124.33–126.09) | 81.84 |
+| Goose | Goose v2026.4 + GCC 13.3.0 | Numeric comb sort | 10,000,000 `f64` values | 0.550 (0.510–0.570) | 0.510 (0.470–0.530) | 77.33 (77.08–77.57) | 77.44 |
+| Goose | Goose v2026.4 + GCC 13.3.0 | Prime generation | odd candidates through first prime above 9,999,999 | 0.490 (0.490–0.500) | 0.490 (0.470–0.490) | 5.58 (5.33–6.59) | 77.43 |
+| Goose | Goose v2026.4 + GCC 13.3.0 | String comb sort | 10,000,000 decimal strings | 3.040 (2.980–3.330) | 2.920 (2.860–2.940) | 162.08 (162.08–162.58) | 77.44 |
 
 These are local reference measurements, not cross-language rankings. Re-run
 the Make targets above on the machine and toolchain you want to compare.

@@ -24,13 +24,86 @@ const git = (args, allowFailure = false) => {
 const operation = process.argv[2];
 const worktreeFiles = ['go.sum', 'ser-deser/go.sum', 'wsbench/go.sum'];
 const worktreeCheckpoint = '/tmp/kokizzu-benchmark-worktree.json.gz';
-const applyPatchPath = '/tmp/kokizzu-benchmark-worktree.patch';
+const sumMergePlanPath = '/tmp/kokizzu-benchmark-sum-merge.json.gz';
 const rawGit = (args) => execFileSync('git', args, { encoding: 'utf8' });
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 
 async function loadWorktreeCheckpoint() {
   const bytes = await readFile(worktreeCheckpoint);
   return JSON.parse(gunzipSync(bytes).toString('utf8'));
+}
+
+async function loadSumMergePlan() {
+  const bytes = await readFile(sumMergePlanPath);
+  return JSON.parse(gunzipSync(bytes).toString('utf8'));
+}
+
+function addedLinesByPath(patch, paths) {
+  const additions = new Map(paths.map((path) => [path, []]));
+  let current = '';
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('+++ b/')) current = line.slice(6);
+    else if (line.startsWith('+') && !line.startsWith('+++')) {
+      if (!additions.has(current)) throw new Error(`Unexpected added path in checkpoint: ${current}`);
+      additions.get(current).push(line.slice(1));
+    } else if (line.startsWith('-') && !line.startsWith('---')) {
+      throw new Error(`Checkpoint contains a removal; refusing checksum union at ${current}`);
+    }
+  }
+  return additions;
+}
+
+function lexical(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function semverParts(version) {
+  const clean = version.replace(/\/go\.mod$/, '').split('+', 1)[0];
+  const match = /^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(clean);
+  if (!match) return null;
+  return {
+    core: match.slice(1, 4).map(BigInt),
+    prerelease: match[4] ? match[4].split('.') : null,
+  };
+}
+
+function compareVersions(a, b) {
+  const left = semverParts(a);
+  const right = semverParts(b);
+  if (!left || !right) return lexical(a, b);
+  for (let i = 0; i < 3; i++) {
+    if (left.core[i] !== right.core[i]) return left.core[i] < right.core[i] ? -1 : 1;
+  }
+  if (!left.prerelease || !right.prerelease) {
+    if (left.prerelease !== right.prerelease) return left.prerelease ? -1 : 1;
+    return lexical(a, b);
+  }
+  const length = Math.max(left.prerelease.length, right.prerelease.length);
+  for (let i = 0; i < length; i++) {
+    const x = left.prerelease[i];
+    const y = right.prerelease[i];
+    if (x === undefined || y === undefined) return x === undefined ? -1 : 1;
+    if (x === y) continue;
+    const xn = /^\d+$/.test(x);
+    const yn = /^\d+$/.test(y);
+    if (xn && yn) return BigInt(x) < BigInt(y) ? -1 : 1;
+    if (xn !== yn) return xn ? -1 : 1;
+    return lexical(x, y);
+  }
+  return lexical(a, b);
+}
+
+function compareSumEntries(a, b) {
+  const left = a.split(' ');
+  const right = b.split(' ');
+  const moduleOrder = lexical(left[0], right[0]);
+  if (moduleOrder) return moduleOrder;
+  const versionOrder = compareVersions(left[1], right[1]);
+  if (versionOrder) return versionOrder;
+  const leftGoMod = left[1].endsWith('/go.mod');
+  const rightGoMod = right[1].endsWith('/go.mod');
+  if (leftGoMod !== rightGoMod) return leftGoMod ? 1 : -1;
+  return lexical(left[2], right[2]);
 }
 
 function verifyPrimary() {
@@ -100,6 +173,38 @@ if (operation === 'state') {
   console.log(`Base commit: ${payload.head}`);
   console.log(`Patch SHA-256: ${payload.patchSha256}`);
   console.log(`Temporarily affected paths (${worktreeFiles.length}):\n${worktreeFiles.join('\n')}`);
+} else if (operation === 'plan-sum-merge') {
+  verifyPrimary();
+  const payload = await loadWorktreeCheckpoint();
+  if (hash(payload.patch) !== payload.patchSha256) throw new Error('Checkpoint patch hash does not match');
+  const additions = addedLinesByPath(payload.patch, payload.paths);
+  const head = git(['rev-parse', 'HEAD']);
+  if (head === payload.head) throw new Error('The branch has not advanced beyond the checkpoint base');
+  const files = {};
+  for (const path of payload.paths) {
+    const incoming = additions.get(path);
+    if (!incoming.length || incoming.some((line) => line.trim().split(/\s+/).length !== 3 || !line.includes(' h1:'))) {
+      throw new Error(`Unexpected go.sum entry format in ${path}`);
+    }
+    const current = rawGit(['show', `HEAD:${path}`]).split('\n').filter(Boolean);
+    const entries = new Set(current);
+    const before = entries.size;
+    for (const line of incoming) entries.add(line);
+    const content = `${[...entries].sort(compareSumEntries).join('\n')}\n`;
+    files[path] = {
+      content,
+      sha256: hash(content),
+      incomingCount: incoming.length,
+      alreadyPresent: incoming.length - (entries.size - before),
+      newEntries: entries.size - before,
+    };
+  }
+  const plan = { head, patchSha256: payload.patchSha256, files };
+  await writeFile(sumMergePlanPath, gzipSync(Buffer.from(JSON.stringify(plan))), { mode: 0o600, flag: 'wx' });
+  console.log(`Planned checksum union at ${sumMergePlanPath} (base ${head}):`);
+  for (const [path, item] of Object.entries(files)) {
+    console.log(`${path}: ${item.incomingCount} local additions, ${item.alreadyPresent} already upstream, ${item.newEntries} to add; result SHA-256 ${item.sha256}`);
+  }
 } else if (operation === 'preserve-worktree') {
   verifyPrimary();
   const payload = await loadWorktreeCheckpoint();
@@ -113,21 +218,27 @@ if (operation === 'state') {
 } else if (operation === 'restore-worktree') {
   verifyPrimary();
   const payload = await loadWorktreeCheckpoint();
-  if (git(['rev-parse', 'HEAD']) === payload.head) throw new Error('The branch has not advanced beyond the checkpoint base');
-  if (git(['diff', '--name-only', '--diff-filter=U'])) throw new Error('Resolve merge conflicts before restoring the local edits');
-  if (git(['rev-parse', '--verify', 'MERGE_HEAD'], true)) throw new Error('Commit the merge before restoring the local edits');
-  await writeFile(applyPatchPath, payload.patch, { mode: 0o600, flag: 'w' });
-  try {
-    git(['apply', '--3way', applyPatchPath]);
-  } catch (error) {
-    if (error.stderr) process.stderr.write(error.stderr.toString());
-    throw new Error(`Could not reapply the checkpoint cleanly; it remains at ${worktreeCheckpoint}`);
-  } finally {
-    try { await unlink(applyPatchPath); } catch {}
+  const plan = await loadSumMergePlan();
+  if (plan.patchSha256 !== payload.patchSha256 || plan.head !== git(['rev-parse', 'HEAD'])) {
+    throw new Error('The reviewed checksum plan no longer matches HEAD or the saved local edits');
   }
+  if (git(['rev-parse', '-q', '--verify', 'MERGE_HEAD'], true)) throw new Error('Commit the merge before restoring the local edits');
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  if (staged.some((path) => !payload.paths.includes(path))) throw new Error(`Unexpected staged paths: ${staged.join(', ')}`);
+  const unmerged = git(['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean);
+  if (unmerged.some((path) => !payload.paths.includes(path))) throw new Error(`Unexpected unmerged paths: ${unmerged.join(', ')}`);
+  for (const [path, item] of Object.entries(plan.files)) {
+    if (hash(item.content) !== item.sha256) throw new Error(`Planned checksum content hash mismatch: ${path}`);
+    await writeFile(path, item.content);
+  }
+  git(['restore', '--staged', '--', ...payload.paths]);
+  if (git(['diff', '--name-only', '--diff-filter=U'])) throw new Error('A checksum path remains unresolved');
+  if (git(['diff', '--cached', '--name-only', '--', ...payload.paths])) throw new Error('Checksum edits remain staged');
+  git(['diff', '--check', '--', ...payload.paths]);
+  await unlink(sumMergePlanPath);
   payload.restored = true;
   await writeFile(worktreeCheckpoint, gzipSync(Buffer.from(JSON.stringify(payload))), { mode: 0o600 });
-  console.log(`Reapplied the preserved local edits without staging them. Review with make repo-review-worktree. Checkpoint retained at ${worktreeCheckpoint}.`);
+  console.log(`Reapplied the checksum additions as sorted, unstaged working-tree edits. Review with make repo-review-worktree. Checkpoint retained at ${worktreeCheckpoint}.`);
 } else if (operation === 'clean-worktree-checkpoint') {
   verifyPrimary();
   const payload = await loadWorktreeCheckpoint();
@@ -158,5 +269,5 @@ if (operation === 'state') {
   git(['push']);
   console.log('Pushed master to origin/master.');
 } else {
-  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-review-worktree | repo-plan-worktree | repo-preserve-worktree | repo-restore-worktree | repo-clean-worktree-checkpoint | repo-commit | repo-fetch | repo-merge | repo-push');
+  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-review-worktree | repo-plan-worktree | repo-preserve-worktree | repo-plan-sum-merge | repo-restore-worktree | repo-clean-worktree-checkpoint | repo-commit | repo-fetch | repo-merge | repo-push');
 }
