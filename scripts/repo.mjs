@@ -30,6 +30,22 @@ const allowed = [
   'parse/convert.rb',
   'parse/convert.rs',
   'parse/convert.v',
+  'parse/bigint.c',
+  'parse/bigint.cpp',
+  'parse/bigint.cr',
+  'parse/bigint.dart',
+  'parse/bigint.go',
+  'parse/bigint.goose',
+  'parse/bigint.java',
+  'parse/bigint.jl',
+  'parse/bigint.js',
+  'parse/bigint.lua',
+  'parse/bigint.nim',
+  'parse/bigint.php',
+  'parse/bigint.py',
+  'parse/bigint.rb',
+  'parse/bigint.rs',
+  'parse/bigint.v',
   'parse/data/bigint.tsv',
   'parse/data/conversions.tsv',
   'parse/data/manifest.txt',
@@ -65,6 +81,8 @@ const allowed = [
   'benchmarks/charts/str-comb-memory.svg',
   'benchmarks/charts/parse.svg',
   'benchmarks/charts/parse-memory.svg',
+  'benchmarks/charts/bigint.svg',
+  'benchmarks/charts/bigint-memory.svg',
   'assoc-small/map.dart',
   'assoc-small/assoc.goose',
   'assoc-small/object.js',
@@ -314,6 +332,24 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Parse stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged parse benchmark paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-bigint') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage BigInt benchmarks with pre-existing staged changes');
+  const names = [
+    'README.md',
+    'parse/bigint.c', 'parse/bigint.cpp', 'parse/bigint.cr', 'parse/bigint.dart',
+    'parse/bigint.go', 'parse/bigint.goose', 'parse/bigint.java', 'parse/bigint.jl',
+    'parse/bigint.js', 'parse/bigint.lua', 'parse/bigint.nim', 'parse/bigint.php',
+    'parse/bigint.py', 'parse/bigint.rb', 'parse/bigint.rs', 'parse/bigint.v',
+    'benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg',
+    'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
+  ];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`BigInt stage paths are not allowed: ${unexpected.join(', ')}`);
+  const tracked = new Set(git(['ls-files']).split('\n').filter(Boolean));
+  const present = names.filter((name) => existsSync(name) || tracked.has(name));
+  git(['add', '-A', '--', ...present]);
+  console.log(`Staged BigInt benchmark paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-judy') {
   verifyPrimary();
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage Judy fix with pre-existing staged changes');

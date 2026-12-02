@@ -126,13 +126,15 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 ### Big integer arithmetic
 
-1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.
+Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.
 
 ![Big integer arithmetic runtime chart](benchmarks/charts/bigint.svg)
 ![Big integer arithmetic peak memory chart](benchmarks/charts/bigint-memory.svg)
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C / GCC · bigint | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.156 | 0.050 (0.050–0.050) | 0.050 (0.050–0.050) | 1.82 (1.81–1.82) | 21 |
+| C / TCC · bigint | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 0.130 (0.130–0.140) | 0.130 (0.120–0.130) | 1.82 (1.56–1.87) | 10 |
 
 ### Numeric comb sort
 

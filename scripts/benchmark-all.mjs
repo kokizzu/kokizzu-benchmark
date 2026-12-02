@@ -22,7 +22,7 @@ const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
   'assoc-small': { title: 'Associative map (small)', description: '1,230,000 entries.' },
   parse: { title: 'Integer and floating-point conversion', description: 'Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.' },
-  bigint: { title: 'Big integer arithmetic', description: '1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
+  bigint: { title: 'Big integer arithmetic', description: 'Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '10,000,000 numeric values.' },
   prime: { title: 'Prime generation', description: 'Odd-candidate search through the first prime above 9,999,999.' },
   sort: { title: 'Sorting algorithms', description: 'Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.' },
@@ -396,7 +396,7 @@ function goosePlans(goosePath) {
       runArgs: [],
       cwd: root,
     })),
-    ...['parse', 'bigint'].map((workload) => ({
+    ...['parse', 'bigint'].filter((workload) => fs.existsSync(path.join(root, 'parse', `${workload === 'parse' ? 'convert' : 'bigint'}.goose`))).map((workload) => ({
       workload,
       label: `Goose · ${workloadInfo[workload].title}`,
       relativePath: `parse/${workload === 'parse' ? 'convert' : 'bigint'}.goose`,
