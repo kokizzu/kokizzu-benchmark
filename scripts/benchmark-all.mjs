@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { performance } from 'node:perf_hooks';
 
 const root = path.resolve(import.meta.dirname, '..');
 const repetitions = 3;
@@ -36,9 +37,13 @@ const offlineEnv = {
   GOTOOLCHAIN: 'local',
 };
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'kokizzu-benchmark-rerun-'));
-const userLocalBin = process.env.HOME ? path.join(process.env.HOME, '.local', 'bin') : '';
-if (userLocalBin && !(process.env.PATH ?? '').split(path.delimiter).includes(userLocalBin)) {
-  process.env.PATH = `${userLocalBin}${path.delimiter}${process.env.PATH ?? ''}`;
+const userBins = process.env.HOME
+  ? [path.join(process.env.HOME, 'go', 'bin'), path.join(process.env.HOME, '.local', 'bin')]
+  : [];
+for (const userBin of userBins) {
+  if (userBin && !(process.env.PATH ?? '').split(path.delimiter).includes(userBin)) {
+    process.env.PATH = `${userBin}${path.delimiter}${process.env.PATH ?? ''}`;
+  }
 }
 const chartsDir = path.join(root, 'benchmarks', 'charts');
 const installed = new Map();
@@ -186,6 +191,7 @@ function collectSources(workload) {
 }
 
 function resultLabel(plan) {
+  if (plan.label) return plan.label;
   const sourceStem = path.basename(plan.relativePath, path.extname(plan.relativePath));
   if (plan.relativePath.startsWith('goose/')) return `Goose · ${workloadInfo[plan.workload]?.title ?? plan.workload}`;
   const extra = plan.workload === 'sort' ? ` (N=${readSortInput(plan.sourcePath)})` : '';
@@ -251,7 +257,12 @@ async function measure(plan, expected = undefined) {
   process.stdout.write(`Running ${plan.workload}: ${resultLabel(plan)}\n`);
   try {
     if (plan.classDir) fs.mkdirSync(plan.classDir, { recursive: true });
-    if (plan.compileArgs) commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
+    let compileSeconds = null;
+    if (plan.compileArgs) {
+      const compileStarted = performance.now();
+      commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
+      compileSeconds = (performance.now() - compileStarted) / 1000;
+    }
     let byteSize = plan.binary ? directorySize(plan.binary) : plan.classDir ? directorySize(plan.classDir) : null;
     const times = [];
     const cpus = [];
@@ -294,17 +305,17 @@ async function measure(plan, expected = undefined) {
       workload: plan.workload,
       label: resultLabel(plan),
       compiler: plan.compilerLabel ?? compilerVersion,
+      compileSeconds,
       duration,
       cpu: summarize(cpus),
       memoryMiB: summarize(memories),
-      binaryKiB: byteSize === null ? null : byteSize / 1024,
-      binaryKind: plan.classDir ? 'Java class files' : plan.binary ? 'native binary' : 'interpreted',
+      binaryKiB: byteSize === null ? null : Math.ceil(byteSize / 1024),
       source: plan.relativePath,
       firstOutput,
     };
     results.push(row);
     if (plan.relativePath === 'assoc/map.go' || plan.relativePath === 'assoc-small/map.go') baselineOutput.set(plan.workload, firstOutput);
-    process.stdout.write(`  real ${row.duration.median.toFixed(3)}s; RAM ${row.memoryMiB.median.toFixed(2)}MiB; ${row.binaryKiB === null ? 'interpreted' : `${row.binaryKiB.toFixed(2)}KiB`}\n`);
+    process.stdout.write(`  real ${row.duration.median.toFixed(3)}s; RAM ${row.memoryMiB.median.toFixed(2)}MiB; compile ${row.compileSeconds === null ? '—' : `${row.compileSeconds.toFixed(3)}s`}; size ${row.binaryKiB === null ? '—' : `${row.binaryKiB} KiB`}\n`);
     return row;
   } catch (error) {
     const detail = error.message;
@@ -321,7 +332,7 @@ async function measure(plan, expected = undefined) {
 
 function goosePlans(goosePath) {
   const gcc = installed.get('gcc') ?? 'GCC unavailable';
-  return [
+  const standardPlans = [
     { workload: 'assoc', relativePath: 'goose/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'goose/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath('assoc', 'goose'), 'goose/assoc.goose'], binary: makeOutputPath('assoc', 'goose'), runCommand: makeOutputPath('assoc', 'goose'), runArgs: [], cwd: root },
     { workload: 'assoc-small', relativePath: 'goose/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'goose/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '-o', makeOutputPath('assoc-small', 'goose'), 'goose/assoc.goose'], binary: makeOutputPath('assoc-small', 'goose'), runCommand: makeOutputPath('assoc-small', 'goose'), runArgs: ['small'], cwd: root },
     ...['num-comb', 'prime', 'str-comb'].map((workload) => ({
@@ -338,6 +349,40 @@ function goosePlans(goosePath) {
       cwd: root,
     })),
   ];
+  const hatTriePlans = ['assoc', 'assoc-small'].map((workload) => ({
+    workload,
+    relativePath: 'goose/assoc-hat-trie.goose',
+    label: workload === 'assoc' ? 'Goose · HAT-trie' : 'Goose · HAT-trie (small)',
+    suffix: 'Goose · HAT-trie',
+    sourcePath: path.join(root, 'goose/assoc-hat-trie.goose'),
+    command: goosePath,
+    compilerLabel: `Goose v2026.4 + ${gcc}`,
+    compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath(workload, 'goose-hat-trie'), 'goose/assoc-hat-trie.goose'],
+    binary: makeOutputPath(workload, 'goose-hat-trie'),
+    runCommand: makeOutputPath(workload, 'goose-hat-trie'),
+    runArgs: workload === 'assoc-small' ? ['small'] : [],
+    cwd: root,
+  }));
+  const algorithms = ['bin-ins', 'bub', 'comb', 'heap', 'ins', 'intro', 'merge', 'sel', 'shell'];
+  const gooseSortPlans = algorithms.map((algorithm) => {
+    const count = ['bin-ins', 'bub', 'ins', 'sel'].includes(algorithm) ? 200000 : 10000000;
+    const binary = makeOutputPath('sort', `goose-${algorithm}`);
+    return {
+      workload: 'sort',
+      relativePath: `goose/sort.goose:${algorithm}`,
+      label: `Goose · ${labels[algorithm]} (N=${count.toLocaleString('en-US')})`,
+      suffix: 'Goose sorting algorithm',
+      sourcePath: path.join(root, 'goose/sort.goose'),
+      command: goosePath,
+      compilerLabel: `Goose v2026.4 + ${gcc}`,
+      compileArgs: ['build', '--stack-reserve', '4G', '-o', binary, 'goose/sort.goose'],
+      binary,
+      runCommand: binary,
+      runArgs: [algorithm],
+      cwd: root,
+    };
+  });
+  return [...standardPlans, ...hatTriePlans, ...gooseSortPlans];
 }
 
 function mainPlans() {
@@ -403,9 +448,9 @@ ${bars}
 </svg>`;
 }
 
-function generateCharts(date) {
+function generateCharts(date, onlyWorkload = null) {
   fs.mkdirSync(chartsDir, { recursive: true });
-  for (const workload of Object.keys(workloadInfo)) {
+  for (const workload of onlyWorkload ? [onlyWorkload] : Object.keys(workloadInfo)) {
     const rows = results.filter((row) => row.workload === workload);
     if (!rows.length) continue;
     const byRuntime = [...rows].sort((a, b) => a.duration.median - b.duration.median);
@@ -426,12 +471,13 @@ function tableFor(workload, date) {
     `![${workloadInfo[workload].title} runtime chart](${chartPath})`,
     `![${workloadInfo[workload].title} peak memory chart](benchmarks/charts/${workload}-memory.svg)`,
     '',
-    '| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |',
-    '| --- | --- | ---: | ---: | ---: | ---: |',
+    '| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |',
+    '| --- | --- | ---: | ---: | ---: | ---: | ---: |',
   ];
   for (const row of rows) {
-    const size = row.binaryKiB === null ? 'N/A (interpreted)' : `${row.binaryKiB.toFixed(2)} (${row.binaryKind})`;
-    lines.push(`| ${row.label} | ${row.compiler.replaceAll('|', '\\|')} | ${formatRange(row.duration)} | ${formatRange(row.cpu)} | ${formatRange(row.memoryMiB, 2)} | ${size} |`);
+    const compileTime = row.compileSeconds === null ? '' : row.compileSeconds.toFixed(3);
+    const size = row.binaryKiB === null ? '' : Math.ceil(row.binaryKiB);
+    lines.push(`| ${row.label} | ${row.compiler.replaceAll('|', '\\|')} | ${compileTime} | ${formatRange(row.duration)} | ${formatRange(row.cpu)} | ${formatRange(row.memoryMiB, 2)} | ${size} |`);
   }
   const workloadFailures = [...failed.filter((item) => item.workload === workload), ...skipped.filter((item) => item.workload === workload)];
   if (workloadFailures.length) {
@@ -454,20 +500,22 @@ function readPreviousResults() {
     for (const line of section.split(/\r?\n/)) {
       if (!line.startsWith('| ') || line.startsWith('| Implementation') || line.startsWith('| ---')) continue;
       const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
-      if (cells.length !== 6) continue;
+      if (cells.length !== 6 && cells.length !== 7) continue;
+      const offset = cells.length === 7 ? 1 : 0;
       const range = (value) => {
         const match = value.match(/^([\d.]+) \(([\d.]+)–([\d.]+)\)$/);
         return match ? { median: Number(match[1]), min: Number(match[2]), max: Number(match[3]) } : null;
       };
-      const duration = range(cells[2]);
-      const cpu = range(cells[3]);
-      const memoryMiB = range(cells[4]);
+      const compileSeconds = offset && cells[2] !== '' ? Number(cells[2]) : null;
+      const duration = range(cells[2 + offset]);
+      const cpu = range(cells[3 + offset]);
+      const memoryMiB = range(cells[4 + offset]);
       if (!duration || !cpu || !memoryMiB) continue;
-      const binary = cells[5].match(/^([\d.]+) \(([^)]+)\)$/);
+      const binary = cells[5 + offset].match(/^([\d.]+)/);
       previous.results.push({
-        workload, label: cells[0], compiler: cells[1], duration, cpu, memoryMiB,
-        binaryKiB: binary ? Number(binary[1]) : null,
-        binaryKind: binary?.[2] ?? 'interpreted',
+        workload, label: cells[0], compiler: cells[1], compileSeconds: Number.isFinite(compileSeconds) ? compileSeconds : null,
+        duration, cpu, memoryMiB,
+        binaryKiB: binary ? Math.ceil(Number(binary[1])) : null,
         source: 'README benchmark result',
       });
     }
@@ -481,6 +529,22 @@ function readPreviousResults() {
     }
   }
   return previous;
+}
+
+function compileMissingForWorkload(workload, plans) {
+  for (const row of results.filter((item) => item.workload === workload && item.compileSeconds === null)) {
+    const plan = plans.find((item) => item.workload === workload && resultLabel(item) === row.label && item.compileArgs);
+    if (!plan || !(plan.compilerLabel ?? installed.get(plan.command))) continue;
+    try {
+      if (plan.classDir) fs.mkdirSync(plan.classDir, { recursive: true });
+      const compileStarted = performance.now();
+      commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
+      row.compileSeconds = (performance.now() - compileStarted) / 1000;
+      process.stdout.write(`Compile-only ${workload}: ${row.label} ${row.compileSeconds.toFixed(3)}s; timed program was not run\n`);
+    } catch (error) {
+      process.stdout.write(`Compile time unavailable for ${workload}: ${row.label}: ${error.message}\n`);
+    }
+  }
 }
 
 async function loadGoBaselines() {
@@ -501,18 +565,21 @@ function updateReadme(date) {
   if (sectionIndex < 0) throw new Error('README Goose-results section was not found; leaving README unchanged');
   const hostCpu = os.cpus()[0]?.model?.trim() ?? 'unknown CPU';
   const missingToolchains = ['julia', 'nim', 'crystal'].filter((name) => !installed.get(name));
+  const optionalToolchainNote = missingToolchains.length
+    ? 'Julia, Nim, and Crystal can be installed from upstream checksum-verified archives into the user account without sudo.'
+    : 'Julia, Nim, and Crystal are installed from upstream checksum-verified archives under the user account without sudo, with command links in `~/go/bin`.';
   const section = [
     '## Comparative language benchmarks',
     '',
-    `Measured ${date} on ${hostCpu}. Each executable was built once outside the timed runs, then each program was started in a fresh process ${repetitions} times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Native executable sizes and Java class-file sizes are shown in KiB; interpreted languages have no standalone binary size. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
+    `Measured ${date} on ${hostCpu}. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process ${repetitions} times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
     '',
-    'The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. No package manager installs were run. Goose used the already installed v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.',
+    `The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in \`assoc/go.mod\` through the official Go module proxy with checksum database verification, then verified offline against \`assoc/go.sum\`; subsequent Go builds ran with module downloads disabled. ${optionalToolchainNote} Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.`,
     '',
     missingToolchains.length ? `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Not measured” where present.` : '',
     '',
     ...Object.keys(workloadInfo).flatMap((workload, index) => [tableFor(workload, date), ...(index < Object.keys(workloadInfo).length - 1 ? [''] : [])]),
     '',
-    'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Re-run `make benchmark-all` to refresh measurements, or `make benchmark-render` to rebuild tables and charts from the recorded results without rerunning programs.',
+    'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc` or `make benchmark-toolchains WORKLOAD=assoc`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.',
     '',
   ].filter((line) => line !== '').join('\n');
   const next = `${readme.slice(0, sectionIndex)}${section}`;
@@ -527,10 +594,17 @@ async function main() {
   if (limitCheck.status !== 0) throw new Error(`failed to verify memory limit: ${limitCheck.stderr ?? limitCheck.stdout ?? ''}`);
   installVersions();
   const mode = process.argv[2] ?? 'all';
-  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', 'v', 'toolchains', 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose | make benchmark-prime | make benchmark-prime-missing | make benchmark-assoc | make benchmark-v | make benchmark-toolchains | make benchmark-render');
+  const requestedWorkload = process.argv[3] ?? '';
+  const selectiveModes = ['v', 'toolchains', 'goose-hat-trie', 'goose-sort'];
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-v WORKLOAD=<workload> | make benchmark-toolchains WORKLOAD=<workload> | make benchmark-goose-hat-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-sort | make benchmark-render');
+  if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
+  if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
+  if (mode === 'goose-hat-trie' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose HAT-trie supports WORKLOAD=assoc or WORKLOAD=assoc-small');
+  if (mode === 'goose-sort' && requestedWorkload !== 'sort') throw new Error('Goose sorting requires WORKLOAD=sort');
   const date = new Date().toISOString().slice(0, 10);
-  const priorForMode = ['goose', 'prime', 'prime-missing', 'assoc', 'v', 'toolchains', 'render'].includes(mode) ? readPreviousResults() : null;
+  const priorForMode = ['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode) ? readPreviousResults() : null;
   const requestedToolchains = new Set(['julia', 'nim', 'crystal']);
+  const alreadyMeasured = (plan) => priorForMode?.results.some((row) => row.workload === plan.workload && row.label === resultLabel(plan)) ?? false;
   if (priorForMode) {
     for (const row of priorForMode.results) {
       if (row.workload === 'assoc' && row.source === 'assoc/map.go' && row.firstOutput !== undefined) baselineOutput.set('assoc', row.firstOutput);
@@ -544,9 +618,9 @@ async function main() {
       (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)) ||
       (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
   : mode === 'v' || mode === 'toolchains'
-    ? mainPlans().filter((plan) => (mode === 'v' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && !priorForMode.results.some((row) => row.source === plan.relativePath))
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && !alreadyMeasured(plan))
     : [];
-  let goosePath = ['all', 'goose', 'prime'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
+  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-sort'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {
@@ -556,10 +630,12 @@ async function main() {
   }
   const gooseBenchmarks = goosePath ? goosePlans(goosePath) : [];
   const selectedGoose = mode === 'all' || mode === 'goose'
-    ? gooseBenchmarks
-    : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime') : [];
+    ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
+    : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime')
+      : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('goose/assoc-hat-trie.goose') && !alreadyMeasured(plan))
+        : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('goose/sort.goose:') && !alreadyMeasured(plan)) : [];
   const allPlans = [...planned, ...selectedGoose];
-  if (['goose', 'prime', 'prime-missing', 'assoc', 'v', 'toolchains', 'render'].includes(mode)) {
+  if (['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) {
     const prior = priorForMode;
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
     results.push(...prior.results.filter((item) => mode === 'prime'
@@ -568,19 +644,23 @@ async function main() {
         ? !invalidPrimeLabels.has(item.label)
         : mode === 'assoc'
           ? !assocGoLabels.has(item.label)
-          : mode === 'goose' ? !item.label.startsWith('Goose ·') : true));
+          : true));
     skipped.push(...prior.notMeasured.filter((item) => mode === 'prime'
       ? item.workload !== 'prime'
       : mode === 'prime-missing'
         ? !invalidPrimeLabels.has(item.implementation)
       : mode === 'assoc' ? !assocGoLabels.has(item.implementation)
-        : mode === 'v' ? !item.implementation.startsWith('V ·')
-          : mode === 'toolchains' ? !['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)) : true));
-    if (mode === 'goose') await loadGoBaselines();
+        : mode === 'v' ? !(item.workload === requestedWorkload && item.implementation.startsWith('V ·'))
+          : mode === 'toolchains' ? !(item.workload === requestedWorkload && ['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)))
+            : mode === 'goose' ? !item.implementation.startsWith('Goose ·')
+              : mode === 'goose-hat-trie' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · HAT-trie'))
+                : mode === 'goose-sort' ? !(item.workload === 'sort' && item.implementation.startsWith('Goose ·')) : true));
+    if (mode === 'goose' || mode === 'goose-hat-trie') await loadGoBaselines();
   }
   process.stdout.write(mode === 'render'
     ? 'Rendering tables and charts from existing measurements; no implementations will run.\n'
     : `Starting ${allPlans.length} local implementation plans; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
+  if (!goosePath && ['goose-hat-trie', 'goose-sort'].includes(mode)) throw new Error('The verified Goose v2026.4 compiler is required for this requested benchmark');
   if (!goosePath && ['all', 'goose', 'prime'].includes(mode)) skipped.push({ workload: 'all', implementation: 'Goose', reason: 'verified local compiler not found; no download attempted' });
   const sortWorkloadOrder = Object.keys(workloadInfo);
   allPlans.sort((left, right) => sortWorkloadOrder.indexOf(left.workload) - sortWorkloadOrder.indexOf(right.workload) ||
@@ -592,14 +672,20 @@ async function main() {
       skipped.push({ workload: plan.workload, implementation: plan.relativePath, reason: plan.unavailable });
       continue;
     }
-    if (plan.relativePath === 'goose/assoc.goose' && !baselineOutput.has(plan.workload)) {
+    const needsAssocBaseline = plan.relativePath.startsWith('goose/assoc');
+    if (needsAssocBaseline && !baselineOutput.has(plan.workload)) {
       failed.push({ workload: plan.workload, implementation: resultLabel(plan), reason: 'Go baseline did not run, so Goose output cannot be validated' });
       continue;
     }
-    const expected = plan.relativePath === 'goose/assoc.goose' ? baselineOutput.get(plan.workload) : undefined;
+    const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : undefined;
     await measure(plan, expected);
   }
-  generateCharts(date);
+  if (selectiveModes.includes(mode)) {
+    const knownPlans = mainPlans();
+    if (goosePath) knownPlans.push(...goosePlans(goosePath));
+    compileMissingForWorkload(requestedWorkload, knownPlans);
+  }
+  generateCharts(date, selectiveModes.includes(mode) ? requestedWorkload : null);
   updateReadme(date);
   process.stdout.write(`\nMeasured ${results.length} implementations; failed ${failed.length}; skipped ${skipped.length}. README and per-workload SVG charts updated.\n`);
   if (failed.length) {

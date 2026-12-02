@@ -9,10 +9,14 @@ const workloads = [
   ['String comb sort', 'str-comb'],
 ];
 const readme = readFileSync('README.md', 'utf8');
+const requestedWorkload = process.argv[2] ?? '';
+if (requestedWorkload && !workloads.some(([, slug]) => slug === requestedWorkload)) {
+  throw new Error(`unknown workload: ${requestedWorkload}`);
+}
 let rowTotal = 0;
 let ok = true;
 
-for (const [heading, slug] of workloads) {
+for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkload || itemSlug === requestedWorkload)) {
   const marker = `### ${heading}`;
   const start = readme.indexOf(marker);
   if (start < 0) {
@@ -29,10 +33,21 @@ for (const [heading, slug] of workloads) {
     ok = false;
     continue;
   }
+  if (!header.includes('| Compile time (s) |') || !header.includes('| Binary size (KiB) |')) {
+    console.error(`FAIL ${heading}: compile time and binary size columns are required`);
+    ok = false;
+    continue;
+  }
   const table = section.slice(section.indexOf(header) + header.length).split('\n');
-  const rows = table.filter(line => /^\|\s*[^|]+\|\s*[^|]+\|\s*\d+(?:\.\d+)?/.test(line));
-  const times = rows.map(line => Number(line.split('|')[3]?.trim().match(/^(\d+(?:\.\d+)?)/)?.[1]));
+  const cells = table.filter(line => line.startsWith('| ')).map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
+    .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]));
+  const rows = cells;
+  const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
   const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
+  const columnsValid = rows.every(row =>
+    (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
+    (row[6] === '' || /^\d+$/.test(row[6])) &&
+    (row[6] !== '' || row[2] === ''));
   const chartLinked = section.includes(`](${chartPath})`);
   const chartExists = existsSync(chartPath);
   const chart = chartExists ? readFileSync(chartPath, 'utf8') : '';
@@ -43,8 +58,8 @@ for (const [heading, slug] of workloads) {
   const memoryChart = memoryChartExists ? readFileSync(memoryChartPath, 'utf8') : '';
   const memoryChartValid = memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
   rowTotal += rows.length;
-  const sectionOk = rows.length > 0 && sorted && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
-  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} rows, sorted by median time; runtime and memory charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
+  const sectionOk = rows.length > 0 && sorted && columnsValid && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
+  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} rows, sorted by median time; compile and size columns ${columnsValid ? 'valid' : 'invalid'}; runtime and memory charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
   ok &&= sectionOk;
 }
 
@@ -54,6 +69,10 @@ if (!readme.includes('Bun') || /JavaScript \/ Node\b/.test(readme)) {
 }
 if (!readme.includes('32 GiB')) {
   console.error('FAIL README does not document the 32 GiB process limit');
+  ok = false;
+}
+if (/N\/A \(interpreted\)|\(native binary\)|\(Java class files\)/.test(readme)) {
+  console.error('FAIL README still annotates binary size with interpreted/native labels');
   ok = false;
 }
 

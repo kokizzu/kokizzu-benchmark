@@ -8,7 +8,7 @@ const home = process.env.HOME;
 if (!home) throw new Error('HOME is required for user-local toolchain installation');
 const mode = process.argv[2] ?? 'plan';
 const installRoot = path.join(home, '.local', 'opt', 'kokizzu-benchmark-toolchains');
-const binRoot = path.join(home, '.local', 'bin');
+const binRoot = path.join(home, 'go', 'bin');
 const juliaArchive = 'julia-1.13.4-linux-x86_64.tar.gz';
 const nimArchive = 'nim-2.4.2-linux_x64.tar.xz';
 const crystalArchive = 'crystal-1.22.3-1-linux-x86_64-bundled.tar.gz';
@@ -180,8 +180,12 @@ if (mode === 'update-v') {
     console.log(`V is already current: ${before}`);
     process.exit(0);
   }
-  const update = run(executable, ['up'], { cwd: checkout });
-  if (update.trim()) console.log(update.trim());
+  // `v up` must compile its vup.v helper with the installed compiler first;
+  // older checkouts can fail there before reaching the update. This checkout
+  // was verified clean on the official master branch above, so fast-forward
+  // it directly, then use V's normal Makefile bootstrap to rebuild the binary.
+  run('git', ['-C', checkout, 'pull', '--ff-only', 'origin', 'master'], { cwd: checkout });
+  run('make', ['-C', checkout], { cwd: checkout });
   const after = run(executable, ['version'], { cwd: checkout }).trim().split(/\r?\n/)[0];
   if (!after.includes('0.5.2')) throw new Error(`V update did not reach official 0.5.2: ${after}`);
   console.log(`Updated V: ${before} -> ${after}`);
@@ -193,7 +197,7 @@ if (mode === 'install') {
   mkdirSync(installRoot, { recursive: true });
   accessSync(installRoot, constants.W_OK);
   for (const tool of tools) await installTool(tool);
-  console.log(`All compilers installed under ${installRoot}; add ${binRoot} to PATH for interactive shells.`);
+  console.log(`All compilers installed under ${installRoot}; commands are linked in ${binRoot}. Add ${binRoot} to PATH for interactive shells.`);
   process.exit(0);
 }
 

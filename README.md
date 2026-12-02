@@ -15,8 +15,8 @@
 For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
-Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Each executable was built once outside the timed runs, then each program was started in a fresh process 3 times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Native executable sizes and Java class-file sizes are shown in KiB; interpreted languages have no standalone binary size. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
-The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. No package manager installs were run. Goose used the already installed v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
+Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process 3 times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
+The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal can be installed from upstream checksum-verified archives into the user account without sudo. Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
 Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in source variants are listed under “Not measured” where present.
 ### Associative map
 
@@ -25,26 +25,26 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 ![Associative map runtime chart](benchmarks/charts/assoc.svg)
 ![Associative map peak memory chart](benchmarks/charts/assoc-memory.svg)
 
-| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 81.84 (native binary) |
-| PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) | N/A (interpreted) |
-| Java · hash map | javac 21.0.13.1 | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 3.09 (Java class files) |
-| C++ / GCC · Cedar trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 13.680 (13.650–13.780) | 13.060 (13.000–13.140) | 725.58 (725.35–725.65) | 31.27 (native binary) |
-| Go · swiss | go version go1.26.4 linux/amd64 | 15.060 (14.820–16.970) | 15.870 (15.620–17.630) | 1780.72 (1780.67–1781.80) | 2386.91 (native binary) |
-| C++ / GCC · HAT-trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 15.780 (15.770–15.870) | 15.400 (15.390–15.500) | 551.05 (550.77–551.51) | 35.72 (native binary) |
-| Go · built-in map | go version go1.26.4 linux/amd64 | 21.450 (18.690–23.390) | 24.280 (22.150–26.270) | 1691.48 (1689.13–1693.04) | 2348.35 (native binary) |
-| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 22.440 (22.000–23.250) | 20.570 (20.220–21.320) | 2749.86 (2749.82–2750.20) | 16.38 (native binary) |
-| C++ / GCC · unordered map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 23.130 (22.810–23.780) | 21.970 (21.580–22.620) | 1613.23 (1612.82–1613.36) | 23.23 (native binary) |
-| Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) | 25.540 (25.400–27.180) | 22.010 (21.980–23.300) | 3025.57 (3025.29–3025.79) | N/A (interpreted) |
-| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 27.820 (27.670–28.470) | 26.050 (26.040–26.740) | 2749.76 (2749.39–2750.04) | 11.25 (native binary) |
-| Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 27.880 (26.560–31.420) | 27.260 (26.110–30.420) | 1925.16 (1923.12–1931.95) | 5835.95 (native binary) |
-| Go · haxmap | go version go1.26.4 linux/amd64 | 31.150 (29.920–31.690) | 45.130 (44.800–45.810) | 2103.07 (2090.52–2206.61) | 2393.34 (native binary) |
-| C++ / GCC · built-in map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 34.920 (34.900–35.470) | 33.730 (33.680–34.270) | 1782.00 (1781.95–1782.81) | 22.80 (native binary) |
-| Java · tree map | javac 21.0.13.1 | 36.230 (35.950–37.030) | 67.190 (60.290–68.620) | 3984.14 (3640.44–4025.36) | 3.09 (Java class files) |
-| Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ | 48.920 (47.780–49.720) | 46.670 (45.570–47.520) | 2193.80 (2193.42–2193.88) | N/A (interpreted) |
-| Python / CPython · dictionary | Python 3.12.3 | 52.370 (51.840–58.660) | 49.980 (49.420–54.890) | 3158.61 (3157.93–3158.62) | N/A (interpreted) |
-| Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) | N/A (interpreted) |
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
+| PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) |  |
+| Java · hash map | javac 21.0.13.1 |  | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 4 |
+| C++ / GCC · Cedar trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 13.680 (13.650–13.780) | 13.060 (13.000–13.140) | 725.58 (725.35–725.65) | 32 |
+| Go · swiss | go version go1.26.4 linux/amd64 |  | 15.060 (14.820–16.970) | 15.870 (15.620–17.630) | 1780.72 (1780.67–1781.80) | 2387 |
+| C++ / GCC · HAT-trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 15.780 (15.770–15.870) | 15.400 (15.390–15.500) | 551.05 (550.77–551.51) | 36 |
+| Go · built-in map | go version go1.26.4 linux/amd64 |  | 21.450 (18.690–23.390) | 24.280 (22.150–26.270) | 1691.48 (1689.13–1693.04) | 2349 |
+| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 22.440 (22.000–23.250) | 20.570 (20.220–21.320) | 2749.86 (2749.82–2750.20) | 17 |
+| C++ / GCC · unordered map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 23.130 (22.810–23.780) | 21.970 (21.580–22.620) | 1613.23 (1612.82–1613.36) | 24 |
+| Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 25.540 (25.400–27.180) | 22.010 (21.980–23.300) | 3025.57 (3025.29–3025.79) |  |
+| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) |  | 27.820 (27.670–28.470) | 26.050 (26.040–26.740) | 2749.76 (2749.39–2750.04) | 12 |
+| Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 27.880 (26.560–31.420) | 27.260 (26.110–30.420) | 1925.16 (1923.12–1931.95) | 5836 |
+| Go · haxmap | go version go1.26.4 linux/amd64 |  | 31.150 (29.920–31.690) | 45.130 (44.800–45.810) | 2103.07 (2090.52–2206.61) | 2394 |
+| C++ / GCC · built-in map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 34.920 (34.900–35.470) | 33.730 (33.680–34.270) | 1782.00 (1781.95–1782.81) | 23 |
+| Java · tree map | javac 21.0.13.1 |  | 36.230 (35.950–37.030) | 67.190 (60.290–68.620) | 3984.14 (3640.44–4025.36) | 4 |
+| Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 48.920 (47.780–49.720) | 46.670 (45.570–47.520) | 2193.80 (2193.42–2193.88) |  |
+| Python / CPython · dictionary | Python 3.12.3 |  | 52.370 (51.840–58.660) | 49.980 (49.420–54.890) | 3158.61 (3157.93–3158.62) |  |
+| Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) |  |
 
 <details>
 <summary>Not measured (7)</summary>
@@ -65,18 +65,18 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 ![Associative map (small) runtime chart](benchmarks/charts/assoc-small.svg)
 ![Associative map (small) peak memory chart](benchmarks/charts/assoc-small-memory.svg)
 
-| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 81.84 (native binary) |
-| Java · hash map | javac 21.0.13.1 | 1.150 (1.150–1.180) | 2.860 (2.850–2.870) | 437.17 (431.40–453.57) | 2.48 (Java class files) |
-| PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | 1.200 (1.180–1.230) | 1.030 (1.020–1.040) | 193.44 (192.84–193.50) | N/A (interpreted) |
-| Go · built-in map | go version go1.26.4 linux/amd64 | 1.340 (1.270–1.390) | 1.640 (1.540–1.880) | 193.93 (191.51–197.45) | 2348.35 (native binary) |
-| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.980 (1.920–2.060) | 1.800 (1.720–1.870) | 280.38 (280.29–280.64) | 16.38 (native binary) |
-| Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) | 2.380 (2.170–2.410) | 2.040 (1.850–2.050) | 319.84 (319.37–320.43) | N/A (interpreted) |
-| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 2.650 (2.600–2.670) | 2.450 (2.430–2.460) | 280.76 (280.48–280.93) | 11.27 (native binary) |
-| Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ | 3.790 (3.690–3.930) | 3.570 (3.470–3.700) | 279.36 (279.27–279.74) | N/A (interpreted) |
-| Python / CPython · dictionary | Python 3.12.3 | 4.710 (4.650–4.760) | 4.510 (4.450–4.560) | 244.76 (244.41–245.70) | N/A (interpreted) |
-| Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] | 5.990 (5.790–6.190) | 5.630 (5.460–5.800) | 366.37 (364.78–366.74) | N/A (interpreted) |
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 82 |
+| Java · hash map | javac 21.0.13.1 |  | 1.150 (1.150–1.180) | 2.860 (2.850–2.870) | 437.17 (431.40–453.57) | 3 |
+| PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 1.200 (1.180–1.230) | 1.030 (1.020–1.040) | 193.44 (192.84–193.50) |  |
+| Go · built-in map | go version go1.26.4 linux/amd64 |  | 1.340 (1.270–1.390) | 1.640 (1.540–1.880) | 193.93 (191.51–197.45) | 2349 |
+| C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 1.980 (1.920–2.060) | 1.800 (1.720–1.870) | 280.38 (280.29–280.64) | 17 |
+| Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.380 (2.170–2.410) | 2.040 (1.850–2.050) | 319.84 (319.37–320.43) |  |
+| C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) |  | 2.650 (2.600–2.670) | 2.450 (2.430–2.460) | 280.76 (280.48–280.93) | 12 |
+| Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.790 (3.690–3.930) | 3.570 (3.470–3.700) | 279.36 (279.27–279.74) |  |
+| Python / CPython · dictionary | Python 3.12.3 |  | 4.710 (4.650–4.760) | 4.510 (4.450–4.560) | 244.76 (244.41–245.70) |  |
+| Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 5.990 (5.790–6.190) | 5.630 (5.460–5.800) | 366.37 (364.78–366.74) |  |
 
 <details>
 <summary>Not measured (6)</summary>
@@ -96,22 +96,22 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 ![Numeric comb sort runtime chart](benchmarks/charts/num-comb.svg)
 ![Numeric comb sort peak memory chart](benchmarks/charts/num-comb-memory.svg)
 
-| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Goose · Numeric comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.450 (0.410–0.500) | 0.400 (0.370–0.450) | 77.33 (77.14–77.33) | 77.44 (native binary) |
-| Go · comb sort | go version go1.26.4 linux/amd64 | 0.520 (0.520–0.540) | 0.480 (0.470–0.500) | 78.76 (77.70–79.01) | 2341.74 (native binary) |
-| Rust · comb sort | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.530 (0.530–0.540) | 0.490 (0.490–0.500) | 77.38 (77.18–77.43) | 3802.41 (native binary) |
-| JavaScript / Bun · comb sort | 1.0.6 | 0.540 (0.540–0.630) | 0.500 (0.490–0.590) | 121.36 (121.29–121.45) | N/A (interpreted) |
-| C++ / GCC · comb sort | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.560 (0.550–0.600) | 0.510 (0.500–0.560) | 78.75 (78.75–78.75) | 15.74 (native binary) |
-| C / GCC · comb sort | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.630 (0.620–0.640) | 0.580 (0.570–0.600) | 76.58 (76.30–77.05) | 15.76 (native binary) |
-| Java · comb sort | javac 21.0.13.1 | 0.670 (0.640–0.680) | 0.620 (0.590–0.630) | 115.03 (113.83–115.90) | 0.89 (Java class files) |
-| C / TCC · comb sort | tcc version 0.9.27 (x86_64 Linux) | 1.100 (1.010–1.200) | 1.050 (0.970–1.160) | 77.07 (76.34–77.34) | 3.77 (native binary) |
-| Dart · comb sort | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 1.410 (1.400–1.430) | 1.360 (1.340–1.390) | 85.91 (84.65–86.50) | 5812.01 (native binary) |
-| Python / PyPy · comb sort | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) | 2.240 (2.200–2.240) | 2.170 (2.140–2.180) | 133.63 (131.81–133.92) | N/A (interpreted) |
-| Lua / LuaJIT · comb sort | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ | 3.520 (3.420–3.550) | 3.410 (3.320–3.440) | 129.41 (129.16–130.43) | N/A (interpreted) |
-| PHP · comb sort | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | 7.900 (7.870–8.030) | 7.750 (7.720–7.860) | 170.14 (169.32–170.22) | N/A (interpreted) |
-| Python / CPython · comb sort | Python 3.12.3 | 23.910 (23.720–24.070) | 23.540 (23.360–23.710) | 390.68 (390.26–392.04) | N/A (interpreted) |
-| Ruby · comb sort | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] | 27.520 (27.430–27.820) | 27.280 (27.190–27.580) | 96.53 (95.78–97.07) | N/A (interpreted) |
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · Numeric comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.450 (0.410–0.500) | 0.400 (0.370–0.450) | 77.33 (77.14–77.33) | 78 |
+| Go · comb sort | go version go1.26.4 linux/amd64 |  | 0.520 (0.520–0.540) | 0.480 (0.470–0.500) | 78.76 (77.70–79.01) | 2342 |
+| Rust · comb sort | rustc 1.93.1 (01f6ddf75 2026-02-11) |  | 0.530 (0.530–0.540) | 0.490 (0.490–0.500) | 77.38 (77.18–77.43) | 3803 |
+| JavaScript / Bun · comb sort | 1.0.6 |  | 0.540 (0.540–0.630) | 0.500 (0.490–0.590) | 121.36 (121.29–121.45) |  |
+| C++ / GCC · comb sort | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.560 (0.550–0.600) | 0.510 (0.500–0.560) | 78.75 (78.75–78.75) | 16 |
+| C / GCC · comb sort | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.630 (0.620–0.640) | 0.580 (0.570–0.600) | 76.58 (76.30–77.05) | 16 |
+| Java · comb sort | javac 21.0.13.1 |  | 0.670 (0.640–0.680) | 0.620 (0.590–0.630) | 115.03 (113.83–115.90) | 1 |
+| C / TCC · comb sort | tcc version 0.9.27 (x86_64 Linux) |  | 1.100 (1.010–1.200) | 1.050 (0.970–1.160) | 77.07 (76.34–77.34) | 4 |
+| Dart · comb sort | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 1.410 (1.400–1.430) | 1.360 (1.340–1.390) | 85.91 (84.65–86.50) | 5813 |
+| Python / PyPy · comb sort | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.240 (2.200–2.240) | 2.170 (2.140–2.180) | 133.63 (131.81–133.92) |  |
+| Lua / LuaJIT · comb sort | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.520 (3.420–3.550) | 3.410 (3.320–3.440) | 129.41 (129.16–130.43) |  |
+| PHP · comb sort | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 7.900 (7.870–8.030) | 7.750 (7.720–7.860) | 170.14 (169.32–170.22) |  |
+| Python / CPython · comb sort | Python 3.12.3 |  | 23.910 (23.720–24.070) | 23.540 (23.360–23.710) | 390.68 (390.26–392.04) |  |
+| Ruby · comb sort | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 27.520 (27.430–27.820) | 27.280 (27.190–27.580) | 96.53 (95.78–97.07) |  |
 
 <details>
 <summary>Not measured (4)</summary>
@@ -129,20 +129,20 @@ Odd-candidate search through the first prime above 9,999,999.
 ![Prime generation runtime chart](benchmarks/charts/prime.svg)
 ![Prime generation peak memory chart](benchmarks/charts/prime-memory.svg)
 
-| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Rust · prime | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.390 (0.390–0.410) | 0.390 (0.380–0.410) | 3.64 (3.39–3.68) | 3803.02 (native binary) |
-| C++ / GCC · prime | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.420 (0.410–0.420) | 0.410 (0.410–0.410) | 6.39 (6.29–6.64) | 16.65 (native binary) |
-| JavaScript / Bun · prime | 1.0.6 | 0.440 (0.440–0.450) | 0.440 (0.430–0.440) | 54.89 (54.10–55.33) | N/A (interpreted) |
-| Lua / LuaJIT · prime | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ | 0.470 (0.470–0.470) | 0.460 (0.460–0.460) | 10.18 (9.93–10.48) | N/A (interpreted) |
-| Goose · Prime generation | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.490 (0.460–0.500) | 0.480 (0.450–0.490) | 5.61 (4.83–5.83) | 77.43 (native binary) |
-| Go · prime | go version go1.26.4 linux/amd64 | 0.500 (0.490–0.500) | 0.510 (0.500–0.510) | 22.28 (20.91–22.34) | 2341.34 (native binary) |
-| Dart · prime | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 0.520 (0.500–0.520) | 0.500 (0.480–0.510) | 25.33 (25.28–25.41) | 5811.88 (native binary) |
-| Java · prime | javac 21.0.13.1 | 0.670 (0.670–0.680) | 0.640 (0.630–0.650) | 127.97 (126.77–134.69) | 0.92 (Java class files) |
-| Python / PyPy · prime | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) | 0.760 (0.740–0.790) | 0.690 (0.690–0.740) | 68.14 (67.99–68.86) | N/A (interpreted) |
-| PHP · prime | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | 4.540 (4.520–4.590) | 4.500 (4.480–4.530) | 32.40 (32.00–32.99) | N/A (interpreted) |
-| Ruby · prime | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] | 13.460 (13.280–13.610) | 13.350 (13.200–13.520) | 24.78 (24.52–25.02) | N/A (interpreted) |
-| Python / CPython · prime | Python 3.12.3 | 22.070 (21.800–22.980) | 21.900 (21.650–22.810) | 33.55 (33.14–33.96) | N/A (interpreted) |
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Rust · prime | rustc 1.93.1 (01f6ddf75 2026-02-11) |  | 0.390 (0.390–0.410) | 0.390 (0.380–0.410) | 3.64 (3.39–3.68) | 3804 |
+| C++ / GCC · prime | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.420 (0.410–0.420) | 0.410 (0.410–0.410) | 6.39 (6.29–6.64) | 17 |
+| JavaScript / Bun · prime | 1.0.6 |  | 0.440 (0.440–0.450) | 0.440 (0.430–0.440) | 54.89 (54.10–55.33) |  |
+| Lua / LuaJIT · prime | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.470 (0.470–0.470) | 0.460 (0.460–0.460) | 10.18 (9.93–10.48) |  |
+| Goose · Prime generation | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.490 (0.460–0.500) | 0.480 (0.450–0.490) | 5.61 (4.83–5.83) | 78 |
+| Go · prime | go version go1.26.4 linux/amd64 |  | 0.500 (0.490–0.500) | 0.510 (0.500–0.510) | 22.28 (20.91–22.34) | 2342 |
+| Dart · prime | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 0.520 (0.500–0.520) | 0.500 (0.480–0.510) | 25.33 (25.28–25.41) | 5812 |
+| Java · prime | javac 21.0.13.1 |  | 0.670 (0.670–0.680) | 0.640 (0.630–0.650) | 127.97 (126.77–134.69) | 1 |
+| Python / PyPy · prime | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.760 (0.740–0.790) | 0.690 (0.690–0.740) | 68.14 (67.99–68.86) |  |
+| PHP · prime | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 4.540 (4.520–4.590) | 4.500 (4.480–4.530) | 32.40 (32.00–32.99) |  |
+| Ruby · prime | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 13.460 (13.280–13.610) | 13.350 (13.200–13.520) | 24.78 (24.52–25.02) |  |
+| Python / CPython · prime | Python 3.12.3 |  | 22.070 (21.800–22.980) | 21.900 (21.650–22.810) | 33.55 (33.14–33.96) |  |
 
 <details>
 <summary>Not measured (3)</summary>
@@ -159,17 +159,17 @@ Input count is included in each implementation label; the legacy suite uses 200,
 ![Sorting algorithms runtime chart](benchmarks/charts/sort.svg)
 ![Sorting algorithms peak memory chart](benchmarks/charts/sort-memory.svg)
 
-| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| C++ / GCC · binary insertion sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.520 (0.510–0.570) | 0.520 (0.510–0.570) | 3.27 (3.20–3.45) | 15.80 (native binary) |
-| C++ / GCC · introsort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.620 (0.620–0.630) | 0.600 (0.600–0.600) | 40.50 (40.46–40.75) | 16.06 (native binary) |
-| C++ / GCC · merge sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.960 (0.950–0.960) | 0.910 (0.900–0.910) | 69.11 (68.93–69.24) | 16.84 (native binary) |
-| C++ / GCC · comb sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.010 (0.990–1.020) | 0.990 (0.970–0.990) | 40.26 (39.71–40.71) | 15.79 (native binary) |
-| C++ / GCC · Shell sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.290 (1.260–1.380) | 1.260 (1.240–1.350) | 40.50 (40.15–40.50) | 16.88 (native binary) |
-| C++ / GCC · heap sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.740 (1.550–1.850) | 1.710 (1.520–1.810) | 39.95 (39.75–40.75) | 15.88 (native binary) |
-| C++ / GCC · insertion sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 4.950 (4.520–5.060) | 4.930 (4.510–5.020) | 3.51 (3.50–3.53) | 15.75 (native binary) |
-| C++ / GCC · selection sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 32.170 (31.380–32.530) | 32.010 (31.260–32.370) | 3.51 (3.50–3.53) | 15.75 (native binary) |
-| C++ / GCC · bubble sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 95.800 (94.160–96.690) | 95.100 (93.730–96.010) | 3.50 (3.45–3.53) | 15.75 (native binary) |
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C++ / GCC · binary insertion sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.520 (0.510–0.570) | 0.520 (0.510–0.570) | 3.27 (3.20–3.45) | 16 |
+| C++ / GCC · introsort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.620 (0.620–0.630) | 0.600 (0.600–0.600) | 40.50 (40.46–40.75) | 17 |
+| C++ / GCC · merge sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.960 (0.950–0.960) | 0.910 (0.900–0.910) | 69.11 (68.93–69.24) | 17 |
+| C++ / GCC · comb sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 1.010 (0.990–1.020) | 0.990 (0.970–0.990) | 40.26 (39.71–40.71) | 16 |
+| C++ / GCC · Shell sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 1.290 (1.260–1.380) | 1.260 (1.240–1.350) | 40.50 (40.15–40.50) | 17 |
+| C++ / GCC · heap sort (N=10,000,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 1.740 (1.550–1.850) | 1.710 (1.520–1.810) | 39.95 (39.75–40.75) | 16 |
+| C++ / GCC · insertion sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 4.950 (4.520–5.060) | 4.930 (4.510–5.020) | 3.51 (3.50–3.53) | 16 |
+| C++ / GCC · selection sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 32.170 (31.380–32.530) | 32.010 (31.260–32.370) | 3.51 (3.50–3.53) | 16 |
+| C++ / GCC · bubble sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 95.800 (94.160–96.690) | 95.100 (93.730–96.010) | 3.50 (3.45–3.53) | 16 |
 ### String comb sort
 
 10,000,000 decimal strings.
@@ -177,21 +177,21 @@ Input count is included in each implementation label; the legacy suite uses 200,
 ![String comb sort runtime chart](benchmarks/charts/str-comb.svg)
 ![String comb sort peak memory chart](benchmarks/charts/str-comb-memory.svg)
 
-| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Goose · String comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 2.880 (2.720–2.900) | 2.780 (2.620–2.790) | 162.33 (162.08–162.58) | 77.44 (native binary) |
-| Go · scomb | go version go1.26.4 linux/amd64 | 3.180 (3.180–3.240) | 3.090 (3.040–3.120) | 233.39 (233.14–233.89) | 2341.96 (native binary) |
-| C++ / GCC · scomb | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 3.600 (3.370–3.720) | 3.430 (3.200–3.530) | 306.50 (306.22–307.50) | 16.34 (native binary) |
-| C / GCC · scomb | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 4.170 (4.150–4.220) | 3.970 (3.940–4.030) | 381.35 (381.10–382.60) | 15.85 (native binary) |
-| C / TCC · scomb | tcc version 0.9.27 (x86_64 Linux) | 5.080 (4.990–5.240) | 4.840 (4.770–4.980) | 379.84 (379.59–380.41) | 4.28 (native binary) |
-| Java · scomb | javac 21.0.13.1 | 5.970 (5.350–6.030) | 6.820 (6.210–6.970) | 682.85 (649.79–689.04) | 1.42 (Java class files) |
-| JavaScript / Bun · scomb | 1.0.6 | 6.620 (6.590–6.700) | 6.350 (6.340–6.430) | 597.26 (596.64–600.57) | N/A (interpreted) |
-| Python / PyPy · scomb | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) | 7.020 (6.940–7.090) | 6.690 (6.630–6.770) | 505.52 (505.29–506.34) | N/A (interpreted) |
-| Dart · scomb | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 11.540 (11.400–11.700) | 11.540 (11.390–11.630) | 443.13 (417.33–495.76) | 5812.18 (native binary) |
-| Lua / LuaJIT · scomb | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ | 13.530 (13.440–13.620) | 12.960 (12.920–13.070) | 640.02 (639.42–640.74) | N/A (interpreted) |
-| PHP · scomb | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | 27.210 (26.990–28.610) | 26.830 (26.580–28.150) | 473.47 (473.01–473.72) | N/A (interpreted) |
-| Python / CPython · scomb | Python 3.12.3 | 35.530 (35.480–35.600) | 35.010 (34.950–35.100) | 542.98 (542.20–543.50) | N/A (interpreted) |
-| Ruby · scomb | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] | 57.690 (57.310–58.050) | 57.000 (56.560–57.260) | 688.77 (688.34–689.03) | N/A (interpreted) |
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · String comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 2.880 (2.720–2.900) | 2.780 (2.620–2.790) | 162.33 (162.08–162.58) | 78 |
+| Go · scomb | go version go1.26.4 linux/amd64 |  | 3.180 (3.180–3.240) | 3.090 (3.040–3.120) | 233.39 (233.14–233.89) | 2342 |
+| C++ / GCC · scomb | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 3.600 (3.370–3.720) | 3.430 (3.200–3.530) | 306.50 (306.22–307.50) | 17 |
+| C / GCC · scomb | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 4.170 (4.150–4.220) | 3.970 (3.940–4.030) | 381.35 (381.10–382.60) | 16 |
+| C / TCC · scomb | tcc version 0.9.27 (x86_64 Linux) |  | 5.080 (4.990–5.240) | 4.840 (4.770–4.980) | 379.84 (379.59–380.41) | 5 |
+| Java · scomb | javac 21.0.13.1 |  | 5.970 (5.350–6.030) | 6.820 (6.210–6.970) | 682.85 (649.79–689.04) | 2 |
+| JavaScript / Bun · scomb | 1.0.6 |  | 6.620 (6.590–6.700) | 6.350 (6.340–6.430) | 597.26 (596.64–600.57) |  |
+| Python / PyPy · scomb | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 7.020 (6.940–7.090) | 6.690 (6.630–6.770) | 505.52 (505.29–506.34) |  |
+| Dart · scomb | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 11.540 (11.400–11.700) | 11.540 (11.390–11.630) | 443.13 (417.33–495.76) | 5813 |
+| Lua / LuaJIT · scomb | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 13.530 (13.440–13.620) | 12.960 (12.920–13.070) | 640.02 (639.42–640.74) |  |
+| PHP · scomb | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 27.210 (26.990–28.610) | 26.830 (26.580–28.150) | 473.47 (473.01–473.72) |  |
+| Python / CPython · scomb | Python 3.12.3 |  | 35.530 (35.480–35.600) | 35.010 (34.950–35.100) | 542.98 (542.20–543.50) |  |
+| Ruby · scomb | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 57.690 (57.310–58.050) | 57.000 (56.560–57.260) | 688.77 (688.34–689.03) |  |
 
 <details>
 <summary>Not measured (4)</summary>
@@ -202,4 +202,4 @@ Input count is included in each implementation label; the legacy suite uses 200,
 - Nim · scomb: nim is not installed
 
 </details>
-These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Re-run `make benchmark-all` to refresh measurements, or `make benchmark-render` to rebuild tables and charts from the recorded results without rerunning programs.
+These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc` or `make benchmark-toolchains WORKLOAD=assoc`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.

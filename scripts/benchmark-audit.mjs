@@ -45,11 +45,14 @@ for (const rel of ['go.mod', 'assoc/go.mod', 'ser-deser/go.mod', 'wsbench/go.mod
   if (fs.existsSync(path.join(root, rel))) process.stdout.write(`${rel}\n`);
 }
 
-process.stdout.write('\nSort workload input and algorithm headers:\n');
+process.stdout.write('\nExisting C++ sort input and algorithm headers:\n');
 for (const name of fs.readdirSync(path.join(root, 'sort')).filter((entry) => entry.endsWith('.cpp')).sort()) {
   const lines = fs.readFileSync(path.join(root, 'sort', name), 'utf8').split(/\r?\n/);
   const details = lines.filter((line) => /\b(?:const|constexpr|#define)\b.*\bN\b|\bN\s*=/.test(line));
   process.stdout.write(`sort/${name}: ${details.join(' | ') || '(input size not declared as N)'}\n`);
+}
+for (const name of ['assoc-hat-trie.goose', 'sort.goose']) {
+  if (fs.existsSync(path.join(root, 'goose', name))) process.stdout.write(`Goose implementation: goose/${name}\n`);
 }
 
 process.stdout.write('\nJava entry-point declarations:\n');
@@ -114,10 +117,12 @@ if (vExecutable) {
   const dirty = spawnSync('git', ['-C', vRoot, 'status', '--porcelain'], { encoding: 'utf8' });
   process.stdout.write(`V checkout: ${vRoot}; remote: ${(remote.stdout ?? '').trim() || 'unknown'}; branch: ${(branch.stdout ?? '').trim() || 'unknown'}; ${dirty.status === 0 && !(dirty.stdout ?? '').trim() ? 'clean' : 'has changes or status is unavailable'}\n`);
 }
+const gooseCheckScript = spawnSync('bun', ['--check', 'scripts/benchmark-goose-check.mjs'], { cwd: root, encoding: 'utf8' });
+if (gooseCheckScript.status !== 0) throw new Error(`Goose check script syntax failed: ${gooseCheckScript.stderr ?? gooseCheckScript.stdout ?? ''}`);
 const toolchainScriptCheck = spawnSync('bun', ['--check', 'scripts/benchmark-toolchains.mjs'], { cwd: root, encoding: 'utf8' });
 if (toolchainScriptCheck.status !== 0) throw new Error(`toolchain installer syntax check failed: ${toolchainScriptCheck.stderr ?? toolchainScriptCheck.stdout ?? ''}`);
 const makefile = fs.readFileSync(path.join(root, 'Makefile'), 'utf8');
-for (const target of ['benchmark-v', 'benchmark-toolchains', 'benchmark-toolchains-plan', 'benchmark-update-v', 'benchmark-install-toolchains', 'benchmark-toolchains-verify']) {
+for (const target of ['benchmark-v', 'benchmark-toolchains', 'benchmark-toolchains-plan', 'benchmark-update-v', 'benchmark-install-toolchains', 'benchmark-toolchains-verify', 'benchmark-goose-check', 'benchmark-goose-hat-trie', 'benchmark-goose-sort']) {
   if (!new RegExp(`^${target}:`, 'm').test(makefile)) throw new Error(`missing Makefile target ${target}`);
 }
 process.stdout.write('Toolchain installer syntax and benchmark targets: ok\n');

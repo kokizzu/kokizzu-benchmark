@@ -65,7 +65,7 @@ goose-bench-assoc:
 goose-bench-assoc-small:
 	node scripts/goose.mjs bench assoc-small
 
-.PHONY: benchmark-audit benchmark-all benchmark-goose
+.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-sort
 
 benchmark-audit:
 	bun scripts/benchmark-audit.mjs
@@ -76,10 +76,19 @@ benchmark-all:
 benchmark-goose:
 	bun scripts/benchmark-all.mjs goose
 
+benchmark-goose-check:
+	bun scripts/benchmark-goose-check.mjs
+
+benchmark-goose-hat-trie:
+	bun scripts/benchmark-all.mjs goose-hat-trie $(WORKLOAD)
+
+benchmark-goose-sort:
+	bun scripts/benchmark-all.mjs goose-sort sort
+
 .PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify
 
 benchmark-verify:
-	bun scripts/benchmark-verify.mjs
+	bun scripts/benchmark-verify.mjs $(WORKLOAD)
 
 benchmark-prime:
 	bun scripts/benchmark-all.mjs prime
@@ -106,10 +115,10 @@ benchmark-process-status:
 	bun scripts/benchmark-status.mjs $(ACTION) $(PID)
 
 benchmark-v:
-	bun scripts/benchmark-all.mjs v
+	bun scripts/benchmark-all.mjs v $(WORKLOAD)
 
 benchmark-toolchains:
-	bun scripts/benchmark-all.mjs toolchains
+	bun scripts/benchmark-all.mjs toolchains $(WORKLOAD)
 
 benchmark-toolchains-plan:
 	bun scripts/benchmark-toolchains.mjs plan
