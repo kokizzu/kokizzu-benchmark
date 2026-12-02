@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const compilerRoot = '/tmp/kokizzu-goose-v2026.4';
-const sources = ['assoc/assoc-hat-trie.goose', 'assoc/assoc-cedar-trie.goose', 'assoc/assoc-swiss.goose', 'prime/prime.goose', 'sort/sort.goose'];
+const sources = ['assoc/assoc-hat-trie.goose', 'assoc/assoc-cedar-trie.goose', 'assoc/assoc-swiss.goose', 'assoc/assoc-haxmap.goose', 'prime/prime.goose', 'sort/sort.goose'];
 const expectedPrimeCheckpoints = ['1299721', '2750161', '4256249', '5800139', '7368791', '8960467'];
 const addressSpaceLimitBytes = 32 * 1024 ** 3;
 

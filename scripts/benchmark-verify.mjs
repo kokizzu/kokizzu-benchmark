@@ -108,9 +108,12 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const swissLabel = slug === 'assoc' ? 'Goose · Swiss table' : slug === 'assoc-small' ? 'Goose · Swiss table (small)' : null;
   const swissRowCount = swissLabel ? rows.filter(row => row[0] === swissLabel).length : 1;
   const swissChartsUnique = !swissLabel || [chart, memoryChart].every(svg => svg.split(`>${swissLabel}</text>`).length - 1 === 1);
+  const haxmapLabel = slug === 'assoc' ? 'Goose · haxmap' : slug === 'assoc-small' ? 'Goose · haxmap (small)' : null;
+  const haxmapRowCount = haxmapLabel ? rows.filter(row => row[0] === haxmapLabel).length : 1;
+  const haxmapChartsUnique = !haxmapLabel || [chart, memoryChart].every(svg => svg.split(`>${haxmapLabel}</text>`).length - 1 === 1);
   rowTotal += rows.length;
-  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && hatRowCount === 1 && hatChartsUnique && cedarRowCount === 1 && cedarChartsUnique && swissRowCount === 1 && swissChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
-  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; Cedar-trie row/chart count ${cedarLabel ? `${cedarRowCount}/${cedarChartsUnique ? 1 : 0}` : 'n/a'}; Swiss-table row/chart count ${swissLabel ? `${swissRowCount}/${swissChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
+  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && hatRowCount === 1 && hatChartsUnique && cedarRowCount === 1 && cedarChartsUnique && swissRowCount === 1 && swissChartsUnique && haxmapRowCount === 1 && haxmapChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
+  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; Cedar-trie row/chart count ${cedarLabel ? `${cedarRowCount}/${cedarChartsUnique ? 1 : 0}` : 'n/a'}; Swiss-table row/chart count ${swissLabel ? `${swissRowCount}/${swissChartsUnique ? 1 : 0}` : 'n/a'}; haxmap row/chart count ${haxmapLabel ? `${haxmapRowCount}/${haxmapChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
   ok &&= sectionOk;
 }
 

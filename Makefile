@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-goose-cedar repo-stage-goose-swiss repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -26,6 +26,9 @@ repo-stage-goose-cedar:
 
 repo-stage-goose-swiss:
 	node scripts/repo.mjs stage-goose-swiss
+
+repo-stage-goose-haxmap:
+	node scripts/repo.mjs stage-goose-haxmap
 
 repo-plan-goose-moves:
 	node scripts/repo.mjs plan-goose-moves
@@ -71,6 +74,9 @@ repo-commit-goose-cedar:
 
 repo-commit-goose-swiss:
 	node scripts/repo.mjs commit "Add Goose Swiss table benchmark"
+
+repo-commit-goose-haxmap:
+	node scripts/repo.mjs commit "Add Goose haxmap benchmark"
 
 repo-commit-judy:
 	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
@@ -119,7 +125,7 @@ goose-bench-assoc:
 goose-bench-assoc-small:
 	node scripts/goose.mjs bench assoc-small
 
-.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-cedar-trie-assoc benchmark-goose-cedar-trie-assoc-small benchmark-goose-swiss-assoc benchmark-goose-swiss-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
+.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-cedar-trie-assoc benchmark-goose-cedar-trie-assoc-small benchmark-goose-swiss-assoc benchmark-goose-swiss-assoc-small benchmark-goose-haxmap-assoc benchmark-goose-haxmap-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
 
 benchmark-audit:
 	bun scripts/benchmark-audit.mjs
@@ -153,6 +159,12 @@ benchmark-goose-swiss-assoc:
 
 benchmark-goose-swiss-assoc-small:
 	bun scripts/benchmark-all.mjs goose-swiss assoc-small
+
+benchmark-goose-haxmap-assoc:
+	bun scripts/benchmark-all.mjs goose-haxmap assoc
+
+benchmark-goose-haxmap-assoc-small:
+	bun scripts/benchmark-all.mjs goose-haxmap assoc-small
 
 benchmark-goose-sort:
 	bun scripts/benchmark-all.mjs goose-sort sort
