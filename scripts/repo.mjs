@@ -36,6 +36,7 @@ const allowed = [
   'benchmarks/charts/str-comb.svg',
   'benchmarks/charts/str-comb-memory.svg',
   'assoc-small/map.dart',
+  'assoc-small/assoc.goose',
   'assoc-small/object.js',
   'go.sum',
   'num-comb/num-comb.goose',
@@ -410,6 +411,25 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Goose Judy stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Goose Judy paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-goose-assoc-small') {
+  verifyPrimary();
+  const names = [
+    'Makefile',
+    'README.md',
+    'assoc-small/assoc.goose',
+    'benchmarks/charts/assoc-small.svg',
+    'benchmarks/charts/assoc-small-memory.svg',
+    'scripts/benchmark-all.mjs',
+    'scripts/benchmark-goose-check.mjs',
+    'scripts/repo.mjs',
+  ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Goose small associative-map changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Goose small associative-map stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Goose small associative-map paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-chart-colors') {
   verifyPrimary();
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage chart colors with pre-existing staged changes');

@@ -75,7 +75,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · Judy array (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.175 | 0.420 (0.390–0.440) | 0.360 (0.320–0.360) | 110.58 (110.08–110.83) | 78 |
-| Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.299 | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 82 |
+| Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.333 | 0.810 (0.790–0.830) | 0.740 (0.730–0.750) | 125.58 (125.08–125.62) | 82 |
 | Goose · HAT-trie (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.310 | 1.050 (0.990–1.060) | 1.000 (0.950–1.020) | 54.08 (53.08–54.58) | 82 |
 | Nim · table | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.730 | 1.060 (1.050–1.110) | 0.940 (0.920–0.970) | 258.30 (257.30–258.55) | 87 |
 | Crystal · hash map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 9.977 | 1.100 (1.020–1.160) | 1.360 (1.260–1.400) | 276.89 (265.63–277.92) | 1314 |

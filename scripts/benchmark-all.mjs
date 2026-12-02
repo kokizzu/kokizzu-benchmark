@@ -341,7 +341,7 @@ function goosePlans(goosePath) {
   const gcc = installed.get('gcc') ?? 'GCC unavailable';
   const standardPlans = [
     { workload: 'assoc', relativePath: 'assoc/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'assoc/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath('assoc', 'goose'), 'assoc/assoc.goose'], binary: makeOutputPath('assoc', 'goose'), runCommand: makeOutputPath('assoc', 'goose'), runArgs: [], cwd: root },
-    { workload: 'assoc-small', relativePath: 'assoc/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'assoc/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '-o', makeOutputPath('assoc-small', 'goose'), 'assoc/assoc.goose'], binary: makeOutputPath('assoc-small', 'goose'), runCommand: makeOutputPath('assoc-small', 'goose'), runArgs: ['small'], cwd: root },
+    { workload: 'assoc-small', relativePath: 'assoc-small/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'assoc-small/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '-o', makeOutputPath('assoc-small', 'goose'), 'assoc-small/assoc.goose'], binary: makeOutputPath('assoc-small', 'goose'), runCommand: makeOutputPath('assoc-small', 'goose'), runArgs: [], cwd: root },
     ...['num-comb', 'prime', 'str-comb'].map((workload) => ({
       workload,
       label: workload === 'prime' ? 'Goose · Prime generation (segmented sieve)' : undefined,
@@ -704,8 +704,8 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-sort', 'goose-prime', 'repair-workload', 'repair-variant'];
-  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-v WORKLOAD=<workload> | make benchmark-toolchains WORKLOAD=<workload> | make benchmark-goose-hat-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-cedar-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-swiss WORKLOAD=assoc|assoc-small | make benchmark-goose-haxmap WORKLOAD=assoc|assoc-small | make benchmark-goose-judy WORKLOAD=assoc|assoc-small | make benchmark-goose-sort | make benchmark-goose-prime | make benchmark-render');
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'goose-prime', 'repair-workload', 'repair-variant'];
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-v WORKLOAD=<workload> | make benchmark-toolchains WORKLOAD=<workload> | make benchmark-goose-hat-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-cedar-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-swiss WORKLOAD=assoc|assoc-small | make benchmark-goose-haxmap WORKLOAD=assoc|assoc-small | make benchmark-goose-judy WORKLOAD=assoc|assoc-small | make benchmark-goose-assoc-small | make benchmark-goose-sort | make benchmark-goose-prime | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
   if (mode === 'goose-hat-trie' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose HAT-trie supports WORKLOAD=assoc or WORKLOAD=assoc-small');
@@ -713,6 +713,7 @@ async function main() {
   if (mode === 'goose-swiss' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose Swiss table supports WORKLOAD=assoc or WORKLOAD=assoc-small');
   if (mode === 'goose-haxmap' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose haxmap supports WORKLOAD=assoc or WORKLOAD=assoc-small');
   if (mode === 'goose-judy' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose Judy array supports WORKLOAD=assoc or WORKLOAD=assoc-small');
+  if (mode === 'goose-assoc-small' && requestedWorkload !== 'assoc-small') throw new Error('Goose associative map small benchmark requires WORKLOAD=assoc-small');
   if (mode === 'goose-sort' && requestedWorkload !== 'sort') throw new Error('Goose sorting requires WORKLOAD=sort');
   if (mode === 'goose-prime' && requestedWorkload !== 'prime') throw new Error('Goose prime requires WORKLOAD=prime');
   const date = new Date().toISOString().slice(0, 10);
@@ -748,7 +749,7 @@ async function main() {
   if (mode === 'v-refresh' && planned.length === 0) {
     throw new Error(`No V implementation found for ${requestedWorkload}; refusing to replace existing results`);
   }
-  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-sort', 'goose-prime', 'v', 'toolchains'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
+  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'goose-prime', 'v', 'toolchains'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {
@@ -765,6 +766,7 @@ async function main() {
       : mode === 'goose-swiss' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc/assoc-swiss.goose')
       : mode === 'goose-haxmap' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc/assoc-haxmap.goose')
       : mode === 'goose-judy' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc/assoc-judy.goose')
+      : mode === 'goose-assoc-small' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc-small/assoc.goose')
       : mode === 'goose-prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime.goose')
       : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('sort/sort.goose:') && !alreadyMeasured(plan)) : [];
   const allPlans = [...planned, ...selectedGoose];
@@ -787,6 +789,8 @@ async function main() {
                     ? !(item.workload === requestedWorkload && item.label.startsWith('Goose · haxmap'))
                     : mode === 'goose-judy'
                       ? !(item.workload === requestedWorkload && item.label.startsWith('Goose · Judy array'))
+                      : mode === 'goose-assoc-small'
+                        ? !(item.workload === 'assoc-small' && item.label === 'Goose · Associative map (small)')
               : mode === 'goose-prime'
                 ? !(item.workload === 'prime' && item.label.startsWith('Goose · Prime generation'))
               : mode === 'v-refresh'
@@ -807,9 +811,10 @@ async function main() {
                 : mode === 'goose-swiss' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · Swiss table'))
                  : mode === 'goose-haxmap' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · haxmap'))
                  : mode === 'goose-judy' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · Judy array'))
+                 : mode === 'goose-assoc-small' ? !(item.workload === 'assoc-small' && item.implementation === 'Goose · Associative map (small)')
                : mode === 'goose-prime' ? !(item.workload === 'prime' && item.implementation.startsWith('Goose · Prime generation'))
                 : mode === 'goose-sort' ? !(item.workload === 'sort' && item.implementation.startsWith('Goose ·')) : true));
-    if (mode === 'goose' || mode === 'goose-hat-trie' || mode === 'goose-cedar-trie' || mode === 'goose-swiss' || mode === 'goose-haxmap' || mode === 'goose-judy') await loadGoBaselines();
+    if (mode === 'goose' || mode === 'goose-hat-trie' || mode === 'goose-cedar-trie' || mode === 'goose-swiss' || mode === 'goose-haxmap' || mode === 'goose-judy' || mode === 'goose-assoc-small') await loadGoBaselines();
   }
   if (['repair-workload', 'repair-variant'].includes(mode) && ['assoc', 'assoc-small'].includes(requestedWorkload)) {
     process.stdout.write(`Preparing the ${requestedWorkload} Go output baseline for correctness checks.\n`);
@@ -818,7 +823,7 @@ async function main() {
   process.stdout.write(mode === 'render'
     ? 'Rendering tables and charts from existing measurements; no implementations will run.\n'
     : `Starting ${allPlans.length} local implementation plans; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
-  if (!goosePath && ['goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-sort', 'goose-prime'].includes(mode)) throw new Error('The verified Goose v2026.4 compiler is required for this requested benchmark');
+  if (!goosePath && ['goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'goose-prime'].includes(mode)) throw new Error('The verified Goose v2026.4 compiler is required for this requested benchmark');
   if (!goosePath && ['all', 'goose', 'prime'].includes(mode)) skipped.push({ workload: 'all', implementation: 'Goose', reason: 'verified local compiler not found; no download attempted' });
   const sortWorkloadOrder = Object.keys(workloadInfo);
   allPlans.sort((left, right) => (['repair-workload', 'repair-variant'].includes(mode) && requestedWorkload === 'assoc'
