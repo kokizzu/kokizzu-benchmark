@@ -102,9 +102,12 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const hatLabel = slug === 'assoc' ? 'Goose · HAT-trie' : slug === 'assoc-small' ? 'Goose · HAT-trie (small)' : null;
   const hatRowCount = hatLabel ? rows.filter(row => row[0] === hatLabel).length : 1;
   const hatChartsUnique = !hatLabel || [chart, memoryChart].every(svg => svg.split(`>${hatLabel}</text>`).length - 1 === 1);
+  const cedarLabel = slug === 'assoc' ? 'Goose · Cedar trie' : slug === 'assoc-small' ? 'Goose · Cedar trie (small)' : null;
+  const cedarRowCount = cedarLabel ? rows.filter(row => row[0] === cedarLabel).length : 1;
+  const cedarChartsUnique = !cedarLabel || [chart, memoryChart].every(svg => svg.split(`>${cedarLabel}</text>`).length - 1 === 1);
   rowTotal += rows.length;
-  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && hatRowCount === 1 && hatChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
-  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
+  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && hatRowCount === 1 && hatChartsUnique && cedarRowCount === 1 && cedarChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
+  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; Cedar-trie row/chart count ${cedarLabel ? `${cedarRowCount}/${cedarChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
   ok &&= sectionOk;
 }
 

@@ -330,6 +330,7 @@ if (operation === 'state') {
     'benchmarks/charts/assoc-small-memory.svg',
     'scripts/benchmark-all.mjs',
     'scripts/benchmark-goose-check.mjs',
+    'scripts/benchmark-verify.mjs',
     'scripts/repo.mjs',
   ];
   const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
