@@ -177,7 +177,7 @@ Input count is included in each implementation label; the legacy suite uses 200,
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · String comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 2.880 (2.720–2.900) | 2.780 (2.620–2.790) | 162.33 (162.08–162.58) | 78 |
+| Goose · String comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.110 | 2.880 (2.720–2.900) | 2.780 (2.620–2.790) | 162.33 (162.08–162.58) | 78 |
 | Go · scomb | go version go1.26.4 linux/amd64 | 0.774 | 3.180 (3.180–3.240) | 3.090 (3.040–3.120) | 233.39 (233.14–233.89) | 2342 |
 | C++ / GCC · scomb | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.325 | 3.600 (3.370–3.720) | 3.430 (3.200–3.530) | 306.50 (306.22–307.50) | 17 |
 | C / GCC · scomb | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.066 | 4.170 (4.150–4.220) | 3.970 (3.940–4.030) | 381.35 (381.10–382.60) | 16 |
