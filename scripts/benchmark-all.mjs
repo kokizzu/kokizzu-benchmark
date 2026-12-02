@@ -193,7 +193,7 @@ function collectSources(workload) {
 function resultLabel(plan) {
   if (plan.label) return plan.label;
   const sourceStem = path.basename(plan.relativePath, path.extname(plan.relativePath));
-  if (plan.relativePath.startsWith('goose/')) return `Goose · ${workloadInfo[plan.workload]?.title ?? plan.workload}`;
+  if (plan.sourcePath.endsWith('.goose')) return `Goose · ${workloadInfo[plan.workload]?.title ?? plan.workload}`;
   const extra = plan.workload === 'sort' ? ` (N=${readSortInput(plan.sourcePath)})` : '';
   return `${plan.suffix} · ${labels[sourceStem] ?? plan.display}${extra}`;
 }
@@ -333,16 +333,16 @@ async function measure(plan, expected = undefined) {
 function goosePlans(goosePath) {
   const gcc = installed.get('gcc') ?? 'GCC unavailable';
   const standardPlans = [
-    { workload: 'assoc', relativePath: 'goose/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'goose/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath('assoc', 'goose'), 'goose/assoc.goose'], binary: makeOutputPath('assoc', 'goose'), runCommand: makeOutputPath('assoc', 'goose'), runArgs: [], cwd: root },
-    { workload: 'assoc-small', relativePath: 'goose/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'goose/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '-o', makeOutputPath('assoc-small', 'goose'), 'goose/assoc.goose'], binary: makeOutputPath('assoc-small', 'goose'), runCommand: makeOutputPath('assoc-small', 'goose'), runArgs: ['small'], cwd: root },
+    { workload: 'assoc', relativePath: 'assoc/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'assoc/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath('assoc', 'goose'), 'assoc/assoc.goose'], binary: makeOutputPath('assoc', 'goose'), runCommand: makeOutputPath('assoc', 'goose'), runArgs: [], cwd: root },
+    { workload: 'assoc-small', relativePath: 'assoc/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'assoc/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '-o', makeOutputPath('assoc-small', 'goose'), 'assoc/assoc.goose'], binary: makeOutputPath('assoc-small', 'goose'), runCommand: makeOutputPath('assoc-small', 'goose'), runArgs: ['small'], cwd: root },
     ...['num-comb', 'prime', 'str-comb'].map((workload) => ({
       workload,
-      relativePath: `goose/${workload}.goose`,
+      relativePath: `${workload}/${workload}.goose`,
       suffix: 'Goose',
-      sourcePath: path.join(root, `goose/${workload}.goose`),
+      sourcePath: path.join(root, workload, `${workload}.goose`),
       command: goosePath,
       compilerLabel: `Goose v2026.4 + ${gcc}`,
-      compileArgs: ['build', '-o', makeOutputPath(workload, 'goose'), `goose/${workload}.goose`],
+      compileArgs: ['build', '-o', makeOutputPath(workload, 'goose'), `${workload}/${workload}.goose`],
       binary: makeOutputPath(workload, 'goose'),
       runCommand: makeOutputPath(workload, 'goose'),
       runArgs: [],
@@ -351,13 +351,13 @@ function goosePlans(goosePath) {
   ];
   const hatTriePlans = ['assoc', 'assoc-small'].map((workload) => ({
     workload,
-    relativePath: 'goose/assoc-hat-trie.goose',
+    relativePath: 'assoc/assoc-hat-trie.goose',
     label: workload === 'assoc' ? 'Goose · HAT-trie' : 'Goose · HAT-trie (small)',
     suffix: 'Goose · HAT-trie',
-    sourcePath: path.join(root, 'goose/assoc-hat-trie.goose'),
+    sourcePath: path.join(root, 'assoc/assoc-hat-trie.goose'),
     command: goosePath,
     compilerLabel: `Goose v2026.4 + ${gcc}`,
-    compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath(workload, 'goose-hat-trie'), 'goose/assoc-hat-trie.goose'],
+    compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath(workload, 'goose-hat-trie'), 'assoc/assoc-hat-trie.goose'],
     binary: makeOutputPath(workload, 'goose-hat-trie'),
     runCommand: makeOutputPath(workload, 'goose-hat-trie'),
     runArgs: workload === 'assoc-small' ? ['small'] : [],
@@ -369,13 +369,13 @@ function goosePlans(goosePath) {
     const binary = makeOutputPath('sort', `goose-${algorithm}`);
     return {
       workload: 'sort',
-      relativePath: `goose/sort.goose:${algorithm}`,
+      relativePath: `sort/sort.goose:${algorithm}`,
       label: `Goose · ${labels[algorithm]} (N=${count.toLocaleString('en-US')})`,
       suffix: 'Goose sorting algorithm',
-      sourcePath: path.join(root, 'goose/sort.goose'),
+      sourcePath: path.join(root, 'sort/sort.goose'),
       command: goosePath,
       compilerLabel: `Goose v2026.4 + ${gcc}`,
-      compileArgs: ['build', '--stack-reserve', '4G', '-o', binary, 'goose/sort.goose'],
+      compileArgs: ['build', '--stack-reserve', '4G', '-o', binary, 'sort/sort.goose'],
       binary,
       runCommand: binary,
       runArgs: [algorithm],
@@ -632,8 +632,8 @@ async function main() {
   const selectedGoose = mode === 'all' || mode === 'goose'
     ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime')
-      : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('goose/assoc-hat-trie.goose') && !alreadyMeasured(plan))
-        : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('goose/sort.goose:') && !alreadyMeasured(plan)) : [];
+    : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-hat-trie.goose') && !alreadyMeasured(plan))
+      : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('sort/sort.goose:') && !alreadyMeasured(plan)) : [];
   const allPlans = [...planned, ...selectedGoose];
   if (['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) {
     const prior = priorForMode;
@@ -664,7 +664,7 @@ async function main() {
   if (!goosePath && ['all', 'goose', 'prime'].includes(mode)) skipped.push({ workload: 'all', implementation: 'Goose', reason: 'verified local compiler not found; no download attempted' });
   const sortWorkloadOrder = Object.keys(workloadInfo);
   allPlans.sort((left, right) => sortWorkloadOrder.indexOf(left.workload) - sortWorkloadOrder.indexOf(right.workload) ||
-    Number(Boolean(left.relativePath?.startsWith('goose/'))) - Number(Boolean(right.relativePath?.startsWith('goose/'))) ||
+    Number(Boolean(left.sourcePath?.endsWith('.goose'))) - Number(Boolean(right.sourcePath?.endsWith('.goose'))) ||
     left.relativePath.localeCompare(right.relativePath) || String(left.suffix).localeCompare(String(right.suffix)));
 
   for (const plan of allPlans) {
@@ -672,7 +672,8 @@ async function main() {
       skipped.push({ workload: plan.workload, implementation: plan.relativePath, reason: plan.unavailable });
       continue;
     }
-    const needsAssocBaseline = plan.relativePath.startsWith('goose/assoc');
+    const sourceName = path.basename(plan.sourcePath);
+    const needsAssocBaseline = sourceName === 'assoc.goose' || sourceName === 'assoc-hat-trie.goose';
     if (needsAssocBaseline && !baselineOutput.has(plan.workload)) {
       failed.push({ workload: plan.workload, implementation: resultLabel(plan), reason: 'Go baseline did not run, so Goose output cannot be validated' });
       continue;

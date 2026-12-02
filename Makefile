@@ -1,10 +1,16 @@
-.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-commit repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
 
 repo-stage:
 	node scripts/repo.mjs stage
+
+repo-plan-goose-moves:
+	node scripts/repo.mjs plan-goose-moves
+
+repo-move-goose:
+	node scripts/repo.mjs move-goose
 
 repo-review:
 	node scripts/repo.mjs review

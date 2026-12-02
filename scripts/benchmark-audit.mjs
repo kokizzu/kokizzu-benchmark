@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const workloads = ['assoc', 'assoc-small', 'num-comb', 'prime', 'sort', 'str-comb'];
-const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v']);
+const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.dart', '.go', '.goose', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v']);
 const tools = [
   ['gcc', ['--version']], ['g++', ['--version']], ['go', ['version']], ['javac', ['-version']],
   ['java', ['--version']], ['bun', ['--version']], ['node', ['--version']], ['pypy', ['--version']], ['pypy3', ['--version']],
@@ -51,8 +51,8 @@ for (const name of fs.readdirSync(path.join(root, 'sort')).filter((entry) => ent
   const details = lines.filter((line) => /\b(?:const|constexpr|#define)\b.*\bN\b|\bN\s*=/.test(line));
   process.stdout.write(`sort/${name}: ${details.join(' | ') || '(input size not declared as N)'}\n`);
 }
-for (const name of ['assoc-hat-trie.goose', 'sort.goose']) {
-  if (fs.existsSync(path.join(root, 'goose', name))) process.stdout.write(`Goose implementation: goose/${name}\n`);
+for (const rel of ['assoc/assoc.goose', 'assoc/assoc-hat-trie.goose', 'num-comb/num-comb.goose', 'prime/prime.goose', 'sort/sort.goose', 'str-comb/str-comb.goose']) {
+  if (fs.existsSync(path.join(root, rel))) process.stdout.write(`Goose implementation: ${rel}\n`);
 }
 
 process.stdout.write('\nJava entry-point declarations:\n');

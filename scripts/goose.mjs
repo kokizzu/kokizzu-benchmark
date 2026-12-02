@@ -11,11 +11,11 @@ const archive = `${tmpRoot}.tar.gz`;
 const gooseURL = "https://github.com/aardappel/goose/releases/download/v2026.4/goose-v2026.4-linux-x64.tar.gz";
 const gooseSHA256 = "559ad7572df89fcd1273512d8679528bcdf876c252ec1f31608d3808b24125b3";
 const workloads = [
-  { name: "assoc", source: "goose/assoc.goose", args: [], goBaseline: "assoc/map.go", buildArgs: ["--stack-reserve", "4G"] },
-  { name: "assoc-small", source: "goose/assoc.goose", args: ["small"], goBaseline: "assoc-small/map.go" },
-  { name: "num-comb", source: "goose/num-comb.goose", outputCheck: "sorted" },
-  { name: "str-comb", source: "goose/str-comb.goose", outputCheck: "sorted" },
-  { name: "prime", source: "goose/prime.goose", outputCheck: "no-error" },
+  { name: "assoc", source: "assoc/assoc.goose", args: [], goBaseline: "assoc/map.go", buildArgs: ["--stack-reserve", "4G"] },
+  { name: "assoc-small", source: "assoc/assoc.goose", args: ["small"], goBaseline: "assoc-small/map.go" },
+  { name: "num-comb", source: "num-comb/num-comb.goose", outputCheck: "sorted" },
+  { name: "str-comb", source: "str-comb/str-comb.goose", outputCheck: "sorted" },
+  { name: "prime", source: "prime/prime.goose", outputCheck: "no-error" },
 ];
 
 function run(command, args, options = {}) {

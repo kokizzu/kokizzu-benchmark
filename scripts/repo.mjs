@@ -1,12 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFile, unlink, writeFile } from 'node:fs/promises';
+import { rename, readFile, unlink, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 const remoteURL = 'git@github.com:kokizzu/kokizzu-benchmark.git';
 const allowed = [
   'Makefile',
   'README.md',
+  'assoc/assoc.goose',
+  'assoc/assoc-hat-trie.goose',
   'assoc/go.sum',
   'benchmarks/charts/assoc-small.svg',
   'benchmarks/charts/assoc-small-memory.svg',
@@ -21,12 +24,8 @@ const allowed = [
   'benchmarks/charts/str-comb.svg',
   'benchmarks/charts/str-comb-memory.svg',
   'go.sum',
-  'goose/assoc.goose',
-  'goose/assoc-hat-trie.goose',
-  'goose/num-comb.goose',
-  'goose/prime.goose',
-  'goose/sort.goose',
-  'goose/str-comb.goose',
+  'num-comb/num-comb.goose',
+  'prime/prime.goose',
   'prime/prime.js',
   'prime/prime.php',
   'prime/prime.cr',
@@ -42,8 +41,19 @@ const allowed = [
   'scripts/benchmark-verify.mjs',
   'scripts/goose.mjs',
   'scripts/repo.mjs',
+  'sort/sort.goose',
+  'str-comb/str-comb.goose',
   'wsbench/go.sum',
 ];
+const gooseMoves = [
+  { from: 'goose/assoc.goose', to: 'assoc/assoc.goose' },
+  { from: 'goose/assoc-hat-trie.goose', to: 'assoc/assoc-hat-trie.goose' },
+  { from: 'goose/num-comb.goose', to: 'num-comb/num-comb.goose' },
+  { from: 'goose/prime.goose', to: 'prime/prime.goose' },
+  { from: 'goose/sort.goose', to: 'sort/sort.goose' },
+  { from: 'goose/str-comb.goose', to: 'str-comb/str-comb.goose' },
+];
+const gooseMovePlanPath = '/tmp/kokizzu-benchmark-goose-move-plan.json';
 const git = (args, allowFailure = false) => {
   try { return execFileSync('git', args, { encoding: 'utf8' }).trimEnd(); }
   catch (error) {
@@ -147,9 +157,60 @@ function verifyPrimary() {
 
 function stagedPaths() {
   const names = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
-  const unexpected = names.filter((name) => !allowed.includes(name));
+  const moveFromPaths = gooseMoves.map((item) => item.from);
+  const unexpected = names.filter((name) => !allowed.includes(name) && !moveFromPaths.includes(name));
   if (unexpected.length) throw new Error(`Unexpected staged paths: ${unexpected.join(', ')}`);
   return names;
+}
+
+function pathsToStage() {
+  const trackedMoves = gooseMoves
+    .map((item) => item.from)
+    .filter((name) => git(['ls-files', '--error-unmatch', '--', name], true) && !existsSync(name));
+  return [...allowed, ...trackedMoves];
+}
+
+async function planGooseMoves() {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to plan Goose moves with staged changes');
+  const head = git(['rev-parse', 'HEAD']);
+  const moves = [];
+  for (const { from, to } of gooseMoves) {
+    if (!existsSync(from)) throw new Error(`Missing Goose source: ${from}`);
+    if (existsSync(to)) throw new Error(`Refusing to overwrite destination: ${to}`);
+    moves.push({ from, to, sha256: hash(await readFile(from)) });
+  }
+  await writeFile(gooseMovePlanPath, JSON.stringify({ head, moves }, null, 2), { mode: 0o600 });
+  console.log(`Goose move plan: ${gooseMovePlanPath}`);
+  console.log(`Base commit: ${head}`);
+  for (const item of moves) console.log(`${item.from} -> ${item.to} (sha256 ${item.sha256})`);
+}
+
+async function applyGooseMoves() {
+  verifyPrimary();
+  const plan = JSON.parse(await readFile(gooseMovePlanPath, 'utf8'));
+  if (plan.head !== git(['rev-parse', 'HEAD'])) throw new Error('Goose move plan was created on a different commit');
+  if (plan.moves.length !== gooseMoves.length || plan.moves.some((item, index) => item.from !== gooseMoves[index].from || item.to !== gooseMoves[index].to)) {
+    throw new Error('Goose move plan does not match the reviewed source/destination list');
+  }
+  for (const item of plan.moves) {
+    if (!existsSync(item.from) || existsSync(item.to) || hash(await readFile(item.from)) !== item.sha256) {
+      throw new Error(`Goose move source changed or destination appeared: ${item.from} -> ${item.to}`);
+    }
+  }
+  const moved = [];
+  try {
+    for (const item of plan.moves) {
+      await rename(item.from, item.to);
+      moved.push(item);
+      if (hash(await readFile(item.to)) !== item.sha256) throw new Error(`Moved source hash changed: ${item.to}`);
+    }
+  } catch (error) {
+    for (const item of moved.reverse()) await rename(item.to, item.from);
+    throw error;
+  }
+  await unlink(gooseMovePlanPath);
+  console.log(`Moved and hash-verified ${moved.length} Goose source files into their workload directories.`);
 }
 
 if (operation === 'state') {
@@ -169,8 +230,12 @@ if (operation === 'state') {
   console.log(`status:\n${status || '(clean)'}`);
 } else if (operation === 'stage') {
   verifyPrimary();
-  git(['add', '--', ...allowed]);
+  git(['add', '-A', '--', ...pathsToStage()]);
   console.log(`Staged ${stagedPaths().length} explicit project paths.`);
+} else if (operation === 'plan-goose-moves') {
+  await planGooseMoves();
+} else if (operation === 'move-goose') {
+  await applyGooseMoves();
 } else if (operation === 'review') {
   const names = stagedPaths();
   if (!names.length) throw new Error('No staged changes to review');

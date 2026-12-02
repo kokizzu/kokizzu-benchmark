@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const compilerRoot = '/tmp/kokizzu-goose-v2026.4';
-const sources = ['goose/assoc-hat-trie.goose', 'goose/sort.goose'];
+const sources = ['assoc/assoc-hat-trie.goose', 'sort/sort.goose'];
 
 function findCompiler(directory) {
   if (!fs.existsSync(directory)) return null;
