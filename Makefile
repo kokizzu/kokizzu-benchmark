@@ -76,7 +76,7 @@ benchmark-all:
 benchmark-goose:
 	bun scripts/benchmark-all.mjs goose
 
-.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status
+.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify
 
 benchmark-verify:
 	bun scripts/benchmark-verify.mjs
@@ -104,3 +104,21 @@ benchmark-verify-assoc-deps:
 
 benchmark-process-status:
 	bun scripts/benchmark-status.mjs $(ACTION) $(PID)
+
+benchmark-v:
+	bun scripts/benchmark-all.mjs v
+
+benchmark-toolchains:
+	bun scripts/benchmark-all.mjs toolchains
+
+benchmark-toolchains-plan:
+	bun scripts/benchmark-toolchains.mjs plan
+
+benchmark-update-v:
+	bun scripts/benchmark-toolchains.mjs update-v
+
+benchmark-install-toolchains:
+	bun scripts/benchmark-toolchains.mjs install
+
+benchmark-toolchains-verify:
+	bun scripts/benchmark-toolchains.mjs verify

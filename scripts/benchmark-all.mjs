@@ -36,6 +36,10 @@ const offlineEnv = {
   GOTOOLCHAIN: 'local',
 };
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'kokizzu-benchmark-rerun-'));
+const userLocalBin = process.env.HOME ? path.join(process.env.HOME, '.local', 'bin') : '';
+if (userLocalBin && !(process.env.PATH ?? '').split(path.delimiter).includes(userLocalBin)) {
+  process.env.PATH = `${userLocalBin}${path.delimiter}${process.env.PATH ?? ''}`;
+}
 const chartsDir = path.join(root, 'benchmarks', 'charts');
 const installed = new Map();
 const results = [];
@@ -523,14 +527,24 @@ async function main() {
   if (limitCheck.status !== 0) throw new Error(`failed to verify memory limit: ${limitCheck.stderr ?? limitCheck.stdout ?? ''}`);
   installVersions();
   const mode = process.argv[2] ?? 'all';
-  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose | make benchmark-prime | make benchmark-prime-missing | make benchmark-assoc | make benchmark-render');
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', 'v', 'toolchains', 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose | make benchmark-prime | make benchmark-prime-missing | make benchmark-assoc | make benchmark-v | make benchmark-toolchains | make benchmark-render');
   const date = new Date().toISOString().slice(0, 10);
+  const priorForMode = ['goose', 'prime', 'prime-missing', 'assoc', 'v', 'toolchains', 'render'].includes(mode) ? readPreviousResults() : null;
+  const requestedToolchains = new Set(['julia', 'nim', 'crystal']);
+  if (priorForMode) {
+    for (const row of priorForMode.results) {
+      if (row.workload === 'assoc' && row.source === 'assoc/map.go' && row.firstOutput !== undefined) baselineOutput.set('assoc', row.firstOutput);
+      if (row.workload === 'assoc-small' && row.source === 'assoc-small/map.go' && row.firstOutput !== undefined) baselineOutput.set('assoc-small', row.firstOutput);
+    }
+  }
   const assocGoLabels = new Set(['Go · hash map', 'Go · haxmap', 'Go · swiss']);
   const planned = mode === 'all' || mode === 'prime' || mode === 'prime-missing' || mode === 'assoc'
     ? mainPlans().filter((plan) => mode === 'all' ||
       (mode === 'prime' && plan.workload === 'prime') ||
       (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)) ||
       (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
+  : mode === 'v' || mode === 'toolchains'
+    ? mainPlans().filter((plan) => (mode === 'v' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && !priorForMode.results.some((row) => row.source === plan.relativePath))
     : [];
   let goosePath = ['all', 'goose', 'prime'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
@@ -545,8 +559,8 @@ async function main() {
     ? gooseBenchmarks
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime') : [];
   const allPlans = [...planned, ...selectedGoose];
-  if (['goose', 'prime', 'prime-missing', 'assoc', 'render'].includes(mode)) {
-    const prior = readPreviousResults();
+  if (['goose', 'prime', 'prime-missing', 'assoc', 'v', 'toolchains', 'render'].includes(mode)) {
+    const prior = priorForMode;
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
     results.push(...prior.results.filter((item) => mode === 'prime'
       ? item.workload !== 'prime'
@@ -559,7 +573,9 @@ async function main() {
       ? item.workload !== 'prime'
       : mode === 'prime-missing'
         ? !invalidPrimeLabels.has(item.implementation)
-        : mode === 'assoc' ? !assocGoLabels.has(item.implementation) : true));
+      : mode === 'assoc' ? !assocGoLabels.has(item.implementation)
+        : mode === 'v' ? !item.implementation.startsWith('V ·')
+          : mode === 'toolchains' ? !['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)) : true));
     if (mode === 'goose') await loadGoBaselines();
   }
   process.stdout.write(mode === 'render'

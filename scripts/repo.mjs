@@ -33,6 +33,7 @@ const allowed = [
   'scripts/benchmark-audit.mjs',
   'scripts/benchmark-dependencies.mjs',
   'scripts/benchmark-status.mjs',
+  'scripts/benchmark-toolchains.mjs',
   'scripts/benchmark-verify.mjs',
   'scripts/goose.mjs',
   'scripts/repo.mjs',

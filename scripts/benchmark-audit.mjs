@@ -89,7 +89,7 @@ for (const line of fs.readFileSync(path.join(root, 'assoc', 'map.go'), 'utf8').s
 }
 process.stdout.write('\nGo association benchmark plans:\n');
 for (const [index, line] of fs.readFileSync(path.join(root, 'scripts', 'benchmark-all.mjs'), 'utf8').split(/\r?\n/).entries()) {
-  if (/mainPlans|haxmap|swiss|hashmap|isAssocModulePackage|sampleTimeoutMs/.test(line)) process.stdout.write(`${index + 1}: ${line.trim()}\n`);
+  if (/mainPlans|haxmap|swiss|hashmap|isAssocModulePackage|sampleTimeoutMs|tmpRoot|const root|const mode|const planned|readPreviousResults|goosePath|allPlans|selectedGoose|prior\.notMeasured/.test(line)) process.stdout.write(`${index + 1}: ${line.trim()}\n`);
 }
 for (const entry of fs.readdirSync(path.join(root, 'assoc'), { withFileTypes: true }).filter((item) => item.isDirectory() && item.name.startsWith('go-'))) {
   const directory = path.join(root, 'assoc', entry.name);
@@ -100,3 +100,27 @@ for (const entry of fs.readdirSync(path.join(root, 'assoc'), { withFileTypes: tr
 }
 if (!fs.existsSync('/usr/bin/timeout')) throw new Error('required timeout tool /usr/bin/timeout is not installed');
 process.stdout.write('/usr/bin/timeout: available\n');
+const vExecutable = (process.env.PATH ?? '').split(path.delimiter)
+  .map((directory) => path.join(directory, 'v'))
+  .find((candidate) => fs.existsSync(candidate));
+process.stdout.write(`V executable path: ${vExecutable ? fs.realpathSync(vExecutable) : 'not installed'}\n`);
+const disk = spawnSync('df', ['-Pk', root], { encoding: 'utf8' });
+const availableKiB = Number((disk.stdout ?? '').trim().split(/\r?\n/).at(-1)?.trim().split(/\s+/)[3]);
+process.stdout.write(`Free space at repository: ${Number.isFinite(availableKiB) ? `${(availableKiB / 1024 ** 2).toFixed(1)} GiB` : 'unknown'}\n`);
+if (vExecutable) {
+  const vRoot = path.dirname(fs.realpathSync(vExecutable));
+  const remote = spawnSync('git', ['-C', vRoot, 'remote', 'get-url', 'origin'], { encoding: 'utf8' });
+  const branch = spawnSync('git', ['-C', vRoot, 'branch', '--show-current'], { encoding: 'utf8' });
+  const dirty = spawnSync('git', ['-C', vRoot, 'status', '--porcelain'], { encoding: 'utf8' });
+  process.stdout.write(`V checkout: ${vRoot}; remote: ${(remote.stdout ?? '').trim() || 'unknown'}; branch: ${(branch.stdout ?? '').trim() || 'unknown'}; ${dirty.status === 0 && !(dirty.stdout ?? '').trim() ? 'clean' : 'has changes or status is unavailable'}\n`);
+}
+const toolchainScriptCheck = spawnSync('bun', ['--check', 'scripts/benchmark-toolchains.mjs'], { cwd: root, encoding: 'utf8' });
+if (toolchainScriptCheck.status !== 0) throw new Error(`toolchain installer syntax check failed: ${toolchainScriptCheck.stderr ?? toolchainScriptCheck.stdout ?? ''}`);
+const makefile = fs.readFileSync(path.join(root, 'Makefile'), 'utf8');
+for (const target of ['benchmark-v', 'benchmark-toolchains', 'benchmark-toolchains-plan', 'benchmark-update-v', 'benchmark-install-toolchains', 'benchmark-toolchains-verify']) {
+  if (!new RegExp(`^${target}:`, 'm').test(makefile)) throw new Error(`missing Makefile target ${target}`);
+}
+process.stdout.write('Toolchain installer syntax and benchmark targets: ok\n');
+const toolchainPlan = spawnSync('bun', ['scripts/benchmark-toolchains.mjs', 'plan'], { cwd: root, encoding: 'utf8', timeout: 30_000 });
+if (toolchainPlan.error || toolchainPlan.status !== 0) throw new Error(`toolchain install plan failed: ${toolchainPlan.stderr ?? toolchainPlan.error?.message ?? ''}`);
+process.stdout.write(toolchainPlan.stdout ?? '');
