@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-commit repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-restore-worktree repo-clean-worktree-checkpoint repo-commit repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -11,6 +11,18 @@ repo-review:
 
 repo-review-worktree:
 	node scripts/repo.mjs review-worktree
+
+repo-plan-worktree:
+	node scripts/repo.mjs plan-worktree
+
+repo-preserve-worktree:
+	node scripts/repo.mjs preserve-worktree
+
+repo-restore-worktree:
+	node scripts/repo.mjs restore-worktree
+
+repo-clean-worktree-checkpoint:
+	node scripts/repo.mjs clean-worktree-checkpoint
 
 repo-commit:
 	node scripts/repo.mjs commit

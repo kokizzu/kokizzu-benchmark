@@ -1,4 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 const remoteURL = 'git@github.com:kokizzu/kokizzu-benchmark.git';
 const allowed = [
@@ -19,6 +22,16 @@ const git = (args, allowFailure = false) => {
   }
 };
 const operation = process.argv[2];
+const worktreeFiles = ['go.sum', 'ser-deser/go.sum', 'wsbench/go.sum'];
+const worktreeCheckpoint = '/tmp/kokizzu-benchmark-worktree.json.gz';
+const applyPatchPath = '/tmp/kokizzu-benchmark-worktree.patch';
+const rawGit = (args) => execFileSync('git', args, { encoding: 'utf8' });
+const hash = (value) => createHash('sha256').update(value).digest('hex');
+
+async function loadWorktreeCheckpoint() {
+  const bytes = await readFile(worktreeCheckpoint);
+  return JSON.parse(gunzipSync(bytes).toString('utf8'));
+}
 
 function verifyPrimary() {
   const branch = git(['branch', '--show-current']);
@@ -72,6 +85,55 @@ if (operation === 'state') {
   console.log(`modified paths (${names.length}):\n${names.join('\n') || '(none)'}`);
   console.log(`untracked paths (${untracked.length}):\n${untracked.join('\n') || '(none)'}`);
   if (names.length) console.log(git(['diff', '--', ...names]));
+} else if (operation === 'plan-worktree') {
+  verifyPrimary();
+  const staged = git(['diff', '--cached', '--name-only']);
+  if (staged) throw new Error(`Refusing to checkpoint while paths are staged: ${staged}`);
+  const changed = git(['diff', '--name-only', '--', ...worktreeFiles]).split('\n').filter(Boolean);
+  if (changed.length !== worktreeFiles.length || worktreeFiles.some((name) => !changed.includes(name))) {
+    throw new Error(`Expected local edits in exactly these paths: ${worktreeFiles.join(', ')}`);
+  }
+  const patch = rawGit(['diff', '--binary', '--', ...worktreeFiles]);
+  const payload = { head: git(['rev-parse', 'HEAD']), paths: worktreeFiles, patch, patchSha256: hash(patch) };
+  await writeFile(worktreeCheckpoint, gzipSync(Buffer.from(JSON.stringify(payload))), { mode: 0o600, flag: 'wx' });
+  console.log(`Checkpoint: ${worktreeCheckpoint}`);
+  console.log(`Base commit: ${payload.head}`);
+  console.log(`Patch SHA-256: ${payload.patchSha256}`);
+  console.log(`Temporarily affected paths (${worktreeFiles.length}):\n${worktreeFiles.join('\n')}`);
+} else if (operation === 'preserve-worktree') {
+  verifyPrimary();
+  const payload = await loadWorktreeCheckpoint();
+  if (git(['rev-parse', 'HEAD']) !== payload.head) throw new Error('HEAD changed since the checkpoint was prepared');
+  if (hash(rawGit(['diff', '--binary', '--', ...payload.paths])) !== payload.patchSha256) {
+    throw new Error('The reviewed local changes differ from the checkpoint; no files restored');
+  }
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to restore paths while staged changes exist');
+  git(['restore', '--', ...payload.paths]);
+  console.log(`Preserved the exact local edits in ${worktreeCheckpoint}; restored only these paths to HEAD:\n${payload.paths.join('\n')}`);
+} else if (operation === 'restore-worktree') {
+  verifyPrimary();
+  const payload = await loadWorktreeCheckpoint();
+  if (git(['rev-parse', 'HEAD']) === payload.head) throw new Error('The branch has not advanced beyond the checkpoint base');
+  if (git(['diff', '--name-only', '--diff-filter=U'])) throw new Error('Resolve merge conflicts before restoring the local edits');
+  if (git(['rev-parse', '--verify', 'MERGE_HEAD'], true)) throw new Error('Commit the merge before restoring the local edits');
+  await writeFile(applyPatchPath, payload.patch, { mode: 0o600, flag: 'w' });
+  try {
+    git(['apply', '--3way', applyPatchPath]);
+  } catch (error) {
+    if (error.stderr) process.stderr.write(error.stderr.toString());
+    throw new Error(`Could not reapply the checkpoint cleanly; it remains at ${worktreeCheckpoint}`);
+  } finally {
+    try { await unlink(applyPatchPath); } catch {}
+  }
+  payload.restored = true;
+  await writeFile(worktreeCheckpoint, gzipSync(Buffer.from(JSON.stringify(payload))), { mode: 0o600 });
+  console.log(`Reapplied the preserved local edits without staging them. Review with make repo-review-worktree. Checkpoint retained at ${worktreeCheckpoint}.`);
+} else if (operation === 'clean-worktree-checkpoint') {
+  verifyPrimary();
+  const payload = await loadWorktreeCheckpoint();
+  if (!payload.restored) throw new Error('Reapply the checkpoint and review the worktree before removing it');
+  await unlink(worktreeCheckpoint);
+  console.log(`Removed the exact temporary checkpoint ${worktreeCheckpoint}.`);
 } else if (operation === 'commit') {
   verifyPrimary();
   const names = stagedPaths();
@@ -96,5 +158,5 @@ if (operation === 'state') {
   git(['push']);
   console.log('Pushed master to origin/master.');
 } else {
-  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-review-worktree | repo-commit | repo-fetch | repo-merge | repo-push');
+  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-review-worktree | repo-plan-worktree | repo-preserve-worktree | repo-restore-worktree | repo-clean-worktree-checkpoint | repo-commit | repo-fetch | repo-merge | repo-push');
 }
