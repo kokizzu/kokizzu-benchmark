@@ -1,6 +1,6 @@
 // object.js
-if(typeof print == 'undefined') print = function(){};
-if(typeof console == 'undefined') console = {log:print};
+globalThis.print ??= function(){};
+globalThis.console ??= {log:globalThis.print};
 var MAX_DATA = 1230000;
 var i2ch = ['0','1','2','3','4','5','6','7','8','9','a','B','c','D','e','F'];
 function get_first_digit(d) {

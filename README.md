@@ -82,17 +82,11 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.380 (2.170–2.410) | 2.040 (1.850–2.050) | 319.84 (319.37–320.43) |  |
 | V · built-in map | V 0.5.2 ca8db7c | 0.261 | 2.620 (2.530–2.710) | 1.990 (1.940–2.110) | 286.23 (286.21–286.85) | 771 |
 | C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 2.650 (2.600–2.670) | 2.450 (2.430–2.460) | 280.76 (280.48–280.93) | 12 |
+| Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.665 | 2.660 (2.560–2.760) | 2.490 (2.410–2.590) | 259.86 (259.30–271.88) | 5813 |
 | Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.790 (3.690–3.930) | 3.570 (3.470–3.700) | 279.36 (279.27–279.74) |  |
+| JavaScript / Bun · object map | 1.0.6 |  | 4.600 (4.330–4.860) | 4.160 (3.890–4.390) | 636.94 (636.79–645.33) |  |
 | Python / CPython · dictionary | Python 3.12.3 |  | 4.710 (4.650–4.760) | 4.510 (4.450–4.560) | 244.76 (244.41–245.70) |  |
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 5.990 (5.790–6.190) | 5.630 (5.460–5.800) | 366.37 (364.78–366.74) |  |
-
-<details>
-<summary>Not measured (2)</summary>
-
-- Dart · built-in map: dart (exit 64): Info: Compiling with sound null safety | map.dart:42:10: Error: A value of type 'num' can't be assigned to a variable of type 'int'. | 		verify += key.length; | 		       ^
-- JavaScript / Bun · object map: completed in under 5 ms; omitted as an incomplete or no-op workload
-
-</details>
 
 ### Numeric comb sort
 

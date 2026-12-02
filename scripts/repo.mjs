@@ -31,6 +31,8 @@ const allowed = [
   'benchmarks/charts/sort-200k-memory.svg',
   'benchmarks/charts/str-comb.svg',
   'benchmarks/charts/str-comb-memory.svg',
+  'assoc-small/map.dart',
+  'assoc-small/object.js',
   'go.sum',
   'num-comb/num-comb.goose',
   'prime/prime.goose',
@@ -291,6 +293,22 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Cornelk stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Cornelk removal paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-repair-assoc-small') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage small associative-map fixes with pre-existing staged changes');
+  const names = [
+    'Makefile',
+    'README.md',
+    'assoc-small/map.dart',
+    'assoc-small/object.js',
+    'benchmarks/charts/assoc-small.svg',
+    'benchmarks/charts/assoc-small-memory.svg',
+    'scripts/repo.mjs',
+  ];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Small associative-map stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged small associative-map paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {
