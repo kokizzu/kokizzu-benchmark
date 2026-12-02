@@ -1,5 +1,5 @@
 const implementationColors = [
-  ['Goose ·', '#719c29'],
+  ['Goose ·', '#111111'],
   ['C# ·', '#512bd4'],
   ['Visual Basic ·', '#68217a'],
   ['C++ /', '#416b9b'],
@@ -13,7 +13,7 @@ const implementationColors = [
   ['Rust ·', '#b85c2c'],
   ['Julia ·', '#8c54a2'],
   ['Lua /', '#285b9a'],
-  ['Nim ·', '#788c18'],
+  ['Nim ·', '#ffcc00'],
   ['Crystal ·', '#398b84'],
   ['Dart ·', '#0086a8'],
   ['V ·', '#568f31'],

@@ -523,7 +523,7 @@ if (operation === 'state') {
     'benchmarks/charts/sort.svg', 'benchmarks/charts/sort-memory.svg',
     'benchmarks/charts/sort-200k.svg', 'benchmarks/charts/sort-200k-memory.svg',
     'benchmarks/charts/str-comb.svg', 'benchmarks/charts/str-comb-memory.svg',
-    'scripts/benchmark-all.mjs', 'scripts/benchmark-verify.mjs', 'scripts/repo.mjs',
+    'scripts/benchmark-all.mjs', 'scripts/benchmark-colors.mjs', 'scripts/benchmark-verify.mjs', 'scripts/repo.mjs',
   ];
   const unexpected = names.filter((name) => !allowed.includes(name));
   if (unexpected.length) throw new Error(`Goose JIT stage paths are not allowed: ${unexpected.join(', ')}`);
