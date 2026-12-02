@@ -29,6 +29,7 @@ const allowed = [
   'goose/str-comb.goose',
   'prime/prime.js',
   'prime/prime.php',
+  'prime/prime.cr',
   'ser-deser/README.md',
   'ser-deser/go.sum',
   'scripts/benchmark-all.mjs',

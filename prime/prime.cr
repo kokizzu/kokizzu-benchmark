@@ -11,7 +11,7 @@ loop do
    end
    if prime
      res << last 
-     puts last if res.length % 100000 == 0 
+     puts last if res.size % 100000 == 0
      break if last > 9999999
    end
 end

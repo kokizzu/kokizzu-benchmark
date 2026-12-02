@@ -126,27 +126,21 @@ Odd-candidate search through the first prime above 9,999,999.
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Rust · prime | rustc 1.93.1 (01f6ddf75 2026-02-11) |  | 0.390 (0.390–0.410) | 0.390 (0.380–0.410) | 3.64 (3.39–3.68) | 3804 |
-| C++ / GCC · prime | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.420 (0.410–0.420) | 0.410 (0.410–0.410) | 6.39 (6.29–6.64) | 17 |
+| Rust · prime | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.200 | 0.390 (0.390–0.410) | 0.390 (0.380–0.410) | 3.64 (3.39–3.68) | 3804 |
+| C++ / GCC · prime | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.388 | 0.420 (0.410–0.420) | 0.410 (0.410–0.410) | 6.39 (6.29–6.64) | 17 |
 | JavaScript / Bun · prime | 1.0.6 |  | 0.440 (0.440–0.450) | 0.440 (0.430–0.440) | 54.89 (54.10–55.33) |  |
 | Lua / LuaJIT · prime | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.470 (0.470–0.470) | 0.460 (0.460–0.460) | 10.18 (9.93–10.48) |  |
+| Crystal · prime | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.284 | 0.470 (0.470–0.480) | 0.460 (0.440–0.470) | 12.43 (9.61–12.46) | 1293 |
 | Goose · Prime generation | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.490 (0.460–0.500) | 0.480 (0.450–0.490) | 5.61 (4.83–5.83) | 78 |
-| Go · prime | go version go1.26.4 linux/amd64 |  | 0.500 (0.490–0.500) | 0.510 (0.500–0.510) | 22.28 (20.91–22.34) | 2342 |
-| Dart · prime | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 0.520 (0.500–0.520) | 0.500 (0.480–0.510) | 25.33 (25.28–25.41) | 5812 |
-| Java · prime | javac 21.0.13.1 |  | 0.670 (0.670–0.680) | 0.640 (0.630–0.650) | 127.97 (126.77–134.69) | 1 |
+| Go · prime | go version go1.26.4 linux/amd64 | 0.792 | 0.500 (0.490–0.500) | 0.510 (0.500–0.510) | 22.28 (20.91–22.34) | 2342 |
+| Nim · prime | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.390 | 0.510 (0.500–0.510) | 0.490 (0.490–0.490) | 13.30 (11.84–13.30) | 74 |
+| Dart · prime | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.967 | 0.520 (0.500–0.520) | 0.500 (0.480–0.510) | 25.33 (25.28–25.41) | 5812 |
+| Java · prime | javac 21.0.13.1 | 0.454 | 0.670 (0.670–0.680) | 0.640 (0.630–0.650) | 127.97 (126.77–134.69) | 1 |
+| Julia · prime | julia version 1.13.4 |  | 0.670 (0.650–0.690) | 1.730 (1.700–1.730) | 212.26 (212.20–212.75) |  |
 | Python / PyPy · prime | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.760 (0.740–0.790) | 0.690 (0.690–0.740) | 68.14 (67.99–68.86) |  |
 | PHP · prime | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 4.540 (4.520–4.590) | 4.500 (4.480–4.530) | 32.40 (32.00–32.99) |  |
 | Ruby · prime | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 13.460 (13.280–13.610) | 13.350 (13.200–13.520) | 24.78 (24.52–25.02) |  |
 | Python / CPython · prime | Python 3.12.3 |  | 22.070 (21.800–22.980) | 21.900 (21.650–22.810) | 33.55 (33.14–33.96) |  |
-
-<details>
-<summary>Not measured (3)</summary>
-
-- Crystal · prime: crystal is not installed
-- Julia · prime: julia is not installed
-- Nim · prime: nim is not installed
-
-</details>
 ### Sorting algorithms
 
 Input count is included in each implementation label; the legacy suite uses 200,000 items for quadratic algorithms and 10,000,000 for the others.
