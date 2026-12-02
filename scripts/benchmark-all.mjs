@@ -620,7 +620,7 @@ async function main() {
   : mode === 'v' || mode === 'toolchains'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && !alreadyMeasured(plan))
     : [];
-  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-sort'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
+  let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-sort', 'v', 'toolchains'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {

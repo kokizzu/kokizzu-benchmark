@@ -99,7 +99,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · Numeric comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 0.450 (0.410–0.500) | 0.400 (0.370–0.450) | 77.33 (77.14–77.33) | 78 |
+| Goose · Numeric comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.106 | 0.450 (0.410–0.500) | 0.400 (0.370–0.450) | 77.33 (77.14–77.33) | 78 |
 | Go · comb sort | go version go1.26.4 linux/amd64 | 0.841 | 0.520 (0.520–0.540) | 0.480 (0.470–0.500) | 78.76 (77.70–79.01) | 2342 |
 | Rust · comb sort | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.589 | 0.530 (0.530–0.540) | 0.490 (0.490–0.500) | 77.38 (77.18–77.43) | 3803 |
 | JavaScript / Bun · comb sort | 1.0.6 |  | 0.540 (0.540–0.630) | 0.500 (0.490–0.590) | 121.36 (121.29–121.45) |  |
