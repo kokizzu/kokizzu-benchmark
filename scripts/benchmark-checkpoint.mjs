@@ -16,7 +16,7 @@ if (workload === 'sort') modes.push('goose-sort');
 console.log(`Checkpoint ${workload}: running only missing entries for ${modes.join(', ')}`);
 for (const mode of modes) {
   const args = [path.join(root, 'scripts', 'benchmark-all.mjs'), mode];
-  if (mode !== 'goose-sort') args.push(workload);
+  args.push(workload);
   const result = spawnSync('bun', args, { cwd: root, stdio: 'inherit' });
   if (result.error) throw new Error(`${mode} benchmark failed to start: ${result.error.message}`);
   if (result.status !== 0) {

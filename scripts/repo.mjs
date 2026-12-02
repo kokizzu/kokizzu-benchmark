@@ -164,9 +164,10 @@ function stagedPaths() {
 }
 
 function pathsToStage() {
+  const tracked = new Set(git(['ls-files']).split('\n').filter(Boolean));
   const trackedMoves = gooseMoves
     .map((item) => item.from)
-    .filter((name) => git(['ls-files', '--error-unmatch', '--', name], true) && !existsSync(name));
+    .filter((name) => tracked.has(name) && !existsSync(name));
   return [...allowed, ...trackedMoves];
 }
 
