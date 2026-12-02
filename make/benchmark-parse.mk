@@ -1,4 +1,4 @@
-.PHONY: parse-inputs parse-tools-tidy benchmark-parse benchmark-parse-refresh benchmark-bigint repo-stage-parse repo-stage-bigint
+.PHONY: parse-inputs parse-tools-tidy benchmark-parse benchmark-parse-refresh benchmark-bigint benchmark-verify-parse benchmark-verify-bigint repo-stage-parse repo-stage-bigint
 
 parse-inputs:
 	node scripts/parse-inputs.mjs
@@ -14,6 +14,12 @@ benchmark-parse-refresh:
 
 benchmark-bigint:
 	bun scripts/benchmark-all.mjs workload bigint
+
+benchmark-verify-parse:
+	bun scripts/benchmark-verify.mjs parse
+
+benchmark-verify-bigint:
+	bun scripts/benchmark-verify.mjs bigint
 
 repo-stage-parse:
 	node scripts/repo.mjs stage-parse

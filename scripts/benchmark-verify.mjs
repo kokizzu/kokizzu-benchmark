@@ -5,6 +5,8 @@ const workloads = [
   ['Associative map (small)', 'assoc-small'],
   ['Numeric comb sort', 'num-comb'],
   ['Prime generation', 'prime'],
+  ['Integer and floating-point conversion', 'parse'],
+  ['Big integer arithmetic', 'bigint'],
   ['Sorting', 'sort'],
   ['String comb sort', 'str-comb'],
 ];
