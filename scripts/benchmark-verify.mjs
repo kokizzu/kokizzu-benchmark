@@ -71,6 +71,12 @@ if (!readme.includes('32 GiB')) {
   console.error('FAIL README does not document the 32 GiB process limit');
   ok = false;
 }
+const reportFooter = 'These are local reference measurements of the checked-in implementations';
+const reportFooterIndex = readme.indexOf(reportFooter);
+if (reportFooterIndex >= 0 && !readme.slice(0, reportFooterIndex).endsWith('\n\n')) {
+  console.error('FAIL README closing prose is not separated from the final benchmark table');
+  ok = false;
+}
 if (/N\/A \(interpreted\)|\(native binary\)|\(Java class files\)/.test(readme)) {
   console.error('FAIL README still annotates binary size with interpreted/native labels');
   ok = false;

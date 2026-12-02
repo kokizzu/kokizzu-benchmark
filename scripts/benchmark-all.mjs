@@ -574,15 +574,15 @@ function updateReadme(date) {
     `Measured ${date} on ${hostCpu}. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process ${repetitions} times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
     '',
     `The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in \`assoc/go.mod\` through the official Go module proxy with checksum database verification, then verified offline against \`assoc/go.sum\`; subsequent Go builds ran with module downloads disabled. ${optionalToolchainNote} Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.`,
-    '',
-    missingToolchains.length ? `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Not measured” where present.` : '',
+    ...(missingToolchains.length ? ['', `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Not measured” where present.`] : []),
     '',
     ...Object.keys(workloadInfo).flatMap((workload, index) => [tableFor(workload, date), ...(index < Object.keys(workloadInfo).length - 1 ? [''] : [])]),
     '',
     'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc` or `make benchmark-toolchains WORKLOAD=assoc`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.',
     '',
-  ].filter((line) => line !== '').join('\n');
-  const next = `${readme.slice(0, sectionIndex)}${section}`;
+  ].join('\n');
+  const prefix = readme.slice(0, sectionIndex).replace(/\n*$/, '\n\n');
+  const next = `${prefix}${section}`;
   const temporary = `${readmePath}.benchmark.tmp`;
   fs.writeFileSync(temporary, next);
   fs.renameSync(temporary, readmePath);
@@ -635,7 +635,7 @@ async function main() {
   const selectedGoose = mode === 'all' || mode === 'goose'
     ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime')
-    : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-hat-trie.goose') && !alreadyMeasured(plan))
+    : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-hat-trie.goose'))
       : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('sort/sort.goose:') && !alreadyMeasured(plan)) : [];
   const allPlans = [...planned, ...selectedGoose];
   if (['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) {

@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
@@ -36,6 +36,9 @@ repo-clean-worktree-checkpoint:
 repo-commit:
 	node scripts/repo.mjs commit "$(MESSAGE)"
 
+repo-commit-hat-trie:
+	node scripts/repo.mjs commit "Optimize Goose HAT-trie buckets"
+
 repo-fetch:
 	node scripts/repo.mjs fetch
 
@@ -71,7 +74,7 @@ goose-bench-assoc:
 goose-bench-assoc-small:
 	node scripts/goose.mjs bench assoc-small
 
-.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-sort
+.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-sort
 
 benchmark-audit:
 	bun scripts/benchmark-audit.mjs
@@ -87,6 +90,12 @@ benchmark-goose-check:
 
 benchmark-goose-hat-trie:
 	bun scripts/benchmark-all.mjs goose-hat-trie $(WORKLOAD)
+
+benchmark-goose-hat-trie-assoc:
+	bun scripts/benchmark-all.mjs goose-hat-trie assoc
+
+benchmark-goose-hat-trie-assoc-small:
+	bun scripts/benchmark-all.mjs goose-hat-trie assoc-small
 
 benchmark-goose-sort:
 	bun scripts/benchmark-all.mjs goose-sort sort

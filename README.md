@@ -15,8 +15,11 @@
 For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
+
 Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one build measurement taken outside the timed runs; it is blank for programs that are not compiled. Each program was started in a fresh process 3 times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
+
 The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal are installed from upstream checksum-verified archives under the user account without sudo, with command links in `~/go/bin`. Goose used the local v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
+
 ### Associative map
 
 12,000,000 entries (the large associative-map workload).
@@ -28,6 +31,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.308 | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) |  |
+| Goose · HAT-trie | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.338 | 12.710 (12.680–13.890) | 12.280 (12.230–13.380) | 577.83 (577.33–578.08) | 82 |
 | Java · hash map | javac 21.0.13.1 | 1.222 | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 4 |
 | C++ / GCC · Cedar trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.889 | 13.680 (13.650–13.780) | 13.060 (13.000–13.140) | 725.58 (725.35–725.65) | 32 |
 | Go · swiss | go version go1.26.4 linux/amd64 | 1.192 | 15.060 (14.820–16.970) | 15.870 (15.620–17.630) | 1780.72 (1780.67–1781.80) | 2387 |
@@ -58,6 +62,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 - JavaScript / Bun · object map: completed in under 5 ms; omitted as an incomplete or no-op workload
 
 </details>
+
 ### Associative map (small)
 
 1,230,000 entries.
@@ -68,6 +73,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.299 | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 82 |
+| Goose · HAT-trie (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.310 | 1.050 (0.990–1.060) | 1.000 (0.950–1.020) | 54.08 (53.08–54.58) | 82 |
 | Nim · table | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.730 | 1.060 (1.050–1.110) | 0.940 (0.920–0.970) | 258.30 (257.30–258.55) | 87 |
 | Crystal · hash map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 9.977 | 1.100 (1.020–1.160) | 1.360 (1.260–1.400) | 276.89 (265.63–277.92) | 1314 |
 | Java · hash map | javac 21.0.13.1 | 0.477 | 1.150 (1.150–1.180) | 2.860 (2.850–2.870) | 437.17 (431.40–453.57) | 3 |
@@ -90,6 +96,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 - JavaScript / Bun · object map: completed in under 5 ms; omitted as an incomplete or no-op workload
 
 </details>
+
 ### Numeric comb sort
 
 10,000,000 numeric values.
@@ -117,6 +124,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | PHP · comb sort | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 7.900 (7.870–8.030) | 7.750 (7.720–7.860) | 170.14 (169.32–170.22) |  |
 | Python / CPython · comb sort | Python 3.12.3 |  | 23.910 (23.720–24.070) | 23.540 (23.360–23.710) | 390.68 (390.26–392.04) |  |
 | Ruby · comb sort | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 27.520 (27.430–27.820) | 27.280 (27.190–27.580) | 96.53 (95.78–97.07) |  |
+
 ### Prime generation
 
 Odd-candidate search through the first prime above 9,999,999.
@@ -141,6 +149,7 @@ Odd-candidate search through the first prime above 9,999,999.
 | PHP · prime | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 4.540 (4.520–4.590) | 4.500 (4.480–4.530) | 32.40 (32.00–32.99) |  |
 | Ruby · prime | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 13.460 (13.280–13.610) | 13.350 (13.200–13.520) | 24.78 (24.52–25.02) |  |
 | Python / CPython · prime | Python 3.12.3 |  | 22.070 (21.800–22.980) | 21.900 (21.650–22.810) | 33.55 (33.14–33.96) |  |
+
 ### Sorting algorithms
 
 Input count is included in each implementation label; the legacy suite uses 200,000 items for quadratic algorithms and 10,000,000 for the others.
@@ -168,6 +177,7 @@ Input count is included in each implementation label; the legacy suite uses 200,
 | Goose · selection sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.315 | 33.100 (33.060–33.220) | 32.980 (32.900–33.090) | 2.08 (2.07–2.08) | 83 |
 | C++ / GCC · bubble sort (N=200,000) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.274 | 95.800 (94.160–96.690) | 95.100 (93.730–96.010) | 3.50 (3.45–3.53) | 16 |
 | Goose · bubble sort (N=200,000) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.450 | 98.300 (97.920–98.700) | 97.420 (97.270–97.690) | 2.08 (2.08–2.08) | 83 |
+
 ### String comb sort
 
 10,000,000 decimal strings.
@@ -194,4 +204,5 @@ Input count is included in each implementation label; the legacy suite uses 200,
 | PHP · scomb | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 27.210 (26.990–28.610) | 26.830 (26.580–28.150) | 473.47 (473.01–473.72) |  |
 | Python / CPython · scomb | Python 3.12.3 |  | 35.530 (35.480–35.600) | 35.010 (34.950–35.100) | 542.98 (542.20–543.50) |  |
 | Ruby · scomb | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 57.690 (57.310–58.050) | 57.000 (56.560–57.260) | 688.77 (688.34–689.03) |  |
+
 These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc` or `make benchmark-toolchains WORKLOAD=assoc`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.
