@@ -37,9 +37,14 @@ for (const [heading, slug] of workloads) {
   const chartExists = existsSync(chartPath);
   const chart = chartExists ? readFileSync(chartPath, 'utf8') : '';
   const chartValid = chart.includes('<svg') && chart.includes('</svg>');
+  const memoryChartPath = `benchmarks/charts/${slug}-memory.svg`;
+  const memoryChartLinked = section.includes(`](${memoryChartPath})`);
+  const memoryChartExists = existsSync(memoryChartPath);
+  const memoryChart = memoryChartExists ? readFileSync(memoryChartPath, 'utf8') : '';
+  const memoryChartValid = memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
   rowTotal += rows.length;
-  const sectionOk = rows.length > 0 && sorted && chartLinked && chartValid;
-  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} rows, sorted by median time; chart ${chartLinked && chartValid ? 'linked and present' : 'missing or invalid'}`);
+  const sectionOk = rows.length > 0 && sorted && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
+  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} rows, sorted by median time; runtime and memory charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
   ok &&= sectionOk;
 }
 

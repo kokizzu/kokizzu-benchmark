@@ -76,7 +76,7 @@ benchmark-all:
 benchmark-goose:
 	bun scripts/benchmark-all.mjs goose
 
-.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing
+.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status
 
 benchmark-verify:
 	bun scripts/benchmark-verify.mjs
@@ -86,3 +86,21 @@ benchmark-prime:
 
 benchmark-prime-missing:
 	bun scripts/benchmark-all.mjs prime-missing
+
+benchmark-render:
+	bun scripts/benchmark-all.mjs render
+
+benchmark-assoc:
+	bun scripts/benchmark-all.mjs assoc
+
+benchmark-assoc-deps-plan:
+	bun scripts/benchmark-dependencies.mjs plan
+
+benchmark-fetch-assoc-deps:
+	bun scripts/benchmark-dependencies.mjs fetch
+
+benchmark-verify-assoc-deps:
+	bun scripts/benchmark-dependencies.mjs verify
+
+benchmark-process-status:
+	bun scripts/benchmark-status.mjs $(ACTION) $(PID)

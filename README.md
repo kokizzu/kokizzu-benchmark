@@ -15,14 +15,15 @@
 For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
-Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Each executable was built once outside the timed runs, then each program was started in a fresh process 3 times. Tables are sorted by median real time; parenthesized values show min–max. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Native executable sizes and Java class-file sizes are shown in KiB; interpreted languages have no standalone binary size. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
-The benchmark programs and pinned source dependencies were taken from this checkout. No package manager installs or dependency downloads were run. Go builds used `GOPROXY=off` and `GOTOOLCHAIN=local`; variants with missing cached modules were marked not measured instead of downloading them. Goose used the already installed v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
+Measured 2026-12-02 on AMD Ryzen 9 5950X 16-Core Processor. Each executable was built once outside the timed runs, then each program was started in a fresh process 3 times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Native executable sizes and Java class-file sizes are shown in KiB; interpreted languages have no standalone binary size. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
+The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. No package manager installs were run. Goose used the already installed v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.
 Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in source variants are listed under “Not measured” where present.
 ### Associative map
 
 12,000,000 entries (the large associative-map workload).
 
 ![Associative map runtime chart](benchmarks/charts/assoc.svg)
+![Associative map peak memory chart](benchmarks/charts/assoc-memory.svg)
 
 | Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -30,6 +31,7 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) | N/A (interpreted) |
 | Java · hash map | javac 21.0.13.1 | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 3.09 (Java class files) |
 | C++ / GCC · Cedar trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 13.680 (13.650–13.780) | 13.060 (13.000–13.140) | 725.58 (725.35–725.65) | 31.27 (native binary) |
+| Go · swiss | go version go1.26.4 linux/amd64 | 15.060 (14.820–16.970) | 15.870 (15.620–17.630) | 1780.72 (1780.67–1781.80) | 2386.91 (native binary) |
 | C++ / GCC · HAT-trie | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 15.780 (15.770–15.870) | 15.400 (15.390–15.500) | 551.05 (550.77–551.51) | 35.72 (native binary) |
 | Go · built-in map | go version go1.26.4 linux/amd64 | 21.450 (18.690–23.390) | 24.280 (22.150–26.270) | 1691.48 (1689.13–1693.04) | 2348.35 (native binary) |
 | C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 22.440 (22.000–23.250) | 20.570 (20.220–21.320) | 2749.86 (2749.82–2750.20) | 16.38 (native binary) |
@@ -37,6 +39,7 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 | Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) | 25.540 (25.400–27.180) | 22.010 (21.980–23.300) | 3025.57 (3025.29–3025.79) | N/A (interpreted) |
 | C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 27.820 (27.670–28.470) | 26.050 (26.040–26.740) | 2749.76 (2749.39–2750.04) | 11.25 (native binary) |
 | Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 27.880 (26.560–31.420) | 27.260 (26.110–30.420) | 1925.16 (1923.12–1931.95) | 5835.95 (native binary) |
+| Go · haxmap | go version go1.26.4 linux/amd64 | 31.150 (29.920–31.690) | 45.130 (44.800–45.810) | 2103.07 (2090.52–2206.61) | 2393.34 (native binary) |
 | C++ / GCC · built-in map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 34.920 (34.900–35.470) | 33.730 (33.680–34.270) | 1782.00 (1781.95–1782.81) | 22.80 (native binary) |
 | Java · tree map | javac 21.0.13.1 | 36.230 (35.950–37.030) | 67.190 (60.290–68.620) | 3984.14 (3640.44–4025.36) | 3.09 (Java class files) |
 | Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ | 48.920 (47.780–49.720) | 46.670 (45.570–47.520) | 2193.80 (2193.42–2193.88) | N/A (interpreted) |
@@ -44,14 +47,12 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) | N/A (interpreted) |
 
 <details>
-<summary>Not measured (9)</summary>
+<summary>Not measured (7)</summary>
 
+- Go · hash map: Command terminated by signal 15
 - C++ / GCC · Judy array: sample 1 exited 134: assoc-assoc-judy.cpp-bin: /home/kyz/go/src/kokizzu-benchmark/assoc/deps/judySArray.h:1814: bool judySArray<JudyValue>::insert(const char*, JudyValue, unsigned int) [with JudyValue = double]: Assertion `value != 0' failed. | Command terminat
 - V · built-in map: v (exit 1): builder error:  | ================== | C error. This should never happen. |
 - Julia · dict: julia is not installed
-- Go · hash map: pinned Go module not cached; offline mode blocked the download
-- Go · haxmap: pinned Go module not cached; offline mode blocked the download
-- Go · swiss: pinned Go module not cached; offline mode blocked the download
 - Crystal · hash map: crystal is not installed
 - JavaScript / Bun · object map: completed in under 5 ms; omitted as an incomplete or no-op workload
 - Nim · table: nim is not installed
@@ -62,6 +63,7 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 1,230,000 entries.
 
 ![Associative map (small) runtime chart](benchmarks/charts/assoc-small.svg)
+![Associative map (small) peak memory chart](benchmarks/charts/assoc-small-memory.svg)
 
 | Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -92,6 +94,7 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 10,000,000 numeric values.
 
 ![Numeric comb sort runtime chart](benchmarks/charts/num-comb.svg)
+![Numeric comb sort peak memory chart](benchmarks/charts/num-comb-memory.svg)
 
 | Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -124,6 +127,7 @@ Toolchains unavailable on this machine: julia, nim, crystal. Their checked-in so
 Odd-candidate search through the first prime above 9,999,999.
 
 ![Prime generation runtime chart](benchmarks/charts/prime.svg)
+![Prime generation peak memory chart](benchmarks/charts/prime-memory.svg)
 
 | Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -153,6 +157,7 @@ Odd-candidate search through the first prime above 9,999,999.
 Input count is included in each implementation label; the legacy suite uses 200,000 items for quadratic algorithms and 10,000,000 for the others.
 
 ![Sorting algorithms runtime chart](benchmarks/charts/sort.svg)
+![Sorting algorithms peak memory chart](benchmarks/charts/sort-memory.svg)
 
 | Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -170,6 +175,7 @@ Input count is included in each implementation label; the legacy suite uses 200,
 10,000,000 decimal strings.
 
 ![String comb sort runtime chart](benchmarks/charts/str-comb.svg)
+![String comb sort peak memory chart](benchmarks/charts/str-comb-memory.svg)
 
 | Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -196,4 +202,4 @@ Input count is included in each implementation label; the legacy suite uses 200,
 - Nim · scomb: nim is not installed
 
 </details>
-These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Re-run `make benchmark-all` to refresh the tables and per-workload charts.
+These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Re-run `make benchmark-all` to refresh measurements, or `make benchmark-render` to rebuild tables and charts from the recorded results without rerunning programs.

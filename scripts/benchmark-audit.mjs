@@ -78,3 +78,25 @@ if (firstLine('bun', ['--version']) !== 'not installed') {
   if (bunSmoke.status !== 0) throw new Error('Bun eval/require shim check failed: ' + (bunSmoke.stderr ?? bunSmoke.stdout ?? ''));
   process.stdout.write('Bun eval/require shim: ok\n');
 }
+
+process.stdout.write('\nPinned assoc Go module requirements:\n');
+for (const line of fs.readFileSync(path.join(root, 'assoc', 'go.mod'), 'utf8').split(/\r?\n/).filter((item) => /^\s+github\.com\//.test(item))) {
+  process.stdout.write(`${line.trim()}\n`);
+}
+process.stdout.write('\nGo association package imports:\n');
+for (const line of fs.readFileSync(path.join(root, 'assoc', 'map.go'), 'utf8').split(/\r?\n/).filter((item) => /github\.com\//.test(item))) {
+  process.stdout.write(`${line.trim()}\n`);
+}
+process.stdout.write('\nGo association benchmark plans:\n');
+for (const [index, line] of fs.readFileSync(path.join(root, 'scripts', 'benchmark-all.mjs'), 'utf8').split(/\r?\n/).entries()) {
+  if (/mainPlans|haxmap|swiss|hashmap|isAssocModulePackage|sampleTimeoutMs/.test(line)) process.stdout.write(`${index + 1}: ${line.trim()}\n`);
+}
+for (const entry of fs.readdirSync(path.join(root, 'assoc'), { withFileTypes: true }).filter((item) => item.isDirectory() && item.name.startsWith('go-'))) {
+  const directory = path.join(root, 'assoc', entry.name);
+  for (const name of fs.readdirSync(directory).filter((item) => item.endsWith('.go'))) {
+    const imports = fs.readFileSync(path.join(directory, name), 'utf8').split(/\r?\n/).filter((line) => /github\.com\//.test(line));
+    process.stdout.write(`${entry.name}/${name}: ${imports.map((line) => line.trim()).join(' | ')}\n`);
+  }
+}
+if (!fs.existsSync('/usr/bin/timeout')) throw new Error('required timeout tool /usr/bin/timeout is not installed');
+process.stdout.write('/usr/bin/timeout: available\n');

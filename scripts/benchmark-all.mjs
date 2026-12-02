@@ -257,12 +257,13 @@ async function measure(plan, expected = undefined) {
       const measured = spawnSync(limitCommand, [
         `--as=${addressSpaceLimitBytes}`, '--',
         '/usr/bin/time', '-f', 'CPU: %Us\tReal: %es\tRAM: %MKB',
+        '/usr/bin/timeout', '--signal=TERM', '--kill-after=5s', `${sampleTimeoutMs / 1000}s`,
         plan.runCommand, ...plan.runArgs,
       ], {
         cwd: plan.cwd,
         env: offlineEnv,
         encoding: 'utf8',
-        timeout: sampleTimeoutMs,
+        timeout: sampleTimeoutMs + 10_000,
         maxBuffer: 32 * 1024 * 1024,
       });
       if (measured.error) throw new Error(`${measured.error.message} (sample ${repetition})`);
@@ -353,8 +354,12 @@ function escapeHtml(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 }
 
-function chartSvg(workload, rows, date) {
+function chartSvg(workload, rows, date, metric) {
   const title = workloadInfo[workload].title;
+  const memoryChart = metric === 'memory';
+  const metricTitle = memoryChart ? 'median peak RAM' : 'median real time';
+  const metricValue = (row) => memoryChart ? row.memoryMiB.median : row.duration.median;
+  const metricUnit = memoryChart ? 'MiB' : 's';
   const width = 1240;
   const rowHeight = 30;
   const top = 76;
@@ -362,8 +367,8 @@ function chartSvg(workload, rows, date) {
   const left = 460;
   const chartWidth = 580;
   const right = left + chartWidth;
-  const min = Math.min(...rows.map((row) => row.duration.median));
-  const max = Math.max(...rows.map((row) => row.duration.median));
+  const min = Math.min(...rows.map(metricValue));
+  const max = Math.max(...rows.map(metricValue));
   const minLog = Math.floor(Math.log10(Math.max(min, 0.001)));
   const maxLog = Math.ceil(Math.log10(Math.max(max, min * 1.01, 0.001)));
   const span = Math.max(1, maxLog - minLog);
@@ -371,32 +376,38 @@ function chartSvg(workload, rows, date) {
   for (let power = minLog; power <= maxLog; power += 1) {
     const value = 10 ** power;
     const x = left + ((power - minLog) / span) * chartWidth;
-    ticks.push(`<line x1="${x}" y1="${top - 10}" x2="${x}" y2="${top + rows.length * rowHeight}" stroke="#d9e2ec" stroke-width="1"/><text x="${x}" y="${top + rows.length * rowHeight + 24}" text-anchor="middle" fill="#526173" font-size="13">${value} s</text>`);
+    ticks.push(`<line x1="${x}" y1="${top - 10}" x2="${x}" y2="${top + rows.length * rowHeight}" stroke="#d9e2ec" stroke-width="1"/><text x="${x}" y="${top + rows.length * rowHeight + 24}" text-anchor="middle" fill="#526173" font-size="13">${value} ${metricUnit}</text>`);
   }
   const bars = rows.map((row, index) => {
     const y = top + index * rowHeight;
-    const normalized = (Math.log10(Math.max(row.duration.median, 0.001)) - minLog) / span;
+    const value = metricValue(row);
+    const normalized = (Math.log10(Math.max(value, 0.001)) - minLog) / span;
     const barWidth = Math.max(2, normalized * chartWidth);
     const color = row.label.startsWith('Goose') ? '#719c29' : '#4b83c3';
     const label = escapeHtml(row.label);
-    const value = `${row.duration.median.toFixed(3)} s`;
-    return `<text x="${left - 14}" y="${y + 19}" text-anchor="end" fill="#243447" font-size="13">${label}</text><rect x="${left}" y="${y + 3}" width="${barWidth}" height="18" rx="4" fill="${color}"/><text x="${Math.min(right + 70, left + barWidth + 8)}" y="${y + 18}" fill="#243447" font-size="12">${value}</text>`;
+    const valueLabel = `${value.toFixed(memoryChart ? 2 : 3)} ${metricUnit}`;
+    return `<text x="${left - 14}" y="${y + 19}" text-anchor="end" fill="#243447" font-size="13">${label}</text><rect x="${left}" y="${y + 3}" width="${barWidth}" height="18" rx="4" fill="${color}"/><text x="${Math.min(right + 70, left + barWidth + 8)}" y="${y + 18}" fill="#243447" font-size="12">${valueLabel}</text>`;
   }).join('\n');
+  const axisUnit = memoryChart ? 'MiB' : 'seconds';
+  const comparativeText = memoryChart ? 'lower uses less memory' : 'lower is faster';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">
-<title id="title">${escapeHtml(title)} runtime comparison</title><desc id="desc">Median real runtime over ${repetitions} runs. Horizontal axis uses a logarithmic seconds scale. Measured ${date}.</desc>
-<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">${escapeHtml(title)} · median real time</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">${date} · seconds, logarithmic scale · lower is faster</text>
+<title id="title">${escapeHtml(title)} ${memoryChart ? 'memory' : 'runtime'} comparison</title><desc id="desc">${memoryChart ? 'Median peak resident memory' : 'Median real runtime'} over ${repetitions} runs. Horizontal axis uses a logarithmic ${axisUnit} scale. Measured ${date}.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">${escapeHtml(title)} · ${metricTitle}</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">${date} · ${axisUnit}, logarithmic scale · ${comparativeText}</text>
 ${ticks.join('\n')}
 ${bars}
-<text x="${left + chartWidth / 2}" y="${height - 12}" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Real duration (seconds, log scale)</text>
+<text x="${left + chartWidth / 2}" y="${height - 12}" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">${memoryChart ? 'Peak RAM' : 'Real duration'} (${axisUnit}, log scale)</text>
 </svg>`;
 }
 
 function generateCharts(date) {
   fs.mkdirSync(chartsDir, { recursive: true });
   for (const workload of Object.keys(workloadInfo)) {
-    const rows = results.filter((row) => row.workload === workload).sort((a, b) => a.duration.median - b.duration.median);
+    const rows = results.filter((row) => row.workload === workload);
     if (!rows.length) continue;
-    fs.writeFileSync(path.join(chartsDir, `${workload}.svg`), chartSvg(workload, rows, date));
+    const byRuntime = [...rows].sort((a, b) => a.duration.median - b.duration.median);
+    const byMemory = [...rows].sort((a, b) => a.memoryMiB.median - b.memoryMiB.median);
+    fs.writeFileSync(path.join(chartsDir, `${workload}.svg`), chartSvg(workload, byRuntime, date, 'time'));
+    fs.writeFileSync(path.join(chartsDir, `${workload}-memory.svg`), chartSvg(workload, byMemory, date, 'memory'));
   }
 }
 
@@ -409,6 +420,7 @@ function tableFor(workload, date) {
     workloadInfo[workload].description,
     '',
     `![${workloadInfo[workload].title} runtime chart](${chartPath})`,
+    `![${workloadInfo[workload].title} peak memory chart](benchmarks/charts/${workload}-memory.svg)`,
     '',
     '| Implementation | Interpreter / compiler | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |',
     '| --- | --- | ---: | ---: | ---: | ---: |',
@@ -488,15 +500,15 @@ function updateReadme(date) {
   const section = [
     '## Comparative language benchmarks',
     '',
-    `Measured ${date} on ${hostCpu}. Each executable was built once outside the timed runs, then each program was started in a fresh process ${repetitions} times. Tables are sorted by median real time; parenthesized values show min–max. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Native executable sizes and Java class-file sizes are shown in KiB; interpreted languages have no standalone binary size. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
+    `Measured ${date} on ${hostCpu}. Each executable was built once outside the timed runs, then each program was started in a fresh process ${repetitions} times. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Native executable sizes and Java class-file sizes are shown in KiB; interpreted languages have no standalone binary size. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
     '',
-    'The benchmark programs and pinned source dependencies were taken from this checkout. No package manager installs or dependency downloads were run. Go builds used `GOPROXY=off` and `GOTOOLCHAIN=local`; variants with missing cached modules were marked not measured instead of downloading them. Goose used the already installed v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.',
+    'The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. No package manager installs were run. Goose used the already installed v2026.4 compiler. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.',
     '',
     missingToolchains.length ? `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Not measured” where present.` : '',
     '',
     ...Object.keys(workloadInfo).flatMap((workload, index) => [tableFor(workload, date), ...(index < Object.keys(workloadInfo).length - 1 ? [''] : [])]),
     '',
-    'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Re-run `make benchmark-all` to refresh the tables and per-workload charts.',
+    'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Re-run `make benchmark-all` to refresh measurements, or `make benchmark-render` to rebuild tables and charts from the recorded results without rerunning programs.',
     '',
   ].filter((line) => line !== '').join('\n');
   const next = `${readme.slice(0, sectionIndex)}${section}`;
@@ -511,14 +523,16 @@ async function main() {
   if (limitCheck.status !== 0) throw new Error(`failed to verify memory limit: ${limitCheck.stderr ?? limitCheck.stdout ?? ''}`);
   installVersions();
   const mode = process.argv[2] ?? 'all';
-  if (!['all', 'goose', 'prime', 'prime-missing'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose | make benchmark-prime | make benchmark-prime-missing');
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose | make benchmark-prime | make benchmark-prime-missing | make benchmark-assoc | make benchmark-render');
   const date = new Date().toISOString().slice(0, 10);
-  const planned = mode === 'all' || mode === 'prime' || mode === 'prime-missing'
+  const assocGoLabels = new Set(['Go · hash map', 'Go · haxmap', 'Go · swiss']);
+  const planned = mode === 'all' || mode === 'prime' || mode === 'prime-missing' || mode === 'assoc'
     ? mainPlans().filter((plan) => mode === 'all' ||
       (mode === 'prime' && plan.workload === 'prime') ||
-      (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)))
+      (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)) ||
+      (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
     : [];
-  let goosePath = await findFile('/tmp/kokizzu-goose-v2026.4', 'goose');
+  let goosePath = ['all', 'goose', 'prime'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {
@@ -531,23 +545,27 @@ async function main() {
     ? gooseBenchmarks
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime') : [];
   const allPlans = [...planned, ...selectedGoose];
-  if (mode === 'goose' || mode === 'prime' || mode === 'prime-missing') {
+  if (['goose', 'prime', 'prime-missing', 'assoc', 'render'].includes(mode)) {
     const prior = readPreviousResults();
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
     results.push(...prior.results.filter((item) => mode === 'prime'
       ? item.workload !== 'prime'
       : mode === 'prime-missing'
         ? !invalidPrimeLabels.has(item.label)
-        : !item.label.startsWith('Goose ·')));
+        : mode === 'assoc'
+          ? !assocGoLabels.has(item.label)
+          : mode === 'goose' ? !item.label.startsWith('Goose ·') : true));
     skipped.push(...prior.notMeasured.filter((item) => mode === 'prime'
       ? item.workload !== 'prime'
       : mode === 'prime-missing'
         ? !invalidPrimeLabels.has(item.implementation)
-        : true));
+        : mode === 'assoc' ? !assocGoLabels.has(item.implementation) : true));
     if (mode === 'goose') await loadGoBaselines();
   }
-  process.stdout.write(`Starting ${allPlans.length} local implementation plans; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
-  if (!goosePath) skipped.push({ workload: 'all', implementation: 'Goose', reason: 'verified local compiler not found; no download attempted' });
+  process.stdout.write(mode === 'render'
+    ? 'Rendering tables and charts from existing measurements; no implementations will run.\n'
+    : `Starting ${allPlans.length} local implementation plans; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
+  if (!goosePath && ['all', 'goose', 'prime'].includes(mode)) skipped.push({ workload: 'all', implementation: 'Goose', reason: 'verified local compiler not found; no download attempted' });
   const sortWorkloadOrder = Object.keys(workloadInfo);
   allPlans.sort((left, right) => sortWorkloadOrder.indexOf(left.workload) - sortWorkloadOrder.indexOf(right.workload) ||
     Number(Boolean(left.relativePath?.startsWith('goose/'))) - Number(Boolean(right.relativePath?.startsWith('goose/'))) ||
