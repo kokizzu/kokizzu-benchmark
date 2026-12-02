@@ -182,19 +182,21 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 
 ### Prime generation
 
-Odd-candidate search through the first prime above 9,999,999.
+Odd-candidate search through the first prime above 9,999,999. Trial division and segmented sieve implementations are reported separately.
 
-![Prime generation runtime chart](benchmarks/charts/prime.svg)
-![Prime generation peak memory chart](benchmarks/charts/prime-memory.svg)
+#### Trial division
+
+![Prime generation · trial division runtime chart](benchmarks/charts/prime.svg)
+![Prime generation · trial division peak memory chart](benchmarks/charts/prime-memory.svg)
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · Prime generation (segmented sieve) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.108 | 0.010 (0.010–0.020) | 0.010 (0.010–0.010) | 1.87 (1.82–1.87) | 78 |
 | Rust · prime | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.200 | 0.390 (0.390–0.410) | 0.390 (0.380–0.410) | 3.64 (3.39–3.68) | 3804 |
 | C++ / GCC · prime | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.388 | 0.420 (0.410–0.420) | 0.410 (0.410–0.410) | 6.39 (6.29–6.64) | 17 |
 | JavaScript / Bun · prime | 1.0.6 |  | 0.440 (0.440–0.450) | 0.440 (0.430–0.440) | 54.89 (54.10–55.33) |  |
 | Lua / LuaJIT · prime | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.470 (0.470–0.470) | 0.460 (0.460–0.460) | 10.18 (9.93–10.48) |  |
 | Crystal · prime | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.284 | 0.470 (0.470–0.480) | 0.460 (0.440–0.470) | 12.43 (9.61–12.46) | 1293 |
+| Goose · prime (trial division) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.108 | 0.480 (0.480–0.490) | 0.480 (0.470–0.490) | 3.83 (2.83–3.83) | 78 |
 | Go · prime | go version go1.26.4 linux/amd64 | 0.792 | 0.500 (0.490–0.500) | 0.510 (0.500–0.510) | 22.28 (20.91–22.34) | 2342 |
 | Nim · prime | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.390 | 0.510 (0.500–0.510) | 0.490 (0.490–0.490) | 13.30 (11.84–13.30) | 74 |
 | Dart · prime | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.967 | 0.520 (0.500–0.520) | 0.500 (0.480–0.510) | 25.33 (25.28–25.41) | 5812 |
@@ -205,6 +207,30 @@ Odd-candidate search through the first prime above 9,999,999.
 | PHP · prime | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 4.540 (4.520–4.590) | 4.500 (4.480–4.530) | 32.40 (32.00–32.99) |  |
 | Ruby · prime | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 13.460 (13.280–13.610) | 13.350 (13.200–13.520) | 24.78 (24.52–25.02) |  |
 | Python / CPython · prime | Python 3.12.3 |  | 22.070 (21.800–22.980) | 21.900 (21.650–22.810) | 33.55 (33.14–33.96) |  |
+
+#### Segmented sieve
+
+![Prime generation · segmented sieve runtime chart](benchmarks/charts/prime-segmented.svg)
+![Prime generation · segmented sieve peak memory chart](benchmarks/charts/prime-segmented-memory.svg)
+
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C++ / GCC · prime (segmented sieve) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.421 | 0.010 (0.010–0.010) | 0.000 (0.000–0.010) | 3.04 (3.01–3.31) | 17 |
+| Goose · Prime generation (segmented sieve) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.108 | 0.010 (0.010–0.020) | 0.010 (0.010–0.010) | 1.87 (1.82–1.87) | 78 |
+| Go · prime (segmented sieve) | go version go1.26.4 linux/amd64 | 1.048 | 0.010 (0.010–0.010) | 0.010 (0.010–0.010) | 2.08 (2.08–2.33) | 2342 |
+| Rust · prime (segmented sieve) | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.163 | 0.010 (0.010–0.010) | 0.000 (0.000–0.000) | 1.82 (1.56–1.88) | 3804 |
+| Nim · prime (segmented sieve) | Nim Compiler Version 2.4.2 [Linux: amd64] | 0.595 | 0.010 (0.010–0.010) | 0.010 (0.010–0.010) | 1.82 (1.81–1.82) | 79 |
+| Crystal · prime (segmented sieve) | Crystal 1.22.3 [3462c0774] (2026-11-13) | 1.377 | 0.020 (0.020–0.030) | 0.020 (0.010–0.020) | 2.91 (2.71–3.16) | 1296 |
+| Dart · prime (segmented sieve) | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 3.732 | 0.020 (0.020–0.030) | 0.020 (0.020–0.020) | 10.82 (10.46–10.88) | 5813 |
+| Lua / LuaJIT · prime (segmented sieve) | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.030 (0.020–0.030) | 0.020 (0.020–0.020) | 2.66 (2.40–2.70) |  |
+| JavaScript / Bun · prime (segmented sieve) | 1.0.6 |  | 0.040 (0.030–0.040) | 0.050 (0.040–0.050) | 49.80 (49.64–49.98) |  |
+| V · prime (segmented sieve) | V 0.5.2 ca8db7c | 0.255 | 0.040 (0.040–0.040) | 0.030 (0.030–0.040) | 2.42 (2.21–2.46) | 771 |
+| Java · prime (segmented sieve) | javac 21.0.13.1 | 0.441 | 0.090 (0.080–0.090) | 0.110 (0.100–0.110) | 40.82 (40.33–40.98) | 2 |
+| Python / PyPy · prime (segmented sieve) | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.090 (0.090–0.120) | 0.060 (0.060–0.080) | 60.06 (59.88–60.68) |  |
+| PHP · prime (segmented sieve) | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.190 (0.180–0.210) | 0.180 (0.170–0.200) | 18.02 (17.74–18.41) |  |
+| Julia · prime (segmented sieve) | julia version 1.13.4 |  | 0.310 (0.300–0.310) | 1.360 (1.350–1.360) | 205.17 (205.08–206.25) |  |
+| Ruby · prime (segmented sieve) | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.470 (0.460–0.500) | 0.450 (0.440–0.480) | 20.30 (20.05–20.54) |  |
+| Python / CPython · prime (segmented sieve) | Python 3.12.3 |  | 1.100 (1.070–1.140) | 1.090 (1.060–1.110) | 9.97 (9.71–10.21) |  |
 
 ### Sorting algorithms
 

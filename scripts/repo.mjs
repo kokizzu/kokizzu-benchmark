@@ -73,6 +73,8 @@ const allowed = [
   'benchmarks/charts/num-comb-memory.svg',
   'benchmarks/charts/prime.svg',
   'benchmarks/charts/prime-memory.svg',
+  'benchmarks/charts/prime-segmented.svg',
+  'benchmarks/charts/prime-segmented-memory.svg',
   'benchmarks/charts/sort.svg',
   'benchmarks/charts/sort-memory.svg',
   'benchmarks/charts/sort-200k.svg',
@@ -89,6 +91,21 @@ const allowed = [
   'go.sum',
   'num-comb/num-comb.goose',
   'prime/prime.goose',
+  'prime/prime-division.goose',
+  'prime/prime-segmented.cpp',
+  'prime/prime-segmented.cr',
+  'prime/prime-segmented.dart',
+  'prime/prime-segmented.go',
+  'prime/prime-segmented.java',
+  'prime/prime-segmented.jl',
+  'prime/prime-segmented.js',
+  'prime/prime-segmented.lua',
+  'prime/prime_segmented.nim',
+  'prime/prime-segmented.php',
+  'prime/prime-segmented.py',
+  'prime/prime-segmented.rb',
+  'prime/prime-segmented.rs',
+  'prime/prime-segmented.v',
   'prime/prime.js',
   'prime/prime.php',
   'prime/prime.v',
@@ -423,6 +440,28 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Goose prime stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Goose prime verification paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-prime-split') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage prime algorithm changes with pre-existing staged changes');
+  const names = [
+    'Makefile',
+    'make/benchmark-utilities.mk',
+    'make/repo.mk',
+    'README.md',
+    'prime/prime-division.goose',
+    'prime/prime-segmented.cpp', 'prime/prime-segmented.cr', 'prime/prime-segmented.dart',
+    'prime/prime-segmented.go', 'prime/prime-segmented.java', 'prime/prime-segmented.jl',
+    'prime/prime-segmented.js', 'prime/prime-segmented.lua', 'prime/prime_segmented.nim',
+    'prime/prime-segmented.php', 'prime/prime-segmented.py', 'prime/prime-segmented.rb',
+    'prime/prime-segmented.rs', 'prime/prime-segmented.v',
+    'benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg',
+    'benchmarks/charts/prime-segmented.svg', 'benchmarks/charts/prime-segmented-memory.svg',
+    'scripts/benchmark-all.mjs', 'scripts/benchmark-verify.mjs', 'scripts/repo.mjs',
+  ];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Prime algorithm stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged prime algorithm paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-v-prime') {
   verifyPrimary();
   const names = [

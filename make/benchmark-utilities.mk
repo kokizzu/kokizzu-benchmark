@@ -7,6 +7,9 @@ benchmark-prime:
 benchmark-prime-missing:
 	bun scripts/benchmark-all.mjs prime-missing
 
+benchmark-prime-variants:
+	bun scripts/benchmark-all.mjs prime-variants prime
+
 benchmark-render:
 	bun scripts/benchmark-all.mjs render
 
