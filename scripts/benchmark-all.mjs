@@ -30,6 +30,8 @@ const sortGroups = [
   { token: 'N=200,000', heading: '#### N=200,000', title: 'Sorting algorithms · 200,000 items', chart: 'sort-200k' },
   { token: 'N=10,000,000', heading: '#### N=10,000,000', title: 'Sorting algorithms · 10,000,000 items', chart: 'sort' },
 ];
+const sortAlgorithms = ['bin-ins', 'bub', 'comb', 'heap', 'ins', 'intro', 'merge', 'sel', 'shell', 'timsort'];
+const smallSortAlgorithms = new Set(['bin-ins', 'bub', 'ins', 'sel']);
 const labels = {
   'bin-ins': 'binary insertion sort', bub: 'bubble sort', comb: 'comb sort', heap: 'heap sort',
   ins: 'insertion sort', intro: 'introsort', merge: 'merge sort', sel: 'selection sort', shell: 'Shell sort', timsort: 'TimSort',
@@ -427,9 +429,8 @@ function goosePlans(goosePath) {
     runArgs: workload === 'assoc-small' ? ['small'] : [],
     cwd: root,
   }));
-  const algorithms = ['bin-ins', 'bub', 'comb', 'heap', 'ins', 'intro', 'merge', 'sel', 'shell', 'timsort'];
-  const gooseSortPlans = algorithms.map((algorithm) => {
-    const count = ['bin-ins', 'bub', 'ins', 'sel'].includes(algorithm) ? 200000 : 10000000;
+  const gooseSortPlans = sortAlgorithms.map((algorithm) => {
+    const count = smallSortAlgorithms.has(algorithm) ? 200000 : 10000000;
     const binary = makeOutputPath('sort', `goose-${algorithm}`);
     return {
       workload: 'sort',
@@ -449,13 +450,36 @@ function goosePlans(goosePath) {
   return [...standardPlans, ...hatTriePlans, ...cedarTriePlans, ...swissPlans, ...haxmapPlans, ...judyPlans, ...gooseSortPlans];
 }
 
+function vSortPlans() {
+  return sortAlgorithms.map((algorithm) => {
+    const count = smallSortAlgorithms.has(algorithm) ? 200000 : 10000000;
+    const binary = makeOutputPath('sort', `v-${algorithm}`);
+    return {
+      workload: 'sort',
+      relativePath: `sort/sort.v:${algorithm}`,
+      label: `V · ${labels[algorithm]} (N=${count.toLocaleString('en-US')})`,
+      suffix: 'V sorting algorithm',
+      sourcePath: path.join(root, 'sort/sort.v'),
+      command: 'v',
+      compilerLabel: installed.get('v') ?? 'V unavailable',
+      compileArgs: ['-prod', '-o', binary, 'sort/sort.v'],
+      binary,
+      runCommand: binary,
+      runArgs: [algorithm],
+      cwd: root,
+    };
+  });
+}
+
 function mainPlans() {
   const plans = [];
   for (const workload of Object.keys(workloadInfo)) {
     for (const source of collectSources(workload)) {
+      if (workload === 'sort' && source.relative === 'sort/sort.v') continue;
       for (const plan of buildPlans(workload, source.absolute, source.relative)) plans.push(plan);
     }
   }
+  if (fs.existsSync(path.join(root, 'sort/sort.v'))) plans.push(...vSortPlans());
   return plans;
 }
 

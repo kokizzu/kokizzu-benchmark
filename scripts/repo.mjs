@@ -60,6 +60,7 @@ const allowed = [
   'scripts/goose.mjs',
   'scripts/repo.mjs',
   'sort/sort.goose',
+  'sort/sort.v',
   'sort/timsort.cpp',
   'sort/timsort.go',
   'sort/timsort.rs',
@@ -344,6 +345,26 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`V prime stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged V prime paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-v-sort') {
+  verifyPrimary();
+  const names = [
+    'Makefile',
+    'README.md',
+    'benchmarks/charts/sort-200k.svg',
+    'benchmarks/charts/sort-200k-memory.svg',
+    'benchmarks/charts/sort.svg',
+    'benchmarks/charts/sort-memory.svg',
+    'scripts/benchmark-all.mjs',
+    'scripts/repo.mjs',
+    'sort/sort.v',
+  ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage V sorting changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`V sorting stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged V sorting paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-cedar') {
   verifyPrimary();
   const names = [
