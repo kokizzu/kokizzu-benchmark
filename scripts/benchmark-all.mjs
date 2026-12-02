@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { implementationColor } from './benchmark-colors.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const repetitions = 3;
@@ -495,7 +496,7 @@ function chartSvg(workload, rows, date, metric, titleOverride = undefined) {
     const value = metricValue(row);
     const normalized = (Math.log10(Math.max(value, 0.001)) - minLog) / span;
     const barWidth = Math.max(2, normalized * chartWidth);
-    const color = row.label.startsWith('Goose') ? '#719c29' : '#4b83c3';
+    const color = implementationColor(row.label);
     const label = escapeHtml(row.label);
     const valueLabel = `${value.toFixed(memoryChart ? 2 : 3)} ${metricUnit}`;
     return `<text x="${left - 14}" y="${y + 19}" text-anchor="end" fill="#243447" font-size="13">${label}</text><rect x="${left}" y="${y + 3}" width="${barWidth}" height="18" rx="4" fill="${color}"/><text x="${Math.min(right + 70, left + barWidth + 8)}" y="${y + 18}" fill="#243447" font-size="12">${valueLabel}</text>`;

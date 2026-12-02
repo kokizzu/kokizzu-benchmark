@@ -46,6 +46,7 @@ const allowed = [
   'ser-deser/README.md',
   'ser-deser/go.sum',
   'scripts/benchmark-all.mjs',
+  'scripts/benchmark-colors.mjs',
   'scripts/benchmark-audit.mjs',
   'scripts/benchmark-dependencies.mjs',
   'scripts/benchmark-checkpoint.mjs',
@@ -409,6 +410,33 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Goose Judy stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Goose Judy paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-chart-colors') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage chart colors with pre-existing staged changes');
+  const names = [
+    'Makefile',
+    'benchmarks/charts/assoc.svg',
+    'benchmarks/charts/assoc-memory.svg',
+    'benchmarks/charts/assoc-small.svg',
+    'benchmarks/charts/assoc-small-memory.svg',
+    'benchmarks/charts/num-comb.svg',
+    'benchmarks/charts/num-comb-memory.svg',
+    'benchmarks/charts/prime.svg',
+    'benchmarks/charts/prime-memory.svg',
+    'benchmarks/charts/sort.svg',
+    'benchmarks/charts/sort-memory.svg',
+    'benchmarks/charts/sort-200k.svg',
+    'benchmarks/charts/sort-200k-memory.svg',
+    'benchmarks/charts/str-comb.svg',
+    'benchmarks/charts/str-comb-memory.svg',
+    'scripts/benchmark-all.mjs',
+    'scripts/benchmark-colors.mjs',
+    'scripts/repo.mjs',
+  ];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Chart color stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged chart color paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {
