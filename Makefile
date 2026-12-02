@@ -1,10 +1,13 @@
-.PHONY: repo-state repo-stage repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-stage-judy repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-judy repo-commit-repair-assoc repo-commit-repair-assoc-small repo-fetch repo-merge repo-push
 
 repo-state:
 	node scripts/repo.mjs state
 
 repo-stage:
 	node scripts/repo.mjs stage
+
+repo-stage-judy:
+	node scripts/repo.mjs stage-judy
 
 repo-plan-goose-moves:
 	node scripts/repo.mjs plan-goose-moves
@@ -42,6 +45,15 @@ repo-commit-hat-trie:
 repo-commit-prime:
 	node scripts/repo.mjs commit "Optimize Goose prime generation"
 
+repo-commit-judy:
+	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
+
+repo-commit-repair-assoc:
+	node scripts/repo.mjs commit "Repair associative-map benchmark variants"
+
+repo-commit-repair-assoc-small:
+	node scripts/repo.mjs commit "Repair small associative-map benchmark variants"
+
 repo-fetch:
 	node scripts/repo.mjs fetch
 
@@ -77,7 +89,7 @@ goose-bench-assoc:
 goose-bench-assoc-small:
 	node scripts/goose.mjs bench assoc-small
 
-.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-prime benchmark-goose-sort
+.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
 
 benchmark-audit:
 	bun scripts/benchmark-audit.mjs
@@ -105,6 +117,15 @@ benchmark-goose-sort:
 
 benchmark-goose-prime:
 	bun scripts/benchmark-all.mjs goose-prime prime
+
+benchmark-repair-assoc:
+	bun scripts/benchmark-all.mjs repair-workload assoc
+
+benchmark-repair-assoc-small:
+	bun scripts/benchmark-all.mjs repair-workload assoc-small
+
+benchmark-repair-assoc-js:
+	bun scripts/benchmark-all.mjs repair-variant assoc "JavaScript / Bun · object map"
 
 .PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-v-refresh benchmark-v-refresh-assoc benchmark-v-refresh-assoc-small benchmark-v-verify benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
 

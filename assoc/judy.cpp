@@ -27,7 +27,8 @@ void add_or_inc(MSD &m, const string& key,double set, double inc, int& ctr) {
 	const char* cstr = key.c_str();
 	double it = m.find(cstr);
 	if(!it) {
-		m.insert(cstr,set);
+		// Judy reserves zero to mean "not found", so encode stored values +1.
+		m.insert(cstr,set+1);
 		return;
 	}
 	m.insert(cstr,it+inc);
@@ -49,7 +50,7 @@ int main() {
 	cout << dup1 << ' ' << dup2 << ' ' << dup3 << endl;
 	int total = 0, verify = 0, count = 0;
 	for(auto &it = m.begin();m.success(); m.next()) {
-		total += get_first_digit(it.value);	
+		total += get_first_digit(it.value-1);
 		verify += strlen((const char *) it.key);
 		count += 1;
 	}

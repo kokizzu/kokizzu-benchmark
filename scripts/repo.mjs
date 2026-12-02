@@ -10,6 +10,7 @@ const allowed = [
   'README.md',
   'assoc/assoc.goose',
   'assoc/assoc-hat-trie.goose',
+  'assoc/judy.cpp',
   'assoc/map.v',
   'assoc-small/map.v',
   'assoc/go.sum',
@@ -239,6 +240,14 @@ if (operation === 'state') {
   verifyPrimary();
   git(['add', '-A', '--', ...pathsToStage()]);
   console.log(`Staged ${stagedPaths().length} explicit project paths.`);
+} else if (operation === 'stage-judy') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage Judy fix with pre-existing staged changes');
+  const names = ['Makefile', 'assoc/judy.cpp', 'scripts/repo.mjs'];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Judy stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Judy fix paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {
