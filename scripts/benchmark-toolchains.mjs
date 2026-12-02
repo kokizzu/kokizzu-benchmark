@@ -21,8 +21,8 @@ const tools = [
   },
   {
     name: 'nim', version: '2.4.2', archive: nimArchive,
-    url: 'https://github.com/nim-lang/nightlies/releases/download/2026-11-13-version-2-4-b27dcb4f70883978e984e427cc24b64eeb7c875f/nim-2.4.2-linux_x64.tar.xz',
-    checksumUrl: 'https://github.com/nim-lang/nightlies/releases/download/2026-11-13-version-2-4-b27dcb4f70883978e984e427cc24b64eeb7c875f/nim-2.4.2-linux_x64.tar.xz.sha256',
+    url: `https://nim-lang.org/download/${nimArchive}`,
+    checksumUrl: `https://nim-lang.org/download/${nimArchive}.sha256`,
     binary: ['bin', 'nim'], args: ['--version'],
   },
   {
