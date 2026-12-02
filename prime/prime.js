@@ -1,5 +1,4 @@
-if(typeof print == 'undefined') print = function(){};
-if(typeof console == 'undefined') console = {log:print};
+const print = (value) => process.stdout.write(String(value) + String.fromCharCode(10));
 var res = [3];
 var last = 3;
 while(true) {

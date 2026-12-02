@@ -1,4 +1,4 @@
-<? 
+<?php
 function main() {
 	$res = array(3);
 	$last = 3;

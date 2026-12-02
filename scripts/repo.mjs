@@ -7,12 +7,28 @@ const remoteURL = 'git@github.com:kokizzu/kokizzu-benchmark.git';
 const allowed = [
   'Makefile',
   'README.md',
+  'assoc/go.sum',
+  'benchmarks/charts/assoc-small.svg',
+  'benchmarks/charts/assoc.svg',
+  'benchmarks/charts/num-comb.svg',
+  'benchmarks/charts/prime.svg',
+  'benchmarks/charts/sort.svg',
+  'benchmarks/charts/str-comb.svg',
+  'go.sum',
   'goose/assoc.goose',
   'goose/num-comb.goose',
   'goose/prime.goose',
   'goose/str-comb.goose',
+  'prime/prime.js',
+  'prime/prime.php',
+  'ser-deser/README.md',
+  'ser-deser/go.sum',
+  'scripts/benchmark-all.mjs',
+  'scripts/benchmark-audit.mjs',
+  'scripts/benchmark-verify.mjs',
   'scripts/goose.mjs',
   'scripts/repo.mjs',
+  'wsbench/go.sum',
 ];
 const git = (args, allowFailure = false) => {
   try { return execFileSync('git', args, { encoding: 'utf8' }).trimEnd(); }
@@ -251,7 +267,7 @@ if (operation === 'state') {
   if (!names.length) throw new Error('No staged changes to commit');
   git(['diff', '--cached', '--check']);
   if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged paths still have unstaged edits');
-  git(['commit', '-m', process.argv[3] || 'Add Goose association benchmarks and measurements']);
+  git(['commit', '-m', process.argv[3] || 'Refresh comparative language benchmarks']);
   console.log(`Committed ${names.length} validated project paths.`);
 } else if (operation === 'fetch') {
   verifyPrimary();

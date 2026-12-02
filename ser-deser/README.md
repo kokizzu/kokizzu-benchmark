@@ -13,7 +13,7 @@ https://kokizzu.blogspot.com/2022/12/map-to-struct-and-struct-to-map-golang.html
 - github.com/goccy/go-yaml
 - github.com/ugorji/go/codec
 - github.com/json-iterator/go *
-- github.com/shamaton/msgpack/v2
+- github.com/shamaton/msgpack/v3
 - github.com/pquerna/ffjson *
 - go.mongodb.org/mongo-driver/bson
 - github.com/BurntSushi/toml
@@ -44,7 +44,7 @@ https://kokizzu.blogspot.com/2022/12/map-to-struct-and-struct-to-map-golang.html
   - ungorji/go/codec/cbor
   - ungorji/go/codec/binc
   - ungorji/go/codec/simple
-  - shamanon/msgpack/v2
+  - shamaton/msgpack/v3
   - mitchellh/mapstructure
   - DONUTS/lz4msgpack
   - surreald/cork
@@ -86,7 +86,7 @@ best of N runs
    M2S_SegmentioEncodingJson_MarshalUnmarshal-32  5152272   679     60   3
      M2S_VmihailencoMspackV5_MarhsalUnmarshal-32  5474974   680    189   5
            M2S_FxamackerCbor_MarshalUnmarshal-32  4393375   754    120   8
-       M2S_ShamatonMsgpackV2_MarshalUnmarshal-32  3660501  1050    956  15
+       M2S_ShamatonMsgpackV3_MarshalUnmarshal-32  3660501  1050    956  15
         M2S_GopkgInMgoV2Bson_MarshalUnmarshal-32  3631568  1065    232  13
                M2S_SurrealdbCork_EncodeDecode-32  3276034  1127   1217   6
              M2S_MitchellhMapstructure_Decode-32  2743123  1366    720  18
@@ -118,7 +118,7 @@ best of N runs
    S2M_SegmentioEncodingJson_MarshalUnmarshal-32  4651759   799    442  10
           S2M_JsonIteratorGo_MarshalUnmarshal-32  4423248   814    506  14
      S2M_VmihailencoMspackV5_MarhsalUnmarshal-32  4112706   899    607  12
-       S2M_ShamatonMsgpackV2_MarshalUnmarshal-32  3560764  1011    556  15
+       S2M_ShamatonMsgpackV3_MarshalUnmarshal-32  3560764  1011    556  15
            S2M_FxamackerCbor_MarshalUnmarshal-32  3695653  1021    452  11
         S2M_GopkgInMgoV2Bson_MarshalUnmarshal-32  3230205  1102    528  15
                S2M_SurrealdbCork_EncodeDecode-32  3000410  1198   1611  12
@@ -146,7 +146,7 @@ best of N runs
              S2S_MitchellhMapstructure_Decode-32 23032750   167    136   4
              S2S_GoccyGoJson_MarshalUnmarshal-32 12658130   281    112   4
           S2S_BytedanceSonic_MarshalUnmarshal-32  8614616   396    213   7
-       S2S_ShamatonMsgpackV2_MarshalUnmarshal-32  9214420   397    148   6
+       S2S_ShamatonMsgpackV3_MarshalUnmarshal-32  9214420   397    148   6
      S2S_SugawarayuutaSonnet_MarshalUnmarshal-32  8810007   400    245   6
           S2S_JsonIteratorGo_MarshalUnmarshal-32  7616412   476     92   6
            S2S_FxamackerCbor_MarshalUnmarshal-32  7092066   498     80   5
@@ -189,7 +189,7 @@ best of N runs
    M2S_SegmentioEncodingJson_MarshalUnmarshal-32  3559434   858     60   3
         M2S_GopkgInMgoV2Bson_MarshalUnmarshal-32  3288061   971    232  13
                M2S_SurrealdbCork_EncodeDecode-32  3080282  1080   1217   6
-       M2S_ShamatonMsgpackV2_MarshalUnmarshal-32  3062677  1161    956  15
+       M2S_ShamatonMsgpackV3_MarshalUnmarshal-32  3062677  1161    956  15
              M2S_MitchellhMapstructure_Decode-32  2487428  1395    720  18
          M2S_MongoDriverBson_MarshalUnmarshal-32  2477983  1459    414  14
     M2S_GoJsonExperimentJson_MarshalUnmarshal-32  2041227  1637    128   8
@@ -219,7 +219,7 @@ best of N runs
      S2M_VmihailencoMspackV5_MarhsalUnmarshal-32  4009863   908    607  12
            S2M_FxamackerCbor_MarshalUnmarshal-32  3562352  1023    452  11
    S2M_SegmentioEncodingJson_MarshalUnmarshal-32  3752232  1077    442  10
-       S2M_ShamatonMsgpackV2_MarshalUnmarshal-32  3180010  1089    556  15
+       S2M_ShamatonMsgpackV3_MarshalUnmarshal-32  3180010  1089    556  15
         S2M_GopkgInMgoV2Bson_MarshalUnmarshal-32  3047396  1145    528  15
                S2M_SurrealdbCork_EncodeDecode-32  2976328  1196   1611  12
     S2M_GoJsonExperimentJson_MarshalUnmarshal-32  2049212  1602    482  10
@@ -245,7 +245,7 @@ best of N runs
                                 struct to struct    total ns/op   B/op allocs/op
              S2S_MitchellhMapstructure_Decode-32 17987224   181    136   4
              S2S_GoccyGoJson_MarshalUnmarshal-32 12046497   317    112   4
-       S2S_ShamatonMsgpackV2_MarshalUnmarshal-32  7897488   458    148   6
+       S2S_ShamatonMsgpackV3_MarshalUnmarshal-32  7897488   458    148   6
           S2S_BytedanceSonic_MarshalUnmarshal-32  7702740   469    218   7
           S2S_JsonIteratorGo_MarshalUnmarshal-32  7853592   494     92   6
            S2S_FxamackerCbor_MarshalUnmarshal-32  7038808   511     80   5

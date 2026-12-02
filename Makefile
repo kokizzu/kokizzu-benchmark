@@ -64,3 +64,25 @@ goose-bench-assoc:
 
 goose-bench-assoc-small:
 	node scripts/goose.mjs bench assoc-small
+
+.PHONY: benchmark-audit benchmark-all benchmark-goose
+
+benchmark-audit:
+	bun scripts/benchmark-audit.mjs
+
+benchmark-all:
+	bun scripts/benchmark-all.mjs
+
+benchmark-goose:
+	bun scripts/benchmark-all.mjs goose
+
+.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing
+
+benchmark-verify:
+	bun scripts/benchmark-verify.mjs
+
+benchmark-prime:
+	bun scripts/benchmark-all.mjs prime
+
+benchmark-prime-missing:
+	bun scripts/benchmark-all.mjs prime-missing

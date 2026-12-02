@@ -1,0 +1,80 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const root = process.cwd();
+const workloads = ['assoc', 'assoc-small', 'num-comb', 'prime', 'sort', 'str-comb'];
+const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v']);
+const tools = [
+  ['gcc', ['--version']], ['g++', ['--version']], ['go', ['version']], ['javac', ['-version']],
+  ['java', ['--version']], ['bun', ['--version']], ['node', ['--version']], ['pypy', ['--version']], ['pypy3', ['--version']],
+  ['python3', ['--version']], ['lua', ['-v']], ['luajit', ['-v']], ['ruby', ['--version']],
+  ['php', ['--version']], ['julia', ['--version']], ['v', ['-version']], ['nim', ['--version']],
+  ['crystal', ['--version']], ['dart', ['--version']], ['tcc', ['--version']], ['rustc', ['--version']],
+  ['/usr/bin/prlimit', ['--version']],
+];
+
+function firstLine(command, args) {
+  let result;
+  try {
+    result = spawnSync(command, args, { encoding: 'utf8', timeout: 5000 });
+  } catch {
+    return 'not installed';
+  }
+  if (result.error) return 'not installed';
+  const text = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim();
+  return text.split(/\r?\n/).find(Boolean) ?? `exit ${result.status}`;
+}
+
+process.stdout.write('Workload source inventory (source only; no commands or dependencies run):\n');
+for (const workload of workloads) {
+  const dir = path.join(root, workload);
+  if (!fs.existsSync(dir)) continue;
+  const files = fs.readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && sourceExtensions.has(path.extname(entry.name).toLowerCase()))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b));
+  process.stdout.write(`${workload}: ${files.length ? files.join(', ') : '(no sources)'}\n`);
+}
+
+process.stdout.write('\nAvailable local toolchains (version probes only; no downloads):\n');
+for (const [command, args] of tools) process.stdout.write(`${command}: ${firstLine(command, args)}\n`);
+
+process.stdout.write('\nPinned dependency manifests:\n');
+for (const rel of ['go.mod', 'assoc/go.mod', 'ser-deser/go.mod', 'wsbench/go.mod']) {
+  if (fs.existsSync(path.join(root, rel))) process.stdout.write(`${rel}\n`);
+}
+
+process.stdout.write('\nSort workload input and algorithm headers:\n');
+for (const name of fs.readdirSync(path.join(root, 'sort')).filter((entry) => entry.endsWith('.cpp')).sort()) {
+  const lines = fs.readFileSync(path.join(root, 'sort', name), 'utf8').split(/\r?\n/);
+  const details = lines.filter((line) => /\b(?:const|constexpr|#define)\b.*\bN\b|\bN\s*=/.test(line));
+  process.stdout.write(`sort/${name}: ${details.join(' | ') || '(input size not declared as N)'}\n`);
+}
+
+process.stdout.write('\nJava entry-point declarations:\n');
+for (const workload of ['assoc', 'assoc-small', 'num-comb', 'prime', 'str-comb']) {
+  const directory = path.join(root, workload);
+  for (const name of fs.readdirSync(directory).filter((entry) => entry.endsWith('.java')).sort()) {
+    const rel = `${workload}/${name}`;
+    const lines = fs.readFileSync(path.join(root, rel), 'utf8').split(/\r?\n/);
+    const declarations = lines.filter((line) => /\bpackage\s|\bclass\s|\bstatic\s+void\s+main\s*\(/.test(line));
+    process.stdout.write(`${rel}: ${declarations.join(' | ')}\n`);
+  }
+}
+
+process.stdout.write('\nPrime workload loop/output lines:\n');
+for (const name of fs.readdirSync(path.join(root, 'prime')).filter((entry) => /\.(cpp|cr|dart|go|java|jl|js|lua|nim|php|py|rb|rs)$/i.test(entry)).sort()) {
+  const lines = fs.readFileSync(path.join(root, 'prime', name), 'utf8').split(/\r?\n/);
+  const details = lines.filter((line) => /\b(for|while|range|limit|MAX|N\s*=|echo|print|puts|printf|println)\b/.test(line)).slice(0, 8);
+  process.stdout.write(`prime/${name}: ${details.join(' | ')}\n`);
+}
+
+const syntax = spawnSync(process.execPath, ['--check', path.join(root, 'scripts', 'benchmark-all.mjs')], { encoding: 'utf8' });
+if (syntax.status !== 0) throw new Error(`benchmark runner syntax check failed: ${syntax.stderr ?? syntax.stdout ?? ''}`);
+process.stdout.write('\nBenchmark runner syntax: ok\n');
+if (firstLine('bun', ['--version']) !== 'not installed') {
+  const bunSmoke = spawnSync('bun', ['-e', 'globalThis.print ??= function() {}; require("node:path");'], { encoding: 'utf8' });
+  if (bunSmoke.status !== 0) throw new Error('Bun eval/require shim check failed: ' + (bunSmoke.stderr ?? bunSmoke.stdout ?? ''));
+  process.stdout.write('Bun eval/require shim: ok\n');
+}
