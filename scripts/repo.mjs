@@ -507,7 +507,6 @@ if (operation === 'state') {
   console.log(`Staged V sorting paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-jit') {
   verifyPrimary();
-  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage Goose JIT work with pre-existing staged changes');
   const names = [
     'Makefile',
     'README.md',
@@ -525,6 +524,9 @@ if (operation === 'state') {
     'benchmarks/charts/str-comb.svg', 'benchmarks/charts/str-comb-memory.svg',
     'scripts/benchmark-all.mjs', 'scripts/benchmark-colors.mjs', 'scripts/benchmark-verify.mjs', 'scripts/repo.mjs',
   ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Goose JIT changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
   const unexpected = names.filter((name) => !allowed.includes(name));
   if (unexpected.length) throw new Error(`Goose JIT stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);

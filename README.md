@@ -314,10 +314,11 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 
 
 <details>
-<summary>Not measured (2)</summary>
+<summary>Not measured (3)</summary>
 
 - V · bubble sort (N=200,000): exceeded the 60-second sample limit; not measured
 - V · selection sort (N=200,000): exceeded the 60-second sample limit; not measured
+- Goose · JIT · bubble sort (N=200,000): exceeded the 60-second sample limit; not measured
 
 </details>
 

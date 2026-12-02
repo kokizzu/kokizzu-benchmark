@@ -808,7 +808,7 @@ function readPreviousResults() {
       const separator = line.indexOf(': ');
       if (separator < 0) continue;
       const implementation = line.slice(2, separator);
-      if (implementation.startsWith('Goose')) continue;
+      if (implementation.startsWith('Goose') && !implementation.startsWith('Goose · JIT · ')) continue;
       let reason = line.slice(separator + 2);
       if (/Command exited with non-zero status 124|Command terminated by signal 15/.test(reason)) {
         reason = 'previous run exceeded the 10-minute limit; not retried under the 60-second sample cap';
