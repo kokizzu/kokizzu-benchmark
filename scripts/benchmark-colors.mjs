@@ -15,6 +15,7 @@ const implementationColors = [
   ['Lua /', '#285b9a'],
   ['Nim ·', '#ffcc00'],
   ['Crystal ·', '#398b84'],
+  ['Zig ·', '#2e8b57'],
   ['Dart ·', '#0086a8'],
   ['V ·', '#568f31'],
 ];
