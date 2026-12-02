@@ -163,6 +163,7 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 | Java · bigint | javac 21.0.13.1 | 0.781 | 0.190 (0.190–0.200) | 0.520 (0.480–0.530) | 74.89 (73.88–78.64) | 3 |
 | Lua / LuaJIT · bigint | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.430 (0.410–0.450) | 0.420 (0.400–0.440) | 4.64 (3.90–4.68) |  |
 | Julia · bigint | julia version 1.13.4 |  | 0.550 (0.500–0.550) | 1.410 (1.360–1.440) | 235.53 (235.47–236.85) |  |
+| Goose · JIT · Big integer arithmetic | Goose v2026.4 --jit (TinyCC) |  | 0.610 (0.590–0.630) | 0.600 (0.580–0.610) | 14.54 (14.07–14.93) |  |
 | PHP · bigint | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 1.070 (1.010–1.080) | 1.050 (1.000–1.070) | 18.39 (18.08–18.51) |  |
 
 ### Numeric comb sort
