@@ -91,7 +91,7 @@ benchmark-goose-hat-trie:
 benchmark-goose-sort:
 	bun scripts/benchmark-all.mjs goose-sort sort
 
-.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
+.PHONY: benchmark-verify benchmark-prime benchmark-prime-missing benchmark-render benchmark-assoc benchmark-assoc-deps-plan benchmark-fetch-assoc-deps benchmark-verify-assoc-deps benchmark-process-status benchmark-v benchmark-v-refresh benchmark-v-refresh-assoc benchmark-v-refresh-assoc-small benchmark-v-verify benchmark-toolchains benchmark-toolchains-plan benchmark-update-v benchmark-install-toolchains benchmark-toolchains-verify benchmark-checkpoint-assoc benchmark-checkpoint-assoc-small benchmark-checkpoint-num-comb benchmark-checkpoint-prime benchmark-checkpoint-sort benchmark-checkpoint-str-comb benchmark-verify-assoc benchmark-verify-assoc-small benchmark-verify-num-comb benchmark-verify-prime benchmark-verify-sort benchmark-verify-str-comb
 
 benchmark-verify:
 	bun scripts/benchmark-verify.mjs $(WORKLOAD)
@@ -122,6 +122,18 @@ benchmark-process-status:
 
 benchmark-v:
 	bun scripts/benchmark-all.mjs v $(WORKLOAD)
+
+benchmark-v-refresh:
+	bun scripts/benchmark-all.mjs v-refresh $(WORKLOAD)
+
+benchmark-v-refresh-assoc:
+	bun scripts/benchmark-all.mjs v-refresh assoc
+
+benchmark-v-refresh-assoc-small:
+	bun scripts/benchmark-all.mjs v-refresh assoc-small
+
+benchmark-v-verify:
+	bun scripts/benchmark-v-verify.mjs
 
 benchmark-toolchains:
 	bun scripts/benchmark-all.mjs toolchains $(WORKLOAD)

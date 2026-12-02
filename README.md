@@ -26,7 +26,6 @@ The benchmark programs and pinned source dependencies were taken from this check
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| V · built-in map | V 0.5.2 ca8db7c | 17.689 | 4.000 (3.950–4.070) | 3.930 (3.900–4.000) | 2.93 (2.93–2.93) | 771 |
 | Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.308 | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) |  |
 | Java · hash map | javac 21.0.13.1 | 1.222 | 13.350 (13.250–13.590) | 43.900 (43.830–45.350) | 4601.67 (4347.61–4929.51) | 4 |
@@ -38,6 +37,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.376 | 22.440 (22.000–23.250) | 20.570 (20.220–21.320) | 2749.86 (2749.82–2750.20) | 17 |
 | C++ / GCC · unordered map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.905 | 23.130 (22.810–23.780) | 21.970 (21.580–22.620) | 1613.23 (1612.82–1613.36) | 24 |
 | Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 25.540 (25.400–27.180) | 22.010 (21.980–23.300) | 3025.57 (3025.29–3025.79) |  |
+| V · built-in map | V 0.5.2 ca8db7c | 0.210 | 27.730 (24.950–27.990) | 21.030 (19.000–21.310) | 2719.96 (2719.54–2720.35) | 771 |
 | C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 0.068 | 27.820 (27.670–28.470) | 26.050 (26.040–26.740) | 2749.76 (2749.39–2750.04) | 12 |
 | Dart · built-in map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 15.920 | 27.880 (26.560–31.420) | 27.260 (26.110–30.420) | 1925.16 (1923.12–1931.95) | 5836 |
 | Goose · HAT-trie | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.274 | 30.330 (23.950–37.820) | 29.150 (22.940–36.370) | 1171.83 (1171.08–1171.83) | 82 |
@@ -67,7 +67,6 @@ The benchmark programs and pinned source dependencies were taken from this check
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| V · built-in map | V 0.5.2 ca8db7c | 0.354 | 0.370 (0.340–0.380) | 0.360 (0.330–0.370) | 2.93 (2.44–2.93) | 771 |
 | Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.299 | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 82 |
 | Nim · table | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.730 | 1.060 (1.050–1.110) | 0.940 (0.920–0.970) | 258.30 (257.30–258.55) | 87 |
 | Crystal · hash map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 9.977 | 1.100 (1.020–1.160) | 1.360 (1.260–1.400) | 276.89 (265.63–277.92) | 1314 |
@@ -78,6 +77,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.120 | 1.980 (1.920–2.060) | 1.800 (1.720–1.870) | 280.38 (280.29–280.64) | 17 |
 | Julia · dict | julia version 1.13.4 |  | 2.000 (1.990–2.060) | 2.910 (2.890–2.940) | 495.35 (493.98–497.08) |  |
 | Python / PyPy · dictionary | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.380 (2.170–2.410) | 2.040 (1.850–2.050) | 319.84 (319.37–320.43) |  |
+| V · built-in map | V 0.5.2 ca8db7c | 0.261 | 2.620 (2.530–2.710) | 1.990 (1.940–2.110) | 286.23 (286.21–286.85) | 771 |
 | C / TCC · uthash | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 2.650 (2.600–2.670) | 2.450 (2.430–2.460) | 280.76 (280.48–280.93) | 12 |
 | Lua / LuaJIT · table | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.790 (3.690–3.930) | 3.570 (3.470–3.700) | 279.36 (279.27–279.74) |  |
 | Python / CPython · dictionary | Python 3.12.3 |  | 4.710 (4.650–4.760) | 4.510 (4.450–4.560) | 244.76 (244.41–245.70) |  |

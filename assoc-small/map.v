@@ -16,7 +16,7 @@ fn to_rhex(x int) string {
 	mut hex := ''
 	mut v := x
 	for v > 0 {
-		hex = '$hex${i2ch[v % 16]}'
+		hex = '${hex}${i2ch[v % 16]}'
 		v /= 16
 	}
 	return hex
@@ -41,14 +41,14 @@ fn main() {
 	for z := max_data; z > 0; z-- {
 		val2 := max_data - z
 		val3 := max_data * 2 - z
-		key1 := '$z'
-		key2 := '$val2'
+		key1 := '${z}'
+		key2 := '${val2}'
 		key3 := to_rhex(val3)
 		dup1 = set_or_inc(mut m, key1, z, val2, dup1)
 		dup2 = set_or_inc(mut m, key2, val2, val3, dup2)
 		dup3 = set_or_inc(mut m, key3, val3, z, dup3)
 	}
-	println('$dup1, $dup2, $dup3')
+	println('${dup1} ${dup2} ${dup3}')
 	mut total := 0
 	mut verify := 0
 	mut count := int(0)
@@ -57,5 +57,5 @@ fn main() {
 		verify += k.len
 		count = count + 1
 	}
-	println('$total, $verify, $count')
+	println('${total} ${verify} ${count}')
 }

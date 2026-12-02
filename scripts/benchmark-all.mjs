@@ -595,7 +595,7 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'toolchains', 'goose-hat-trie', 'goose-sort'];
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-hat-trie', 'goose-sort'];
   if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-v WORKLOAD=<workload> | make benchmark-toolchains WORKLOAD=<workload> | make benchmark-goose-hat-trie WORKLOAD=assoc|assoc-small | make benchmark-goose-sort | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
@@ -617,9 +617,12 @@ async function main() {
       (mode === 'prime' && plan.workload === 'prime') ||
       (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)) ||
       (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
-  : mode === 'v' || mode === 'toolchains'
-    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && !alreadyMeasured(plan))
+  : mode === 'v' || mode === 'v-refresh' || mode === 'toolchains'
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' || mode === 'v-refresh' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && (mode === 'v-refresh' || !alreadyMeasured(plan)))
     : [];
+  if (mode === 'v-refresh' && planned.length === 0) {
+    throw new Error(`No V implementation found for ${requestedWorkload}; refusing to replace existing results`);
+  }
   let goosePath = ['all', 'goose', 'prime', 'goose-hat-trie', 'goose-sort', 'v', 'toolchains'].includes(mode) ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
@@ -640,17 +643,19 @@ async function main() {
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
     results.push(...prior.results.filter((item) => mode === 'prime'
       ? item.workload !== 'prime'
-      : mode === 'prime-missing'
-        ? !invalidPrimeLabels.has(item.label)
-        : mode === 'assoc'
-          ? !assocGoLabels.has(item.label)
-          : true));
+        : mode === 'prime-missing'
+          ? !invalidPrimeLabels.has(item.label)
+          : mode === 'assoc'
+            ? !assocGoLabels.has(item.label)
+            : mode === 'v-refresh'
+              ? !(item.workload === requestedWorkload && item.label.startsWith('V ·'))
+              : true));
     skipped.push(...prior.notMeasured.filter((item) => mode === 'prime'
       ? item.workload !== 'prime'
       : mode === 'prime-missing'
         ? !invalidPrimeLabels.has(item.implementation)
       : mode === 'assoc' ? !assocGoLabels.has(item.implementation)
-        : mode === 'v' ? !(item.workload === requestedWorkload && item.implementation.startsWith('V ·'))
+        : mode === 'v' || mode === 'v-refresh' ? !(item.workload === requestedWorkload && item.implementation.startsWith('V ·'))
           : mode === 'toolchains' ? !(item.workload === requestedWorkload && ['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)))
             : mode === 'goose' ? !item.implementation.startsWith('Goose ·')
               : mode === 'goose-hat-trie' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · HAT-trie'))
@@ -681,7 +686,7 @@ async function main() {
     const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : undefined;
     await measure(plan, expected);
   }
-  if (selectiveModes.includes(mode)) {
+  if (selectiveModes.includes(mode) && mode !== 'v-refresh') {
     const knownPlans = mainPlans();
     if (goosePath) knownPlans.push(...goosePlans(goosePath));
     compileMissingForWorkload(requestedWorkload, knownPlans);
