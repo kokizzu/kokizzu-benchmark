@@ -29,6 +29,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · Judy array | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.160 | 5.030 (5.010–5.400) | 4.420 (4.410–4.730) | 1050.84 (1050.80–1051.58) | 78 |
 | Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.308 | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
 | C++ / GCC · Judy array | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.631 | 10.380 (9.640–12.720) | 9.950 (9.270–11.850) | 583.95 (583.93–584.27) | 31 |
 | PHP · assoc | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 12.190 (11.960–12.230) | 10.660 (10.490–10.740) | 1419.42 (1418.88–1420.41) |  |
@@ -73,6 +74,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · Judy array (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.175 | 0.420 (0.390–0.440) | 0.360 (0.320–0.360) | 110.58 (110.08–110.83) | 78 |
 | Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.299 | 0.650 (0.630–0.700) | 0.600 (0.570–0.630) | 126.31 (126.08–126.58) | 82 |
 | Goose · HAT-trie (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.310 | 1.050 (0.990–1.060) | 1.000 (0.950–1.020) | 54.08 (53.08–54.58) | 82 |
 | Nim · table | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.730 | 1.060 (1.050–1.110) | 0.940 (0.920–0.970) | 258.30 (257.30–258.55) | 87 |
