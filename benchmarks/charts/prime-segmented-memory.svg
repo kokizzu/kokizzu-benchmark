@@ -7,9 +7,9 @@
 <line x1="728" y1="66" x2="728" y2="676" stroke="#d9e2ec" stroke-width="1"/><text x="728" y="700" text-anchor="middle" fill="#526173" font-size="13">150 MiB</text>
 <line x1="884" y1="66" x2="884" y2="676" stroke="#d9e2ec" stroke-width="1"/><text x="884" y="700" text-anchor="middle" fill="#526173" font-size="13">200 MiB</text>
 <line x1="1040" y1="66" x2="1040" y2="676" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="700" text-anchor="middle" fill="#526173" font-size="13">250 MiB</text>
-<text x="246" y="95" text-anchor="end" fill="#243447" font-size="13">Rust</text><rect x="260" y="79" width="5.6784" height="18" rx="4" fill="#b85c2c"/><text x="273.6784" y="94" fill="#243447" font-size="12">1.82 MiB</text>
-<text x="246" y="125" text-anchor="end" fill="#243447" font-size="13">Zig</text><rect x="260" y="109" width="5.6784" height="18" rx="4" fill="#2e8b57"/><text x="273.6784" y="124" fill="#243447" font-size="12">1.82 MiB</text>
-<text x="246" y="155" text-anchor="end" fill="#243447" font-size="13">Nim</text><rect x="260" y="139" width="5.6784" height="18" rx="4" fill="#ffcc00"/><text x="273.6784" y="154" fill="#243447" font-size="12">1.82 MiB</text>
+<text x="246" y="95" text-anchor="end" fill="#243447" font-size="13">Nim</text><rect x="260" y="79" width="5.6784" height="18" rx="4" fill="#ffcc00"/><text x="273.6784" y="94" fill="#243447" font-size="12">1.82 MiB</text>
+<text x="246" y="125" text-anchor="end" fill="#243447" font-size="13">Rust</text><rect x="260" y="109" width="5.6784" height="18" rx="4" fill="#b85c2c"/><text x="273.6784" y="124" fill="#243447" font-size="12">1.82 MiB</text>
+<text x="246" y="155" text-anchor="end" fill="#243447" font-size="13">Zig</text><rect x="260" y="139" width="5.6784" height="18" rx="4" fill="#2e8b57"/><text x="273.6784" y="154" fill="#243447" font-size="12">1.82 MiB</text>
 <text x="246" y="185" text-anchor="end" fill="#243447" font-size="13">Go</text><rect x="260" y="169" width="6.864000000000001" height="18" rx="4" fill="#00a3c4"/><text x="274.864" y="184" fill="#243447" font-size="12">2.20 MiB</text>
 <text x="246" y="215" text-anchor="end" fill="#243447" font-size="13">V</text><rect x="260" y="199" width="7.581600000000001" height="18" rx="4" fill="#568f31"/><text x="275.5816" y="214" fill="#243447" font-size="12">2.43 MiB</text>
 <text x="246" y="245" text-anchor="end" fill="#243447" font-size="13">Lua / LuaJIT</text><rect x="260" y="229" width="8.2992" height="18" rx="4" fill="#285b9a"/><text x="276.2992" y="244" fill="#243447" font-size="12">2.66 MiB</text>

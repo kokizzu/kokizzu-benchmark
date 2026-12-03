@@ -1,10 +1,13 @@
-benchmark-verify:
+benchmark-verify: benchmark-results-verify
 	bun scripts/benchmark-verify.mjs $(WORKLOAD)
+
+benchmark-results-verify:
+	bun scripts/benchmark-results-verify.mjs
 
 benchmark-prime:
 	bun scripts/benchmark-all.mjs prime
 
-.PHONY: benchmark-prime-size-plan benchmark-prime-size-apply benchmark-prime-size-verify
+.PHONY: benchmark-results-verify benchmark-prime-size-plan benchmark-prime-size-apply benchmark-prime-size-verify
 NEW_PRIME_TARGET ?= 24999999
 
 benchmark-prime-size-plan:
@@ -41,6 +44,16 @@ benchmark-dotnet-verify:
 
 benchmark-render:
 	bun scripts/benchmark-all.mjs render $(WORKLOAD)
+
+.PHONY: benchmark-migrate-results benchmark-reseed-results benchmark-restore-results-from-head
+benchmark-migrate-results:
+	bun scripts/benchmark-all.mjs migrate-results '' $(REIMPORT_RESULTS)
+
+benchmark-reseed-results:
+	bun scripts/benchmark-all.mjs migrate-results '' reseed
+
+benchmark-restore-results-from-head:
+	bun scripts/benchmark-all.mjs migrate-results-head
 
 .PHONY: benchmark-javascript-assoc benchmark-javascript-assoc-small benchmark-javascript-bigint benchmark-javascript-json benchmark-javascript-num-comb benchmark-javascript-parse benchmark-javascript-prime benchmark-javascript-str-comb
 benchmark-javascript-assoc:

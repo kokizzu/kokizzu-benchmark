@@ -8,6 +8,7 @@ const remoteURL = 'git@github.com:kokizzu/kokizzu-benchmark.git';
 const allowed = [
   'Makefile',
   'README.md',
+  'benchmarks/results.tsv',
   'make/benchmark-parse.mk',
   'make/benchmark-json.mk',
   'make/benchmark.mk',
@@ -199,6 +200,8 @@ const allowed = [
   'ser-deser/README.md',
   'ser-deser/go.sum',
   'scripts/benchmark-all.mjs',
+  'scripts/benchmark-results-utils.mjs',
+  'scripts/benchmark-results-verify.mjs',
   'scripts/benchmark-dotnet.mjs',
   'scripts/parse-inputs.mjs',
   'scripts/benchmark-colors.mjs',
@@ -615,6 +618,31 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Report stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged report paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-results-source') {
+  verifyPrimary();
+  const names = [
+    'README.md',
+    'benchmarks/results.tsv',
+    'benchmarks/charts/num-comb-memory.svg',
+    'benchmarks/charts/parse.svg',
+    'benchmarks/charts/prime-segmented-memory.svg',
+    'benchmarks/charts/sort-200k-memory.svg',
+    'benchmarks/charts/sort.svg',
+    'make/benchmark-utilities.mk',
+    'make/repo.mk',
+    'scripts/benchmark-all.mjs',
+    'scripts/benchmark-results-utils.mjs',
+    'scripts/benchmark-results-verify.mjs',
+    'scripts/benchmark-verify.mjs',
+    'scripts/repo.mjs',
+  ];
+  const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = stagedBefore.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage benchmark results source changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Benchmark results source paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged benchmark results source paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-benchmark-routing') {
   verifyPrimary();
   const names = ['make/benchmark.mk', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/benchmark-audit.mjs', 'scripts/repo.mjs'];

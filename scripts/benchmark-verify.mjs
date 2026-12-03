@@ -24,13 +24,15 @@ function validateGooseJit(rows, section = '') {
   const expectedJitLabels = new Set(aheadOfTime.map(row => jitLabelFor(row[0])));
   const skippedJitLabels = new Set([...section.matchAll(/^- (Goose · JIT(?: · .+)?): exceeded the 60-second sample limit(?:; not measured)?$/gm)]
     .map(match => match[1])
+    .map(label => label.replace(/\s*\(N=[^)]+\)$/, ''))
     .filter(label => expectedJitLabels.has(label)));
+  const jitVersionValid = /^\| Goose JIT \| Goose v[^|]*--jit[^|]* \|/m.test(readme);
   const complete = aheadOfTime.every(row => {
     const jitLabel = jitLabelFor(row[0]);
     return jitLabels.has(jitLabel) || skippedJitLabels.has(jitLabel);
   }) &&
     jit.every(row => aheadLabels.has(row[0] === 'Goose · JIT' ? 'Goose' : `Goose · ${row[0].slice('Goose · JIT · '.length)}`) &&
-      row[1].includes('--jit') && row[2] === '' && row[6] === '') &&
+      row[1] === '' && row[5] === '') && jitVersionValid &&
     [...skippedJitLabels].every(label => !jitLabels.has(label));
   return { aheadCount: aheadOfTime.length, jitCount: jit.length, skippedCount: skippedJitLabels.size, complete };
 }
@@ -147,15 +149,15 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
         ? groupSection.slice(groupSection.indexOf(groupHeader) + groupHeader.length).split('\n')
           .filter(line => line.startsWith('| '))
           .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
-          .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
+          .filter(row => row.length === 6 && /^\d+(?:\.\d+)? \(/.test(row[2]))
         : [];
       const gooseJit = validateGooseJit(rows, section);
-      const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+      const times = rows.map(row => Number(row[2].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
-      const columnsValid = rows.every(row => row[0].includes(group.token) &&
-        (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
-        (row[6] === '' || /^\d+$/.test(row[6])) &&
-        (row[6] !== '' || row[2] === ''));
+      const columnsValid = rows.every(row =>
+        (row[1] === '' || /^\d+\.\d{3}$/.test(row[1])) &&
+        (row[5] === '' || /^\d+$/.test(row[5])) &&
+        (row[5] !== '' || row[1] === ''));
       const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
       const runtimePath = `benchmarks/charts/${group.chart}.svg`;
       const memoryPath = `benchmarks/charts/${group.chart}-memory.svg`;
@@ -193,17 +195,17 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
         ? groupSection.slice(groupSection.indexOf(groupHeader) + groupHeader.length).split('\n')
           .filter(line => line.startsWith('| '))
           .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
-          .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
+          .filter(row => row.length === 6 && /^\d+(?:\.\d+)? \(/.test(row[2]))
         : [];
       const gooseJit = validateGooseJit(rows, section);
-      const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+      const times = rows.map(row => Number(row[2].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
       const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
       const algorithmsMatch = rows.every(row => !row[0].includes('(segmented sieve)') && !row[0].endsWith(' · prime'));
       const columnsValid = rows.every(row =>
-        (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
-        (row[6] === '' || /^\d+$/.test(row[6])) &&
-        (row[6] !== '' || row[2] === ''));
+        (row[1] === '' || /^\d+\.\d{3}$/.test(row[1])) &&
+        (row[5] === '' || /^\d+$/.test(row[5])) &&
+        (row[5] !== '' || row[1] === ''));
       const languages = rows.map(row => row[0].split(' · ')[0]).sort();
       languageSets.push(languages);
       implementationSets.push(rows.map(row => row[0]).sort());
@@ -286,15 +288,15 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       ? section.slice(section.indexOf(header) + header.length).split('\n')
         .filter(line => line.startsWith('| '))
         .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
-        .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
+        .filter(row => row.length === 6 && /^\d+(?:\.\d+)? \(/.test(row[2]))
       : [];
-    const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+    const times = rows.map(row => Number(row[2].match(/^(\d+(?:\.\d+)?)/)?.[1]));
     const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
     const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
     const columnsValid = rows.every(row =>
-      (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
-      (row[6] === '' || /^\d+$/.test(row[6])) &&
-      (row[6] !== '' || row[2] === ''));
+      (row[1] === '' || /^\d+\.\d{3}$/.test(row[1])) &&
+      (row[5] === '' || /^\d+$/.test(row[5])) &&
+      (row[5] !== '' || row[1] === ''));
     const gooseJit = validateGooseJit(rows, section);
     const runtimePath = 'benchmarks/charts/bigint.svg';
     const memoryPath = 'benchmarks/charts/bigint-memory.svg';
@@ -329,17 +331,17 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
         ? groupSection.slice(groupSection.indexOf(groupHeader) + groupHeader.length).split('\n')
           .filter(line => line.startsWith('| '))
           .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
-          .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
+          .filter(row => row.length === 6 && /^\d+(?:\.\d+)? \(/.test(row[2]))
         : [];
       const gooseJit = validateGooseJit(rows, section);
-      const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+      const times = rows.map(row => Number(row[2].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
       const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
-      const kindMatches = rows.every(row => row[0].endsWith(`JSON ${group.kind === 'map' ? 'dynamic map' : 'typed record'}`));
+      const kindMatches = rows.every(row => Boolean(row[0]) && !/\bJSON (?:dynamic map|typed record)$/.test(row[0]));
       const columnsValid = rows.every(row =>
-        (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
-        (row[6] === '' || /^\d+$/.test(row[6])) &&
-        (row[6] !== '' || row[2] === ''));
+        (row[1] === '' || /^\d+\.\d{3}$/.test(row[1])) &&
+        (row[5] === '' || /^\d+$/.test(row[5])) &&
+        (row[5] !== '' || row[1] === ''));
       const runtimePath = `benchmarks/charts/${group.chart}.svg`;
       const memoryPath = `benchmarks/charts/${group.chart}-memory.svg`;
       const runtimeChart = existsSync(runtimePath) ? readFileSync(runtimePath, 'utf8') : '';
@@ -348,8 +350,8 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
         runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
         memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
       const zigColorValid = zigChartBarsAreGreen(runtimeChart, rows) && zigChartBarsAreGreen(memoryChart, rows);
-      const jsRow = rows.find(row => row[0].startsWith('JavaScript / Bun ·'));
-      const jsDurationValid = !jsRow || Number(jsRow[3].match(/^(\d+(?:\.\d+)?)/)?.[1]) >= 1;
+      const jsRow = rows.find(row => row[0].startsWith('JavaScript / Bun'));
+      const jsDurationValid = !jsRow || Number(jsRow[2].match(/^(\d+(?:\.\d+)?)/)?.[1]) >= 1;
       const groupOk = rows.length > 0 && sorted && labelsUnique && kindMatches && columnsValid && gooseJit.complete && chartsValid && zigColorValid && jsDurationValid;
       console.log(`${groupOk ? 'PASS' : 'FAIL'} JSON ${group.kind}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; JavaScript ${jsDurationValid ? 'at least 1s' : 'under 1s'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}`);
       languageSets.push(rows.map(row => row[0].split(' · ')[0]).filter(language => !language.startsWith('C /')).sort());
@@ -378,16 +380,16 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   }
   const table = section.slice(section.indexOf(header) + header.length).split('\n');
   const cells = table.filter(line => line.startsWith('| ')).map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
-    .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]));
+    .filter(row => row.length === 6 && /^\d+(?:\.\d+)? \(/.test(row[2]));
   const rows = cells;
-  const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+  const times = rows.map(row => Number(row[2].match(/^(\d+(?:\.\d+)?)/)?.[1]));
   const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
   const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
    const gooseJit = validateGooseJit(rows, section);
   const columnsValid = rows.every(row =>
-    (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
-    (row[6] === '' || /^\d+$/.test(row[6])) &&
-    (row[6] !== '' || row[2] === ''));
+    (row[1] === '' || /^\d+\.\d{3}$/.test(row[1])) &&
+    (row[5] === '' || /^\d+$/.test(row[5])) &&
+    (row[5] !== '' || row[1] === ''));
   const chartLinked = section.includes(`](${chartPath})`);
   const chartExists = existsSync(chartPath);
   const chart = chartExists ? readFileSync(chartPath, 'utf8') : '';
@@ -398,19 +400,19 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const memoryChart = memoryChartExists ? readFileSync(memoryChartPath, 'utf8') : '';
   const memoryChartValid = memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
   const zigColorValid = zigChartBarsAreGreen(chart, rows) && zigChartBarsAreGreen(memoryChart, rows);
-  const hatLabel = slug === 'assoc' ? 'Goose · HAT-trie' : slug === 'assoc-small' ? 'Goose · HAT-trie (small)' : null;
+  const hatLabel = ['assoc', 'assoc-small'].includes(slug) ? 'Goose · HAT-trie' : null;
   const hatRowCount = hatLabel ? rows.filter(row => row[0] === hatLabel).length : 1;
   const hatChartsUnique = !hatLabel || [chart, memoryChart].every(svg => svg.split(`>${hatLabel}</text>`).length - 1 === 1);
-  const cedarLabel = slug === 'assoc' ? 'Goose · Cedar trie' : slug === 'assoc-small' ? 'Goose · Cedar trie (small)' : null;
+  const cedarLabel = ['assoc', 'assoc-small'].includes(slug) ? 'Goose · Cedar trie' : null;
   const cedarRowCount = cedarLabel ? rows.filter(row => row[0] === cedarLabel).length : 1;
   const cedarChartsUnique = !cedarLabel || [chart, memoryChart].every(svg => svg.split(`>${cedarLabel}</text>`).length - 1 === 1);
-  const swissLabel = slug === 'assoc' ? 'Goose · Swiss table' : slug === 'assoc-small' ? 'Goose · Swiss table (small)' : null;
+  const swissLabel = ['assoc', 'assoc-small'].includes(slug) ? 'Goose · Swiss table' : null;
   const swissRowCount = swissLabel ? rows.filter(row => row[0] === swissLabel).length : 1;
   const swissChartsUnique = !swissLabel || [chart, memoryChart].every(svg => svg.split(`>${swissLabel}</text>`).length - 1 === 1);
-  const haxmapLabel = slug === 'assoc' ? 'Goose · haxmap' : slug === 'assoc-small' ? 'Goose · haxmap (small)' : null;
+  const haxmapLabel = ['assoc', 'assoc-small'].includes(slug) ? 'Goose · haxmap' : null;
   const haxmapRowCount = haxmapLabel ? rows.filter(row => row[0] === haxmapLabel).length : 1;
   const haxmapChartsUnique = !haxmapLabel || [chart, memoryChart].every(svg => svg.split(`>${haxmapLabel}</text>`).length - 1 === 1);
-  const judyLabel = slug === 'assoc' ? 'Goose · Judy array' : slug === 'assoc-small' ? 'Goose · Judy array (small)' : null;
+  const judyLabel = ['assoc', 'assoc-small'].includes(slug) ? 'Goose · Judy array' : null;
   const judyRowCount = judyLabel ? rows.filter(row => row[0] === judyLabel).length : 1;
   const judyChartsUnique = !judyLabel || [chart, memoryChart].every(svg => svg.split(`>${judyLabel}</text>`).length - 1 === 1);
   rowTotal += rows.length;
