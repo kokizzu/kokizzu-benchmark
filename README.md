@@ -119,7 +119,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · Integer and floating-point conversion | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.756 | 0.020 (0.020–0.020) | 0.010 (0.010–0.010) | 3.09 (3.07–3.33) | 103 |
+| Goose · convert | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.756 | 0.020 (0.020–0.020) | 0.010 (0.010–0.010) | 3.09 (3.07–3.33) | 103 |
 | C++ / GCC · convert | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.449 | 0.030 (0.030–0.030) | 0.030 (0.030–0.030) | 4.59 (4.27–4.89) | 22 |
 | Go · convert | go version go1.26.4 linux/amd64 | 0.900 | 0.050 (0.050–0.050) | 0.050 (0.040–0.050) | 6.41 (5.85–6.91) | 2418 |
 | Rust · convert | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.323 | 0.060 (0.060–0.060) | 0.050 (0.050–0.060) | 3.85 (3.59–4.14) | 3876 |
@@ -129,7 +129,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Zig · convert | 0.17.1 | 14.593 | 0.080 (0.070–0.080) | 0.070 (0.070–0.070) | 4.06 (4.06–4.37) | 3694 |
 | Dart · convert | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.548 | 0.100 (0.100–0.110) | 0.080 (0.070–0.090) | 43.58 (43.10–43.77) | 5883 |
 | Crystal · convert | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.306 | 0.110 (0.110–0.110) | 0.110 (0.110–0.120) | 6.09 (6.02–6.69) | 1807 |
-| Goose · JIT · Integer and floating-point conversion | Goose v2026.4 --jit (TinyCC) |  | 0.120 (0.110–0.120) | 0.100 (0.100–0.110) | 16.34 (16.14–17.05) |  |
+| Goose · JIT · convert | Goose v2026.4 --jit (TinyCC) |  | 0.120 (0.110–0.120) | 0.100 (0.100–0.110) | 16.34 (16.14–17.05) |  |
 | Lua / LuaJIT · convert | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.140 (0.130–0.140) | 0.130 (0.130–0.140) | 7.55 (7.52–7.96) |  |
 | JavaScript / Bun · convert | 1.0.6 |  | 0.160 (0.150–0.170) | 0.120 (0.120–0.140) | 102.61 (102.31–103.70) |  |
 | PHP · convert | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.200 (0.200–0.200) | 0.180 (0.170–0.180) | 26.44 (26.34–26.55) |  |
@@ -222,13 +222,13 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 | JavaScript / Bun · bigint | 1.0.6 |  | 0.070 (0.060–0.070) | 0.040 (0.040–0.050) | 63.27 (63.05–63.41) |  |
 | Ruby · bigint | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.090 (0.080–0.090) | 0.060 (0.050–0.060) | 21.35 (20.80–21.43) |  |
 | V · bigint | V 0.5.2 ca8db7c | 0.721 | 0.100 (0.100–0.110) | 0.100 (0.090–0.110) | 3.75 (3.73–3.77) | 1005 |
-| Goose · Big integer arithmetic | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.356 | 0.110 (0.110–0.110) | 0.110 (0.110–0.110) | 1.81 (1.58–1.87) | 78 |
+| Goose · bigint | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.356 | 0.110 (0.110–0.110) | 0.110 (0.110–0.110) | 1.81 (1.58–1.87) | 78 |
 | C / TCC · bigint | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 0.130 (0.130–0.140) | 0.130 (0.120–0.130) | 1.82 (1.56–1.87) | 10 |
 | Zig · bigint | 0.17.1 | 15.491 | 0.180 (0.160–0.180) | 0.020 (0.020–0.030) | 9.34 (8.84–9.34) | 3876 |
 | Java · bigint | javac 21.0.13.1 | 0.781 | 0.190 (0.190–0.200) | 0.520 (0.480–0.530) | 74.89 (73.88–78.64) | 3 |
 | Lua / LuaJIT · bigint | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.430 (0.410–0.450) | 0.420 (0.400–0.440) | 4.64 (3.90–4.68) |  |
 | Julia · bigint | julia version 1.13.4 |  | 0.550 (0.500–0.550) | 1.410 (1.360–1.440) | 235.53 (235.47–236.85) |  |
-| Goose · JIT · Big integer arithmetic | Goose v2026.4 --jit (TinyCC) |  | 0.610 (0.590–0.630) | 0.600 (0.580–0.610) | 14.54 (14.07–14.93) |  |
+| Goose · JIT · bigint | Goose v2026.4 --jit (TinyCC) |  | 0.610 (0.590–0.630) | 0.600 (0.580–0.610) | 14.54 (14.07–14.93) |  |
 | PHP · bigint | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 1.070 (1.010–1.080) | 1.050 (1.000–1.070) | 18.39 (18.08–18.51) |  |
 
 ### Numeric comb sort
@@ -240,7 +240,7 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · Numeric comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.106 | 0.450 (0.410–0.500) | 0.400 (0.370–0.450) | 77.33 (77.14–77.33) | 78 |
+| Goose · comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.106 | 0.450 (0.410–0.500) | 0.400 (0.370–0.450) | 77.33 (77.14–77.33) | 78 |
 | Go · comb sort | go version go1.26.4 linux/amd64 | 0.841 | 0.520 (0.520–0.540) | 0.480 (0.470–0.500) | 78.76 (77.70–79.01) | 2342 |
 | Rust · comb sort | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.589 | 0.530 (0.530–0.540) | 0.490 (0.490–0.500) | 77.38 (77.18–77.43) | 3803 |
 | JavaScript / Bun · comb sort | 1.0.6 |  | 0.540 (0.540–0.630) | 0.500 (0.490–0.590) | 121.36 (121.29–121.45) |  |
@@ -253,7 +253,7 @@ Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify ar
 | Julia · comb sort | julia version 1.13.4 |  | 0.970 (0.970–0.970) | 1.930 (1.900–1.990) | 294.61 (292.86–294.84) |  |
 | C / TCC · comb sort | tcc version 0.9.27 (x86_64 Linux) | 0.006 | 1.100 (1.010–1.200) | 1.050 (0.970–1.160) | 77.07 (76.34–77.34) | 4 |
 | Dart · comb sort | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.788 | 1.410 (1.400–1.430) | 1.360 (1.340–1.390) | 85.91 (84.65–86.50) | 5813 |
-| Goose · JIT · Numeric comb sort | Goose v2026.4 --jit (TinyCC) |  | 1.630 (1.630–1.690) | 1.590 (1.560–1.620) | 89.47 (88.67–89.62) |  |
+| Goose · JIT · comb sort | Goose v2026.4 --jit (TinyCC) |  | 1.630 (1.630–1.690) | 1.590 (1.560–1.620) | 89.47 (88.67–89.62) |  |
 | Python / PyPy · comb sort | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 2.240 (2.200–2.240) | 2.170 (2.140–2.180) | 133.63 (131.81–133.92) |  |
 | V · comb sort | V 0.5.2 ca8db7c | 0.331 | 2.250 (2.250–2.430) | 2.180 (2.180–2.340) | 78.43 (78.19–78.93) | 771 |
 | Lua / LuaJIT · comb sort | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 3.520 (3.420–3.550) | 3.410 (3.320–3.440) | 129.41 (129.16–130.43) |  |
@@ -301,7 +301,7 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | C++ / GCC · prime (segmented sieve) | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.421 | 0.010 (0.010–0.010) | 0.000 (0.000–0.010) | 3.04 (3.01–3.31) | 17 |
-| Goose · Prime generation (segmented sieve) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.108 | 0.010 (0.010–0.020) | 0.010 (0.010–0.010) | 1.87 (1.82–1.87) | 78 |
+| Goose · prime (segmented sieve) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.108 | 0.010 (0.010–0.020) | 0.010 (0.010–0.010) | 1.87 (1.82–1.87) | 78 |
 | Go · prime (segmented sieve) | go version go1.26.4 linux/amd64 | 1.048 | 0.010 (0.010–0.010) | 0.010 (0.010–0.010) | 2.08 (2.08–2.33) | 2342 |
 | Rust · prime (segmented sieve) | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.163 | 0.010 (0.010–0.010) | 0.000 (0.000–0.000) | 1.82 (1.56–1.88) | 3804 |
 | Nim · prime (segmented sieve) | Nim Compiler Version 2.4.2 [Linux: amd64] | 0.595 | 0.010 (0.010–0.010) | 0.010 (0.010–0.010) | 1.82 (1.81–1.82) | 79 |
@@ -313,7 +313,7 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | V · prime (segmented sieve) | V 0.5.2 ca8db7c | 0.255 | 0.040 (0.040–0.040) | 0.030 (0.030–0.040) | 2.42 (2.21–2.46) | 771 |
 | C# · prime (segmented sieve) | dotnet SDK 11.0.100 | 3.200 | 0.040 (0.040–0.040) | 0.030 (0.030–0.030) | 27.36 (27.17–27.91) | 5 |
 | Visual Basic · prime (segmented sieve) | dotnet SDK 11.0.100 | 2.513 | 0.040 (0.040–0.050) | 0.030 (0.020–0.030) | 26.76 (26.29–27.46) | 5 |
-| Goose · JIT · Prime generation (segmented sieve) | Goose v2026.4 --jit (TinyCC) |  | 0.040 (0.040–0.040) | 0.040 (0.040–0.040) | 9.05 (9.02–9.25) |  |
+| Goose · JIT · prime (segmented sieve) | Goose v2026.4 --jit (TinyCC) |  | 0.040 (0.040–0.040) | 0.040 (0.040–0.040) | 9.05 (9.02–9.25) |  |
 | Java · prime (segmented sieve) | javac 21.0.13.1 | 0.441 | 0.090 (0.080–0.090) | 0.110 (0.100–0.110) | 40.82 (40.33–40.98) | 2 |
 | Python / PyPy · prime (segmented sieve) | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.090 (0.090–0.120) | 0.060 (0.060–0.080) | 60.06 (59.88–60.68) |  |
 | PHP · prime (segmented sieve) | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.190 (0.180–0.210) | 0.180 (0.170–0.200) | 18.02 (17.74–18.41) |  |
@@ -409,7 +409,7 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Goose · String comb sort | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.110 | 2.880 (2.720–2.900) | 2.780 (2.620–2.790) | 162.33 (162.08–162.58) | 78 |
+| Goose · scomb | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.110 | 2.880 (2.720–2.900) | 2.780 (2.620–2.790) | 162.33 (162.08–162.58) | 78 |
 | Go · scomb | go version go1.26.4 linux/amd64 | 0.774 | 3.180 (3.180–3.240) | 3.090 (3.040–3.120) | 233.39 (233.14–233.89) | 2342 |
 | C++ / GCC · scomb | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.325 | 3.600 (3.370–3.720) | 3.430 (3.200–3.530) | 306.50 (306.22–307.50) | 17 |
 | C / GCC · scomb | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.066 | 4.170 (4.150–4.220) | 3.970 (3.940–4.030) | 381.35 (381.10–382.60) | 16 |
@@ -424,7 +424,7 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 | Dart · scomb | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.906 | 11.540 (11.400–11.700) | 11.540 (11.390–11.630) | 443.13 (417.33–495.76) | 5813 |
 | V · scomb | V 0.5.2 ca8db7c | 0.365 | 12.300 (12.270–12.860) | 11.870 (11.870–12.450) | 543.94 (542.44–544.37) | 771 |
 | Lua / LuaJIT · scomb | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 13.530 (13.440–13.620) | 12.960 (12.920–13.070) | 640.02 (639.42–640.74) |  |
-| Goose · JIT · String comb sort | Goose v2026.4 --jit (TinyCC) |  | 16.220 (15.760–16.560) | 15.950 (15.530–16.280) | 173.62 (173.36–174.23) |  |
+| Goose · JIT · scomb | Goose v2026.4 --jit (TinyCC) |  | 16.220 (15.760–16.560) | 15.950 (15.530–16.280) | 173.62 (173.36–174.23) |  |
 | PHP · scomb | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 27.210 (26.990–28.610) | 26.830 (26.580–28.150) | 473.47 (473.01–473.72) |  |
 | Python / CPython · scomb | Python 3.12.3 |  | 35.530 (35.480–35.600) | 35.010 (34.950–35.100) | 542.98 (542.20–543.50) |  |
 | Ruby · scomb | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 57.690 (57.310–58.050) | 57.000 (56.560–57.260) | 688.77 (688.34–689.03) |  |

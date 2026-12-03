@@ -281,12 +281,51 @@ function collectSources(workload) {
 }
 
 function resultLabel(plan) {
-  if (plan.label) return plan.label;
+  if (plan.label) return normalizeResultLabel(plan.workload, plan.label);
   const sourceStem = path.basename(plan.relativePath, path.extname(plan.relativePath));
-  if (plan.sourcePath.endsWith('.goose')) return `Goose · ${workloadInfo[plan.workload]?.title ?? plan.workload}`;
+  if (plan.sourcePath.endsWith('.goose')) {
+    const gooseLabels = { parse: 'convert', bigint: 'bigint', 'num-comb': 'comb sort', 'str-comb': 'scomb' };
+    return normalizeResultLabel(plan.workload, `Goose · ${gooseLabels[plan.workload] ?? workloadInfo[plan.workload]?.title ?? plan.workload}`);
+  }
   if (plan.workload === 'prime' && ['prime-segmented', 'prime_segmented'].includes(sourceStem)) return `${plan.suffix} · prime (segmented sieve)`;
   const extra = plan.workload === 'sort' ? ` (N=${readSortInput(plan.sourcePath)})` : '';
   return `${plan.suffix} · ${labels[sourceStem] ?? plan.display}${extra}`;
+}
+
+function normalizeResultLabel(workload, label) {
+  if (!label.startsWith('Goose')) return label;
+  const replacements = {
+    parse: { 'Integer and floating-point conversion': 'convert', 'integer and floating-point conversion': 'convert' },
+    bigint: { 'Big integer arithmetic': 'bigint' },
+    'num-comb': { 'Numeric comb sort': 'comb sort' },
+    'str-comb': { 'String comb sort': 'scomb' },
+    prime: { 'Prime generation (segmented sieve)': 'prime (segmented sieve)' },
+  }[workload] ?? {};
+  for (const [suffix, replacement] of Object.entries(replacements)) {
+    if (label.endsWith(` · ${suffix}`)) return `${label.slice(0, -suffix.length)}${replacement}`;
+  }
+  return label;
+}
+
+function chartLabel(row) {
+  let label = row.label;
+  if (row.workload === 'sort') return label.replace(/\s*\(N=[^)]+\)$/, '');
+  if (row.workload === 'assoc-small') label = label.replaceAll(' (small)', '');
+  if (row.workload === 'assoc' || row.workload === 'assoc-small') {
+    return label.replace(/ · Associative map$/, '');
+  }
+  const suffixes = {
+    parse: [' · convert'],
+    bigint: [' · bigint'],
+    'num-comb': [' · comb sort'],
+    'str-comb': [' · scomb'],
+    prime: [' · Prime generation (segmented sieve)', ' · prime (segmented sieve)', ' · prime (trial division)', ' · prime'],
+    json: [' · JSON dynamic map', ' · JSON typed record'],
+  }[row.workload] ?? [];
+  for (const suffix of suffixes) {
+    if (label.endsWith(suffix)) return label.slice(0, -suffix.length);
+  }
+  return label;
 }
 
 function readSortInput(sourcePath) {
@@ -758,8 +797,10 @@ function chartSvg(workload, rows, date, metric, titleOverride = undefined) {
   const rowHeight = 30;
   const top = 76;
   const height = top + rows.length * rowHeight + 62;
-  const left = 460;
-  const chartWidth = 580;
+  const rowLabels = rows.map(chartLabel);
+  const longestLabel = Math.max(...rowLabels.map((label) => label.length));
+  const left = Math.min(460, Math.max(260, Math.ceil(longestLabel * 7.2) + 24));
+  const chartWidth = width - left - 200;
   const right = left + chartWidth;
   const min = Math.min(...rows.map(metricValue));
   const max = Math.max(...rows.map(metricValue));
@@ -778,7 +819,7 @@ function chartSvg(workload, rows, date, metric, titleOverride = undefined) {
     const normalized = (Math.log10(Math.max(value, 0.001)) - minLog) / span;
     const barWidth = Math.max(2, normalized * chartWidth);
     const color = implementationColor(row.label);
-    const label = escapeHtml(row.label);
+    const label = escapeHtml(rowLabels[index]);
     const valueLabel = `${value.toFixed(memoryChart ? 2 : 3)} ${metricUnit}`;
     return `<text x="${left - 14}" y="${y + 19}" text-anchor="end" fill="#243447" font-size="13">${label}</text><rect x="${left}" y="${y + 3}" width="${barWidth}" height="18" rx="4" fill="${color}"/><text x="${Math.min(right + 70, left + barWidth + 8)}" y="${y + 18}" fill="#243447" font-size="12">${valueLabel}</text>`;
   }).join('\n');
@@ -941,7 +982,7 @@ function readPreviousResults() {
       if (!duration || !cpu || !memoryMiB) continue;
       const binary = cells[5 + offset].match(/^([\d.]+)/);
       const result = {
-        workload, label: cells[0], compiler: cells[1], compileSeconds: Number.isFinite(compileSeconds) ? compileSeconds : null,
+        workload, label: normalizeResultLabel(workload, cells[0]), compiler: cells[1], compileSeconds: Number.isFinite(compileSeconds) ? compileSeconds : null,
         duration, cpu, memoryMiB,
         binaryKiB: binary ? Math.ceil(Number(binary[1])) : null,
         source: 'README benchmark result',

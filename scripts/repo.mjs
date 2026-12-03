@@ -848,6 +848,24 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Chart color stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged chart color paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-chart-labels') {
+  verifyPrimary();
+  const chartFiles = [
+    'assoc.svg', 'assoc-memory.svg', 'assoc-small.svg', 'assoc-small-memory.svg',
+    'bigint.svg', 'bigint-memory.svg', 'json-map.svg', 'json-map-memory.svg',
+    'json-record.svg', 'json-record-memory.svg', 'num-comb.svg', 'num-comb-memory.svg',
+    'parse.svg', 'parse-memory.svg', 'prime.svg', 'prime-memory.svg',
+    'prime-segmented.svg', 'prime-segmented-memory.svg', 'sort.svg', 'sort-memory.svg',
+    'sort-200k.svg', 'sort-200k-memory.svg', 'str-comb.svg', 'str-comb-memory.svg',
+  ].map((name) => `benchmarks/charts/${name}`);
+  const names = ['README.md', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/repo.mjs', ...chartFiles];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage chart labels with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Chart label stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged chart label paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {
