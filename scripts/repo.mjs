@@ -306,6 +306,37 @@ function pathsToStage() {
   return [...allowed, ...trackedMoves];
 }
 
+const javascriptWorkloads = {
+  assoc: { heading: 'Associative map', charts: ['benchmarks/charts/assoc.svg', 'benchmarks/charts/assoc-memory.svg'] },
+  'assoc-small': { heading: 'Associative map (small)', charts: ['benchmarks/charts/assoc-small.svg', 'benchmarks/charts/assoc-small-memory.svg'] },
+  bigint: { heading: 'Big integer arithmetic', charts: ['benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg'] },
+  json: { heading: 'JSON serialization and deserialization', charts: ['benchmarks/charts/json-map.svg', 'benchmarks/charts/json-map-memory.svg', 'benchmarks/charts/json-record.svg', 'benchmarks/charts/json-record-memory.svg'] },
+  'num-comb': { heading: 'Numeric comb sort', charts: ['benchmarks/charts/num-comb.svg', 'benchmarks/charts/num-comb-memory.svg'] },
+  parse: { heading: 'Integer and floating-point conversion', charts: ['benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg'] },
+  prime: { heading: 'Prime generation', charts: ['benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg'] },
+  'str-comb': { heading: 'String comb sort', charts: ['benchmarks/charts/str-comb.svg', 'benchmarks/charts/str-comb-memory.svg'] },
+};
+const javascriptSupportPaths = [
+  'make/benchmark-utilities.mk', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
+  'parse/convert.js', 'parse/bigint.js', 'prime/prime.js', 'prime/prime-segmented.js', 'json/json.js',
+];
+
+function sectionContent(markdown, heading) {
+  const marker = `### ${heading}`;
+  const start = markdown.indexOf(marker);
+  if (start < 0) return '';
+  const next = markdown.indexOf('\n### ', start + marker.length);
+  return markdown.slice(start, next < 0 ? markdown.length : next).trimEnd();
+}
+
+function changedJavascriptWorkload(before, after) {
+  const changed = Object.entries(javascriptWorkloads)
+    .filter(([, workload]) => sectionContent(before, workload.heading) !== sectionContent(after, workload.heading))
+    .map(([name]) => name);
+  if (changed.length !== 1) throw new Error(`Expected exactly one changed JavaScript benchmark section, found ${changed.join(', ') || 'none'}`);
+  return changed[0];
+}
+
 async function planGooseMoves() {
   verifyPrimary();
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to plan Goose moves with staged changes');
@@ -868,38 +899,16 @@ if (operation === 'state') {
   console.log(`Staged chart label paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-javascript-support') {
   verifyPrimary();
-  const names = [
-    'make/benchmark-utilities.mk', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
-    'parse/convert.js', 'parse/bigint.js', 'prime/prime.js', 'prime/prime-segmented.js', 'json/json.js',
-    'README.md', 'benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg',
-  ];
+  const workload = changedJavascriptWorkload(git(['show', 'HEAD:README.md']), await readFile('README.md', 'utf8'));
+  const names = [...javascriptSupportPaths, 'README.md', ...javascriptWorkloads[workload].charts];
   const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
   const unexpectedStaged = staged.filter((name) => !names.includes(name));
   if (unexpectedStaged.length) throw new Error(`Refusing to stage JavaScript runtime support with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  if (staged.length) git(['restore', '--staged', '--', ...staged]);
   const unexpected = names.filter((name) => !allowed.includes(name));
   if (unexpected.length) throw new Error(`JavaScript runtime stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
-  console.log(`Staged JavaScript runtime paths: ${stagedPaths().join(', ')}`);
-} else if (operation === 'stage-javascript-results') {
-  verifyPrimary();
-  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage JavaScript results with pre-existing staged changes');
-  const workload = process.argv[3] ?? '';
-  const chartNames = {
-    assoc: ['benchmarks/charts/assoc.svg', 'benchmarks/charts/assoc-memory.svg'],
-    'assoc-small': ['benchmarks/charts/assoc-small.svg', 'benchmarks/charts/assoc-small-memory.svg'],
-    bigint: ['benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg'],
-    json: ['benchmarks/charts/json-map.svg', 'benchmarks/charts/json-map-memory.svg', 'benchmarks/charts/json-record.svg', 'benchmarks/charts/json-record-memory.svg'],
-    'num-comb': ['benchmarks/charts/num-comb.svg', 'benchmarks/charts/num-comb-memory.svg'],
-    parse: ['benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg'],
-    prime: ['benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg'],
-    'str-comb': ['benchmarks/charts/str-comb.svg', 'benchmarks/charts/str-comb-memory.svg'],
-  };
-  if (!Object.hasOwn(chartNames, workload)) throw new Error(`unsupported JavaScript benchmark workload: ${workload}`);
-  const names = ['README.md', ...chartNames[workload]];
-  const unexpected = names.filter((name) => !allowed.includes(name));
-  if (unexpected.length) throw new Error(`JavaScript result paths are not allowed: ${unexpected.join(', ')}`);
-  git(['add', '-A', '--', ...names]);
-  console.log(`Staged Node.js and Deno ${workload} result paths: ${stagedPaths().join(', ')}`);
+  console.log(`Staged JavaScript ${workload} paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {
@@ -1012,6 +1021,18 @@ if (operation === 'state') {
   if (!payload.restored) throw new Error('Reapply the checkpoint and review the worktree before removing it');
   await unlink(worktreeCheckpoint);
   console.log(`Removed the exact temporary checkpoint ${worktreeCheckpoint}.`);
+} else if (operation === 'commit-javascript-support') {
+  verifyPrimary();
+  const names = stagedPaths();
+  if (!names.includes('README.md')) throw new Error('Refusing JavaScript benchmark commit without a staged README section');
+  const workload = changedJavascriptWorkload(git(['show', 'HEAD:README.md']), git(['show', ':README.md']));
+  const allowedNames = new Set([...javascriptSupportPaths, 'README.md', ...javascriptWorkloads[workload].charts]);
+  const unexpected = names.filter((name) => !allowedNames.has(name));
+  if (unexpected.length) throw new Error(`Refusing JavaScript benchmark commit with unrelated staged paths: ${unexpected.join(', ')}`);
+  git(['diff', '--cached', '--check']);
+  if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged JavaScript benchmark paths still have unstaged edits');
+  git(['commit', '-m', `Add Node.js and Deno ${workload} benchmark results`]);
+  console.log(`Committed ${names.length} Node.js and Deno ${workload} result paths.`);
 } else if (operation === 'commit') {
   verifyPrimary();
   const names = stagedPaths();

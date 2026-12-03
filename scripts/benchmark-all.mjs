@@ -934,7 +934,13 @@ function appendFailures(lines, workload) {
   const workloadFailures = [...failed.filter((item) => item.workload === workload), ...skipped.filter((item) => item.workload === workload)];
   if (workloadFailures.length) {
     lines.push('', '<details>', `<summary>Not measured (${workloadFailures.length})</summary>`, '');
-    for (const item of workloadFailures) lines.push(`- ${item.implementation}: ${item.reason.trimEnd()}`);
+    for (const item of workloadFailures) {
+      const reason = item.reason
+        .replaceAll(`file://${root}/`, 'file://<repo>/')
+        .replaceAll(`${root}/`, '<repo>/')
+        .trimEnd();
+      lines.push(`- ${item.implementation}: ${reason}`);
+    }
     lines.push('', '</details>');
   }
 }

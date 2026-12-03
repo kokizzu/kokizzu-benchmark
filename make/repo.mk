@@ -95,13 +95,6 @@ repo-stage-chart-colors:
 repo-stage-chart-labels:
 	node scripts/repo.mjs stage-chart-labels
 
-.PHONY: repo-stage-javascript-results repo-commit-javascript-results
-repo-stage-javascript-results:
-	node scripts/repo.mjs stage-javascript-results $(WORKLOAD)
-
-repo-commit-javascript-results:
-	node scripts/repo.mjs commit "Add Node.js and Deno $(WORKLOAD) benchmarks"
-
 repo-stage-javascript-support:
 	node scripts/repo.mjs stage-javascript-support
 
@@ -184,7 +177,7 @@ repo-commit-table-labels:
 	node scripts/repo.mjs commit "Remove workload suffixes from benchmark tables"
 
 repo-commit-javascript-support:
-	node scripts/repo.mjs commit "Add Node.js and Deno parse benchmarks"
+	node scripts/repo.mjs commit-javascript-support
 
 repo-commit-zig-bootstrap:
 	node scripts/repo.mjs commit "Add user-local Zig toolchain installer"

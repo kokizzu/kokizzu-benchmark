@@ -66,9 +66,11 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) |  |
 
 <details>
-<summary>Not measured (1)</summary>
+<summary>Not measured (3)</summary>
 
+- JavaScript / Deno · object map: error: Uncaught (in promise) RangeError: Too many properties to enumerate
 - JavaScript / Bun · object map: previous run exceeded the 10-minute limit; not retried under the 60-second sample cap
+- JavaScript / Node.js · object map: exceeded the 60-second sample limit; not measured
 
 </details>
 
