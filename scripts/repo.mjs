@@ -313,7 +313,7 @@ const javascriptWorkloads = {
   json: { heading: 'JSON serialization and deserialization', charts: ['benchmarks/charts/json-map.svg', 'benchmarks/charts/json-map-memory.svg', 'benchmarks/charts/json-record.svg', 'benchmarks/charts/json-record-memory.svg'] },
   'num-comb': { heading: 'Numeric comb sort', charts: ['benchmarks/charts/num-comb.svg', 'benchmarks/charts/num-comb-memory.svg'] },
   parse: { heading: 'Integer and floating-point conversion', charts: ['benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg'] },
-  prime: { heading: 'Prime generation', charts: ['benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg'] },
+  prime: { heading: 'Prime generation', charts: ['benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg', 'benchmarks/charts/prime-segmented.svg', 'benchmarks/charts/prime-segmented-memory.svg'] },
   'str-comb': { heading: 'String comb sort', charts: ['benchmarks/charts/str-comb.svg', 'benchmarks/charts/str-comb-memory.svg'] },
 };
 const javascriptSupportPaths = [
