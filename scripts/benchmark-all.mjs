@@ -61,6 +61,7 @@ for (const userBin of userBins) {
 }
 const chartsDir = path.join(root, 'benchmarks', 'charts');
 const installed = new Map();
+const compiledArtifacts = new Set();
 let dotnetSdkVersion = null;
 const results = [];
 const skipped = [];
@@ -352,9 +353,13 @@ async function measure(plan, expected = undefined) {
       commandResult('dotnet', ['build', generatedProject, '--configuration', 'Release', '--no-restore', '--output', outputDir, '--nologo', '--verbosity', 'quiet', '--disable-build-servers'], projectDir, { env: dotnetEnv });
       compileSeconds = (performance.now() - compileStarted) / 1000;
     } else if (plan.compileArgs) {
-      const compileStarted = performance.now();
-      commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
-      compileSeconds = (performance.now() - compileStarted) / 1000;
+      const cachedCompile = plan.compileCacheKey && compiledArtifacts.has(plan.compileCacheKey);
+      if (!cachedCompile) {
+        const compileStarted = performance.now();
+        commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
+        compileSeconds = (performance.now() - compileStarted) / 1000;
+        if (plan.compileCacheKey) compiledArtifacts.add(plan.compileCacheKey);
+      }
     }
     let byteSize = plan.binary ? directorySize(plan.binary) : plan.classDir ? directorySize(plan.classDir) : null;
     const times = [];
@@ -608,9 +613,9 @@ function vSortPlans() {
 }
 
 function zigSortPlans() {
+  const binary = makeOutputPath('sort', 'zig-sorts');
   return sortAlgorithms.map((algorithm) => {
     const count = smallSortAlgorithms.has(algorithm) ? 200000 : 10000000;
-    const binary = makeOutputPath('sort', `zig-${algorithm}`);
     const sourcePath = path.join(root, 'sort/sort.zig');
     return {
       workload: 'sort',
@@ -621,6 +626,7 @@ function zigSortPlans() {
       command: 'zig',
       compilerLabel: installed.get('zig') ?? 'Zig unavailable',
       compileArgs: ['build-exe', '-Ofast', '-lc', sourcePath, `-femit-bin=${binary}`],
+      compileCacheKey: 'zig-sort-suite',
       binary,
       runCommand: binary,
       runArgs: [algorithm, String(count)],
@@ -846,18 +852,42 @@ function readPreviousResults() {
 }
 
 function compileMissingForWorkload(workload, plans) {
+  const completedCompileKeys = new Set();
+  for (const row of results.filter((item) => item.workload === workload && item.compileSeconds !== null)) {
+    const plan = plans.find((item) => item.workload === workload && resultLabel(item) === row.label);
+    if (plan?.compileCacheKey) completedCompileKeys.add(plan.compileCacheKey);
+  }
   for (const row of results.filter((item) => item.workload === workload && item.compileSeconds === null)) {
     const plan = plans.find((item) => item.workload === workload && resultLabel(item) === row.label && item.compileArgs);
     if (!plan || !(plan.compilerLabel ?? installed.get(plan.command))) continue;
+    if (plan.compileCacheKey && completedCompileKeys.has(plan.compileCacheKey)) continue;
     try {
       if (plan.classDir) fs.mkdirSync(plan.classDir, { recursive: true });
       const compileStarted = performance.now();
       commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
       row.compileSeconds = (performance.now() - compileStarted) / 1000;
+      if (plan.compileCacheKey) completedCompileKeys.add(plan.compileCacheKey);
       process.stdout.write(`Compile-only ${workload}: ${row.label} ${row.compileSeconds.toFixed(3)}s; timed program was not run\n`);
     } catch (error) {
       process.stdout.write(`Compile time unavailable for ${workload}: ${row.label}: ${error.message}\n`);
     }
+  }
+}
+
+function deduplicateSharedCompileMeasurements(plans) {
+  const groups = new Map();
+  for (const plan of plans) {
+    if (!plan.compileCacheKey) continue;
+    const label = resultLabel(plan);
+    const group = groups.get(plan.compileCacheKey) ?? [];
+    if (!group.some((item) => item.label === label)) group.push({ workload: plan.workload, label });
+    groups.set(plan.compileCacheKey, group);
+  }
+  for (const group of groups.values()) {
+    const present = group
+      .map(({ workload, label }) => results.find((row) => row.workload === workload && row.label === label))
+      .filter((row) => row && row.compileSeconds !== null);
+    for (const duplicate of present.slice(1)) duplicate.compileSeconds = null;
   }
 }
 
@@ -1105,6 +1135,7 @@ async function main() {
     if (goosePath) knownPlans.push(...goosePlans(goosePath));
     compileMissingForWorkload(requestedWorkload, knownPlans);
   }
+  deduplicateSharedCompileMeasurements(mainPlans());
   generateCharts(date, selectiveModes.includes(mode) ? requestedWorkload : null);
   updateReadme(date);
   process.stdout.write(`\nMeasured ${results.length} implementations; failed ${failed.length}; skipped ${skipped.length}. README and per-workload SVG charts updated.\n`);

@@ -1,6 +1,6 @@
 .PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-prime-split repo-stage-v-prime repo-stage-v-sort repo-stage-goose-jit repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-prime-split repo-commit-v-prime repo-commit-v-sort repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-commit-bigint repo-fetch repo-merge repo-push
 
-.PHONY: repo-stage-zig-bootstrap repo-commit-zig-bootstrap repo-stage-zig-num-comb repo-commit-zig-num-comb repo-stage-zig-assoc repo-commit-zig-assoc repo-stage-zig-assoc-small repo-commit-zig-assoc-small repo-stage-zig-prime repo-commit-zig-prime repo-stage-zig-parse repo-commit-zig-parse repo-stage-zig-bigint repo-commit-zig-bigint
+.PHONY: repo-stage-zig-bootstrap repo-commit-zig-bootstrap repo-stage-zig-num-comb repo-commit-zig-num-comb repo-stage-zig-assoc repo-commit-zig-assoc repo-stage-zig-assoc-small repo-commit-zig-assoc-small repo-stage-zig-prime repo-commit-zig-prime repo-stage-zig-parse repo-commit-zig-parse repo-stage-zig-bigint repo-commit-zig-bigint repo-stage-zig-sort repo-commit-zig-sort
 
 repo-state:
 	node scripts/repo.mjs state
@@ -55,6 +55,9 @@ repo-stage-zig-parse:
 
 repo-stage-zig-bigint:
 	node scripts/repo.mjs stage-zig-bigint
+
+repo-stage-zig-sort:
+	node scripts/repo.mjs stage-zig-sort
 
 repo-stage-goose-cedar:
 	node scripts/repo.mjs stage-goose-cedar
@@ -169,6 +172,9 @@ repo-commit-zig-parse:
 
 repo-commit-zig-bigint:
 	node scripts/repo.mjs commit "Add Zig BigInt benchmark"
+
+repo-commit-zig-sort:
+	node scripts/repo.mjs commit "Add Zig sorting benchmarks"
 
 repo-commit-judy:
 	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
