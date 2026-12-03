@@ -126,6 +126,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Nim · convert | Nim Compiler Version 2.4.2 [Linux: amd64] | 0.890 | 0.060 (0.060–0.070) | 0.060 (0.050–0.070) | 4.11 (3.56–4.42) | 107 |
 | C / GCC · convert | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.062 | 0.070 (0.070–0.070) | 0.070 (0.060–0.070) | 2.60 (2.39–2.60) | 16 |
 | C / TCC · convert | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 0.070 (0.070–0.070) | 0.070 (0.060–0.070) | 2.59 (2.59–2.60) | 6 |
+| Zig · convert | 0.17.1 | 14.593 | 0.080 (0.070–0.080) | 0.070 (0.070–0.070) | 4.06 (4.06–4.37) | 3694 |
 | Dart · convert | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.548 | 0.100 (0.100–0.110) | 0.080 (0.070–0.090) | 43.58 (43.10–43.77) | 5883 |
 | Crystal · convert | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.306 | 0.110 (0.110–0.110) | 0.110 (0.110–0.120) | 6.09 (6.02–6.69) | 1807 |
 | Goose · JIT · Integer and floating-point conversion | Goose v2026.4 --jit (TinyCC) |  | 0.120 (0.110–0.120) | 0.100 (0.100–0.110) | 16.34 (16.14–17.05) |  |
