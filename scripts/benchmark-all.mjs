@@ -157,8 +157,18 @@ function buildPlans(workload, sourcePath, relativePath) {
   const add = (plan) => plans.push({ workload, relativePath, sourcePath, display, artifact, ...plan });
 
   if (extension === '.c') {
-    add({ suffix: 'C / GCC', command: 'gcc', compileArgs: ['-O2', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
-    add({ suffix: 'C / TCC', command: 'tcc', compileArgs: [sourcePath, '-o', `${artifact}-tcc`], runCommand: `${artifact}-tcc`, runArgs: [], binary: `${artifact}-tcc`, cwd: directory });
+    if (workload === 'json') {
+      const flags = spawnSync('pkg-config', ['--cflags', '--libs', 'json-glib-1.0'], { encoding: 'utf8', timeout: 5000, env: offlineEnv });
+      if (flags.status === 0 && !flags.error) {
+        const jsonFlags = flags.stdout.trim().split(/\s+/).filter(Boolean);
+        add({ suffix: 'C / GCC · JSON-GLib', command: 'gcc', compileArgs: ['-O2', sourcePath, '-o', artifact, ...jsonFlags], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+      } else {
+        return [{ workload, relativePath, display, unavailable: 'system json-glib development files are not installed; offline mode prevented adding a dependency' }];
+      }
+    } else {
+      add({ suffix: 'C / GCC', command: 'gcc', compileArgs: ['-O2', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+      add({ suffix: 'C / TCC', command: 'tcc', compileArgs: [sourcePath, '-o', `${artifact}-tcc`], runCommand: `${artifact}-tcc`, runArgs: [], binary: `${artifact}-tcc`, cwd: directory });
+    }
   } else if (extension === '.cpp' || extension === '.cc') {
     const libraries = workload === 'json' ? ['-lboost_json'] : [];
     add({ suffix: 'C++ / GCC', command: 'g++', compileArgs: ['-O2', sourcePath, '-o', artifact, ...libraries], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });

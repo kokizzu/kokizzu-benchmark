@@ -188,6 +188,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | V · JSON typed record | V 0.5.2 ca8db7c |  | 11.190 (11.050–11.430) | 10.960 (10.860–11.200) | 123.56 (121.80–124.46) | 1749 |
 | Python / PyPy · JSON typed record | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 11.470 (11.440–11.550) | 11.340 (11.330–11.390) | 108.70 (108.46–111.15) |  |
 | Python / CPython · JSON typed record | Python 3.12.3 |  | 12.790 (12.760–13.030) | 12.700 (12.640–12.920) | 29.21 (28.94–29.67) |  |
+| C / GCC · JSON-GLib · JSON typed record | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.253 | 16.730 (16.670–17.160) | 16.690 (16.610–17.100) | 9.09 (8.60–9.86) | 27 |
 | Ruby · JSON typed record | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 19.490 (18.820–19.570) | 19.330 (18.700–19.410) | 45.54 (45.29–46.28) |  |
 
 ### Big integer arithmetic
