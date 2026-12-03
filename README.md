@@ -168,6 +168,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Julia · JSON dynamic map | julia version 1.13.4 |  | 17.630 (16.640–24.530) | 18.460 (17.440–24.530) | 358.28 (354.73–365.50) |  |
 | Go · JSON dynamic map | go version go1.26.4 linux/amd64 | 2.299 | 20.410 (19.010–26.500) | 31.260 (30.470–34.160) | 50.71 (49.65–51.86) | 2929 |
 | V · JSON dynamic map | V 0.5.2 ca8db7c | 25.790 | 21.530 (21.090–21.770) | 21.320 (20.880–21.510) | 122.66 (121.86–122.66) | 1749 |
+| Lua / LuaJIT · JSON dynamic map | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 25.120 (24.930–25.720) | 24.930 (24.780–25.470) | 46.30 (45.61–46.57) |  |
 
 #### Typed record
 
@@ -194,6 +195,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | C / GCC · JSON-GLib · JSON typed record | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.253 | 16.730 (16.670–17.160) | 16.690 (16.610–17.100) | 9.09 (8.60–9.86) | 27 |
 | Ruby · JSON typed record | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 19.490 (18.820–19.570) | 19.330 (18.700–19.410) | 45.54 (45.29–46.28) |  |
 | Julia · JSON typed record | julia version 1.13.4 |  | 26.090 (25.100–29.060) | 26.690 (25.690–29.140) | 365.21 (364.03–378.38) |  |
+| Lua / LuaJIT · JSON typed record | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 27.890 (25.840–31.540) | 27.510 (25.620–29.870) | 44.59 (43.66–45.50) |  |
 
 ### Big integer arithmetic
 
