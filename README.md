@@ -152,6 +152,8 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | JavaScript / Bun · JSON dynamic map | 1.0.6 |  | 2.960 (2.790–3.180) | 2.930 (2.760–3.160) | 122.92 (121.51–123.07) |  |
+| Visual Basic · JSON dynamic map | dotnet SDK 11.0.100 | 2.348 | 6.920 (6.890–7.130) | 7.260 (7.180–7.400) | 96.16 (93.79–96.72) | 15 |
+| C# · JSON dynamic map | dotnet SDK 11.0.100 | 2.949 | 7.120 (7.080–7.160) | 7.410 (7.380–7.430) | 97.64 (97.48–98.53) | 17 |
 | Go · JSON dynamic map | go version go1.26.4 linux/amd64 | 2.299 | 20.410 (19.010–26.500) | 31.260 (30.470–34.160) | 50.71 (49.65–51.86) | 2929 |
 
 #### Typed record
@@ -161,6 +163,8 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C# · JSON typed record | dotnet SDK 11.0.100 | 2.357 | 3.800 (3.780–3.940) | 4.170 (4.140–4.270) | 93.50 (90.55–93.74) | 17 |
+| Visual Basic · JSON typed record | dotnet SDK 11.0.100 | 2.222 | 4.000 (3.930–4.110) | 4.360 (4.340–4.530) | 94.95 (94.48–95.23) | 15 |
 | JavaScript / Bun · JSON typed record | 1.0.6 |  | 4.440 (4.400–4.450) | 4.410 (4.370–4.430) | 122.09 (122.06–122.84) |  |
 | Go · JSON typed record | go version go1.26.4 linux/amd64 |  | 6.680 (6.670–6.930) | 8.610 (8.490–8.840) | 47.71 (47.40–47.94) | 2929 |
 

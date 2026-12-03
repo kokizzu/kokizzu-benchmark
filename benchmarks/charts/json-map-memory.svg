@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="198" viewBox="0 0 1240 198" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="258" viewBox="0 0 1240 258" role="img" aria-labelledby="title desc">
 <title id="title">JSON · Dynamic map memory comparison</title><desc id="desc">Median peak resident memory over 3 runs. Horizontal axis uses a logarithmic MiB scale. Measured 2026-12-03.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">JSON · Dynamic map · median peak RAM</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-03 · MiB, logarithmic scale · lower uses less memory</text>
-<line x1="460" y1="66" x2="460" y2="136" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="160" text-anchor="middle" fill="#526173" font-size="13">10 MiB</text>
-<line x1="750" y1="66" x2="750" y2="136" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="160" text-anchor="middle" fill="#526173" font-size="13">100 MiB</text>
-<line x1="1040" y1="66" x2="1040" y2="136" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="160" text-anchor="middle" fill="#526173" font-size="13">1000 MiB</text>
+<line x1="460" y1="66" x2="460" y2="196" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="220" text-anchor="middle" fill="#526173" font-size="13">10 MiB</text>
+<line x1="750" y1="66" x2="750" y2="196" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="220" text-anchor="middle" fill="#526173" font-size="13">100 MiB</text>
+<line x1="1040" y1="66" x2="1040" y2="196" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="220" text-anchor="middle" fill="#526173" font-size="13">1000 MiB</text>
 <text x="446" y="95" text-anchor="end" fill="#243447" font-size="13">Go · JSON dynamic map</text><rect x="460" y="79" width="204.4771470588832" height="18" rx="4" fill="#00a3c4"/><text x="672.4771470588832" y="94" fill="#243447" font-size="12">50.71 MiB</text>
-<text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">JavaScript / Bun · JSON dynamic map</text><rect x="460" y="109" width="315.99053995945883" height="18" rx="4" fill="#a98b00"/><text x="783.9905399594588" y="124" fill="#243447" font-size="12">122.92 MiB</text>
-<text x="750" y="186" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Peak RAM (MiB, log scale)</text>
+<text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">Visual Basic · JSON dynamic map</text><rect x="460" y="109" width="285.0683918510126" height="18" rx="4" fill="#59a5e0"/><text x="753.0683918510126" y="124" fill="#243447" font-size="12">96.16 MiB</text>
+<text x="446" y="155" text-anchor="end" fill="#243447" font-size="13">C# · JSON dynamic map</text><rect x="460" y="139" width="286.9978982196049" height="18" rx="4" fill="#2f6f5e"/><text x="754.9978982196048" y="154" fill="#243447" font-size="12">97.64 MiB</text>
+<text x="446" y="185" text-anchor="end" fill="#243447" font-size="13">JavaScript / Bun · JSON dynamic map</text><rect x="460" y="169" width="315.99053995945883" height="18" rx="4" fill="#a98b00"/><text x="783.9905399594588" y="184" fill="#243447" font-size="12">122.92 MiB</text>
+<text x="750" y="246" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Peak RAM (MiB, log scale)</text>
 </svg>

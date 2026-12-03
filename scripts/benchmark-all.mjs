@@ -108,9 +108,14 @@ function commandResult(command, args, cwd, extra = {}) {
     maxBuffer: 32 * 1024 * 1024,
     ...extra,
   });
-  if (result.error) throw new Error(`${command}: ${result.error.message}`);
+  if (result.error) {
+    const spawn = result.error;
+    const details = [spawn.message, spawn.code, spawn.syscall, spawn.path].filter(Boolean).join(' ');
+    const output = [result.stdout, result.stderr].filter(Boolean).join(' ').trim();
+    throw new Error(`${command}: spawn error ${details || 'unknown'}${output ? `: ${output.slice(0, 300)}` : ''}`);
+  }
   if (result.status !== 0) {
-    const detail = (result.stderr ?? result.stdout ?? '').trim().split(/\r?\n/).slice(0, 4).join(' | ');
+    const detail = (result.stderr ?? result.stdout ?? '').trim().split(/\r?\n/).slice(0, 4).join(' | ') || 'no diagnostic output';
     const end = result.signal ? ` (signal ${result.signal})` : ` (exit ${result.status})`;
     throw new Error(`${command}${end}${detail ? `: ${detail.slice(0, 300)}` : ''}`);
   }
@@ -170,7 +175,7 @@ function buildPlans(workload, sourcePath, relativePath) {
       runCommand: 'dotnet',
       runArgs: [assembly],
       binary: assembly,
-      cwd: projectDir,
+      cwd: workload === 'json' ? directory : projectDir,
     });
   } else if (extension === '.go') {
     const isAssocModulePackage = relativePath.startsWith('assoc/go-');
