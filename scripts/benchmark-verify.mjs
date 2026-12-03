@@ -30,6 +30,11 @@ function validateGooseJit(rows, section = '') {
     [...skippedJitLabels].every(label => !jitLabels.has(label));
   return { aheadCount: aheadOfTime.length, jitCount: jit.length, skippedCount: skippedJitLabels.size, complete };
 }
+function zigChartBarsAreGreen(svg, rows) {
+  const lines = svg.split('\n');
+  return rows.filter(row => row[0].startsWith('Zig ·')).every(row =>
+    lines.some(line => line.includes(`>${row[0]}</text><rect`) && line.includes('fill="#2e8b57"')));
+}
 if (requestedWorkload && !workloads.some(([, slug]) => slug === requestedWorkload)) {
   throw new Error(`unknown workload: ${requestedWorkload}`);
 }
@@ -79,8 +84,9 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       const chartsValid = groupSection.includes(`](${runtimePath})`) && groupSection.includes(`](${memoryPath})`) &&
         runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
         memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
-      const groupOk = rows.length > 0 && sorted && columnsValid && labelsUnique && gooseJit.complete && chartsValid;
-      console.log(`${groupOk ? 'PASS' : 'FAIL'} Sorting algorithms ${group.token}: ${rows.length} unique rows, sorted within size; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; charts ${chartsValid ? 'linked and separate' : 'missing or invalid'}`);
+      const zigColorValid = zigChartBarsAreGreen(runtimeChart, rows) && zigChartBarsAreGreen(memoryChart, rows);
+      const groupOk = rows.length > 0 && sorted && columnsValid && labelsUnique && gooseJit.complete && chartsValid && zigColorValid;
+      console.log(`${groupOk ? 'PASS' : 'FAIL'} Sorting algorithms ${group.token}: ${rows.length} unique rows, sorted within size; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; Zig bars ${zigColorValid ? 'green' : 'wrong color'}; charts ${chartsValid ? 'linked and separate' : 'missing or invalid'}`);
       sortRows += rows.length;
       sortOk &&= groupOk;
     }
@@ -125,8 +131,9 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       const chartsValid = groupSection.includes(`](${runtimePath})`) && groupSection.includes(`](${memoryPath})`) &&
         runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
         memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
-      const groupOk = rows.length > 0 && sorted && labelsUnique && algorithmsMatch && columnsValid && gooseJit.complete && chartsValid;
-      console.log(`${groupOk ? 'PASS' : 'FAIL'} Prime ${group.segmented ? 'segmented sieve' : 'trial division'}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; strategy labels ${algorithmsMatch ? 'consistent' : 'mixed'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}`);
+      const zigColorValid = zigChartBarsAreGreen(runtimeChart, rows) && zigChartBarsAreGreen(memoryChart, rows);
+      const groupOk = rows.length > 0 && sorted && labelsUnique && algorithmsMatch && columnsValid && gooseJit.complete && chartsValid && zigColorValid;
+      console.log(`${groupOk ? 'PASS' : 'FAIL'} Prime ${group.segmented ? 'segmented sieve' : 'trial division'}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; Zig bars ${zigColorValid ? 'green' : 'wrong color'}; strategy labels ${algorithmsMatch ? 'consistent' : 'mixed'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}`);
       primeRows += rows.length;
       primeOk &&= groupOk;
     }
@@ -175,6 +182,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const memoryChartExists = existsSync(memoryChartPath);
   const memoryChart = memoryChartExists ? readFileSync(memoryChartPath, 'utf8') : '';
   const memoryChartValid = memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
+  const zigColorValid = zigChartBarsAreGreen(chart, rows) && zigChartBarsAreGreen(memoryChart, rows);
   const hatLabel = slug === 'assoc' ? 'Goose · HAT-trie' : slug === 'assoc-small' ? 'Goose · HAT-trie (small)' : null;
   const hatRowCount = hatLabel ? rows.filter(row => row[0] === hatLabel).length : 1;
   const hatChartsUnique = !hatLabel || [chart, memoryChart].every(svg => svg.split(`>${hatLabel}</text>`).length - 1 === 1);
@@ -191,8 +199,8 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   const judyRowCount = judyLabel ? rows.filter(row => row[0] === judyLabel).length : 1;
   const judyChartsUnique = !judyLabel || [chart, memoryChart].every(svg => svg.split(`>${judyLabel}</text>`).length - 1 === 1);
   rowTotal += rows.length;
-  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && gooseJit.complete && hatRowCount === 1 && hatChartsUnique && cedarRowCount === 1 && cedarChartsUnique && swissRowCount === 1 && swissChartsUnique && haxmapRowCount === 1 && haxmapChartsUnique && judyRowCount === 1 && judyChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
-  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}, labels/columns ${gooseJit.complete ? 'valid' : 'incomplete'}; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; Cedar-trie row/chart count ${cedarLabel ? `${cedarRowCount}/${cedarChartsUnique ? 1 : 0}` : 'n/a'}; Swiss-table row/chart count ${swissLabel ? `${swissRowCount}/${swissChartsUnique ? 1 : 0}` : 'n/a'}; haxmap row/chart count ${haxmapLabel ? `${haxmapRowCount}/${haxmapChartsUnique ? 1 : 0}` : 'n/a'}; Judy-array row/chart count ${judyLabel ? `${judyRowCount}/${judyChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
+  const sectionOk = rows.length > 0 && sorted && columnsValid && labelsUnique && gooseJit.complete && zigColorValid && hatRowCount === 1 && hatChartsUnique && cedarRowCount === 1 && cedarChartsUnique && swissRowCount === 1 && swissChartsUnique && haxmapRowCount === 1 && haxmapChartsUnique && judyRowCount === 1 && judyChartsUnique && chartLinked && chartValid && memoryChartLinked && memoryChartValid;
+  console.log(`${sectionOk ? 'PASS' : 'FAIL'} ${heading}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}, labels/columns ${gooseJit.complete ? 'valid' : 'incomplete'}; Zig bars ${zigColorValid ? 'green' : 'wrong color'}; HAT-trie row/chart count ${hatLabel ? `${hatRowCount}/${hatChartsUnique ? 1 : 0}` : 'n/a'}; Cedar-trie row/chart count ${cedarLabel ? `${cedarRowCount}/${cedarChartsUnique ? 1 : 0}` : 'n/a'}; Swiss-table row/chart count ${swissLabel ? `${swissRowCount}/${swissChartsUnique ? 1 : 0}` : 'n/a'}; haxmap row/chart count ${haxmapLabel ? `${haxmapRowCount}/${haxmapChartsUnique ? 1 : 0}` : 'n/a'}; Judy-array row/chart count ${judyLabel ? `${judyRowCount}/${judyChartsUnique ? 1 : 0}` : 'n/a'}; charts ${chartLinked && chartValid && memoryChartLinked && memoryChartValid ? 'linked and present' : 'missing or invalid'}`);
   ok &&= sectionOk;
 }
 

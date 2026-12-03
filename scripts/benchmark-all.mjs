@@ -11,12 +11,12 @@ const repetitions = 3;
 const sampleTimeoutMs = 60 * 1000;
 const addressSpaceLimitBytes = 32 * 1024 ** 3;
 const limitCommand = '/usr/bin/prlimit';
-const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb']);
+const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
 const versionCommands = {
   gcc: ['--version'], 'g++': ['--version'], go: ['version'], javac: ['-version'], java: ['--version'],
   bun: ['--version'], node: ['--version'], pypy: ['--version'], python3: ['--version'], luajit: ['-v'], ruby: ['--version'],
   php: ['--version'], julia: ['--version'], v: ['-version'], nim: ['--version'], crystal: ['--version'],
-  dart: ['--version'], tcc: ['--version'], rustc: ['--version'], dotnet: ['--version'],
+  dart: ['--version'], tcc: ['--version'], rustc: ['--version'], dotnet: ['--version'], zig: ['version'],
 };
 const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
@@ -198,6 +198,8 @@ function buildPlans(workload, sourcePath, relativePath) {
     add({ suffix: 'Dart', command: 'dart', compileArgs: ['compile', 'exe', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   } else if (extension === '.rs') {
     add({ suffix: 'Rust', command: 'rustc', compileArgs: ['-O', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+  } else if (extension === '.zig') {
+    add({ suffix: 'Zig', command: 'zig', compileArgs: ['build-exe', '-Ofast', '-lc', sourcePath, `-femit-bin=${artifact}`], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   }
 
   return plans;
@@ -604,15 +606,38 @@ function vSortPlans() {
   });
 }
 
+function zigSortPlans() {
+  return sortAlgorithms.map((algorithm) => {
+    const count = smallSortAlgorithms.has(algorithm) ? 200000 : 10000000;
+    const binary = makeOutputPath('sort', `zig-${algorithm}`);
+    const sourcePath = path.join(root, 'sort/sort.zig');
+    return {
+      workload: 'sort',
+      relativePath: `sort/sort.zig:${algorithm}`,
+      label: `Zig · ${labels[algorithm]} (N=${count.toLocaleString('en-US')})`,
+      suffix: 'Zig sorting algorithm',
+      sourcePath,
+      command: 'zig',
+      compilerLabel: installed.get('zig') ?? 'Zig unavailable',
+      compileArgs: ['build-exe', '-Ofast', '-lc', sourcePath, `-femit-bin=${binary}`],
+      binary,
+      runCommand: binary,
+      runArgs: [algorithm, String(count)],
+      cwd: root,
+    };
+  });
+}
+
 function mainPlans() {
   const plans = [];
   for (const workload of Object.keys(workloadInfo)) {
     for (const source of collectSources(workload)) {
-      if (workload === 'sort' && source.relative === 'sort/sort.v') continue;
+      if (workload === 'sort' && ['sort/sort.v', 'sort/sort.zig'].includes(source.relative)) continue;
       for (const plan of buildPlans(workload, source.absolute, source.relative)) plans.push(plan);
     }
   }
   if (fs.existsSync(path.join(root, 'sort/sort.v'))) plans.push(...vSortPlans());
+  if (fs.existsSync(path.join(root, 'sort/sort.zig'))) plans.push(...zigSortPlans());
   return plans;
 }
 
@@ -867,7 +892,7 @@ function updateReadme(date) {
     '',
     ...Object.keys(workloadInfo).flatMap((workload, index) => [tableFor(workload, date), ...(index < Object.keys(workloadInfo).length - 1 ? [''] : [])]),
     '',
-     'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc`, `make benchmark-toolchains WORKLOAD=assoc`, or `make benchmark-goose-jit-parse`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.',
+      'These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc`, `make benchmark-toolchains WORKLOAD=assoc`, `make benchmark-goose-jit-parse`, or `make benchmark-zig-num-comb`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.',
     '',
   ].join('\n');
   const prefix = readme.slice(0, sectionIndex).replace(/\n*$/, '\n\n');
@@ -884,8 +909,8 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh'];
-  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-render');
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh'];
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-zig WORKLOAD=<workload> | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
   if (mode === 'goose-hat-trie' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose HAT-trie supports WORKLOAD=assoc or WORKLOAD=assoc-small');
@@ -927,6 +952,8 @@ async function main() {
       (mode === 'prime' && plan.workload === 'prime') ||
       (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)) ||
       (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
+  : mode === 'zig'
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && plan.command === 'zig' && !alreadyMeasured(plan))
   : mode === 'v' || mode === 'v-refresh' || mode === 'toolchains'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' || mode === 'v-refresh' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && (mode === 'v-refresh' || !alreadyMeasured(plan)))
   : mode === 'workload' || mode === 'workload-refresh'
@@ -982,7 +1009,8 @@ async function main() {
       ? item.workload !== requestedWorkload
       : ['repair-workload', 'repair-variant'].includes(mode)
       ? !(item.workload === requestedWorkload && repairLabels.has(item.label))
-      : mode === 'prime'
+        : mode === 'zig' ? !(item.workload === requestedWorkload && item.label.startsWith('Zig ·'))
+       : mode === 'prime'
       ? item.workload !== 'prime'
         : mode === 'prime-missing'
           ? !invalidPrimeLabels.has(item.label)
@@ -1012,6 +1040,7 @@ async function main() {
       : mode === 'workload' ? item.workload !== requestedWorkload
       : ['repair-workload', 'repair-variant'].includes(mode)
       ? !(item.workload === requestedWorkload && repairLabels.has(item.implementation))
+      : mode === 'zig' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Zig ·'))
       : mode === 'prime'
       ? item.workload !== 'prime'
        : mode === 'prime-missing'

@@ -35,6 +35,33 @@ benchmark-goose-jit-sort:
 benchmark-goose-jit-str-comb:
 	bun scripts/benchmark-all.mjs goose-jit str-comb
 
+.PHONY: benchmark-zig benchmark-zig-assoc benchmark-zig-assoc-small benchmark-zig-num-comb benchmark-zig-prime benchmark-zig-parse benchmark-zig-bigint benchmark-zig-sort benchmark-zig-str-comb
+benchmark-zig: benchmark-zig-assoc benchmark-zig-assoc-small benchmark-zig-num-comb benchmark-zig-prime benchmark-zig-parse benchmark-zig-bigint benchmark-zig-sort benchmark-zig-str-comb
+
+benchmark-zig-assoc:
+	bun scripts/benchmark-all.mjs zig assoc
+
+benchmark-zig-assoc-small:
+	bun scripts/benchmark-all.mjs zig assoc-small
+
+benchmark-zig-num-comb:
+	bun scripts/benchmark-all.mjs zig num-comb
+
+benchmark-zig-prime:
+	bun scripts/benchmark-all.mjs zig prime
+
+benchmark-zig-parse:
+	bun scripts/benchmark-all.mjs zig parse
+
+benchmark-zig-bigint:
+	bun scripts/benchmark-all.mjs zig bigint
+
+benchmark-zig-sort:
+	bun scripts/benchmark-all.mjs zig sort
+
+benchmark-zig-str-comb:
+	bun scripts/benchmark-all.mjs zig str-comb
+
 benchmark-goose-check:
 	bun scripts/benchmark-goose-check.mjs
 
