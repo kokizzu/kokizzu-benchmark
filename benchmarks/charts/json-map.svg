@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="618" viewBox="0 0 1240 618" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="648" viewBox="0 0 1240 648" role="img" aria-labelledby="title desc">
 <title id="title">JSON · Dynamic map runtime comparison</title><desc id="desc">Median real runtime over 3 runs. Horizontal axis uses a logarithmic seconds scale. Measured 2026-12-03.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">JSON · Dynamic map · median real time</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-03 · seconds, logarithmic scale · lower is faster</text>
-<line x1="460" y1="66" x2="460" y2="556" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="580" text-anchor="middle" fill="#526173" font-size="13">1 s</text>
-<line x1="750" y1="66" x2="750" y2="556" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="580" text-anchor="middle" fill="#526173" font-size="13">10 s</text>
-<line x1="1040" y1="66" x2="1040" y2="556" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="580" text-anchor="middle" fill="#526173" font-size="13">100 s</text>
+<line x1="460" y1="66" x2="460" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="610" text-anchor="middle" fill="#526173" font-size="13">1 s</text>
+<line x1="750" y1="66" x2="750" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="750" y="610" text-anchor="middle" fill="#526173" font-size="13">10 s</text>
+<line x1="1040" y1="66" x2="1040" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="610" text-anchor="middle" fill="#526173" font-size="13">100 s</text>
 <text x="446" y="95" text-anchor="end" fill="#243447" font-size="13">Rust · JSON dynamic map</text><rect x="460" y="79" width="100.44236259068522" height="18" rx="4" fill="#b85c2c"/><text x="568.4423625906852" y="94" fill="#243447" font-size="12">2.220 s</text>
 <text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">C++ / GCC · JSON dynamic map</text><rect x="460" y="109" width="116.40615682664779" height="18" rx="4" fill="#416b9b"/><text x="584.4061568266478" y="124" fill="#243447" font-size="12">2.520 s</text>
 <text x="446" y="155" text-anchor="end" fill="#243447" font-size="13">JavaScript / Bun · JSON dynamic map</text><rect x="460" y="139" width="136.67459620709218" height="18" rx="4" fill="#a98b00"/><text x="604.6745962070922" y="154" fill="#243447" font-size="12">2.960 s</text>
@@ -18,7 +18,8 @@
 <text x="446" y="425" text-anchor="end" fill="#243447" font-size="13">Nim · JSON dynamic map</text><rect x="460" y="409" width="327.7967928635518" height="18" rx="4" fill="#ffcc00"/><text x="795.7967928635518" y="424" fill="#243447" font-size="12">13.500 s</text>
 <text x="446" y="455" text-anchor="end" fill="#243447" font-size="13">Zig · JSON dynamic map</text><rect x="460" y="439" width="330.6561667878031" height="18" rx="4" fill="#2e8b57"/><text x="798.6561667878032" y="454" fill="#243447" font-size="12">13.810 s</text>
 <text x="446" y="485" text-anchor="end" fill="#243447" font-size="13">Ruby · JSON dynamic map</text><rect x="460" y="469" width="338.6076750909838" height="18" rx="4" fill="#c0394b"/><text x="806.6076750909838" y="484" fill="#243447" font-size="12">14.710 s</text>
-<text x="446" y="515" text-anchor="end" fill="#243447" font-size="13">Go · JSON dynamic map</text><rect x="460" y="499" width="379.85447136766044" height="18" rx="4" fill="#00a3c4"/><text x="847.8544713676604" y="514" fill="#243447" font-size="12">20.410 s</text>
-<text x="446" y="545" text-anchor="end" fill="#243447" font-size="13">V · JSON dynamic map</text><rect x="460" y="529" width="386.58276864881134" height="18" rx="4" fill="#568f31"/><text x="854.5827686488113" y="544" fill="#243447" font-size="12">21.530 s</text>
-<text x="750" y="606" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Real duration (seconds, log scale)</text>
+<text x="446" y="515" text-anchor="end" fill="#243447" font-size="13">Julia · JSON dynamic map</text><rect x="460" y="499" width="361.4131705668034" height="18" rx="4" fill="#8c54a2"/><text x="829.4131705668034" y="514" fill="#243447" font-size="12">17.630 s</text>
+<text x="446" y="545" text-anchor="end" fill="#243447" font-size="13">Go · JSON dynamic map</text><rect x="460" y="529" width="379.85447136766044" height="18" rx="4" fill="#00a3c4"/><text x="847.8544713676604" y="544" fill="#243447" font-size="12">20.410 s</text>
+<text x="446" y="575" text-anchor="end" fill="#243447" font-size="13">V · JSON dynamic map</text><rect x="460" y="559" width="386.58276864881134" height="18" rx="4" fill="#568f31"/><text x="854.5827686488113" y="574" fill="#243447" font-size="12">21.530 s</text>
+<text x="750" y="636" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Real duration (seconds, log scale)</text>
 </svg>

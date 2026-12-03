@@ -72,6 +72,7 @@ const allowed = [
   'json/Cargo.lock',
   'json/json.c',
   'json/json.java',
+  'json/json.jl',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',

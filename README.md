@@ -165,6 +165,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Nim · JSON dynamic map | Nim Compiler Version 2.4.2 [Linux: amd64] | 2.063 | 13.500 (13.330–14.120) | 13.350 (13.170–13.970) | 95.84 (95.84–96.59) | 235 |
 | Zig · JSON dynamic map | 0.17.1 | 16.945 | 13.810 (13.700–14.050) | 7.030 (6.950–7.050) | 280.97 (280.94–280.97) | 4372 |
 | Ruby · JSON dynamic map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 14.710 (14.680–15.180) | 14.580 (14.580–15.080) | 45.52 (44.54–45.58) |  |
+| Julia · JSON dynamic map | julia version 1.13.4 |  | 17.630 (16.640–24.530) | 18.460 (17.440–24.530) | 358.28 (354.73–365.50) |  |
 | Go · JSON dynamic map | go version go1.26.4 linux/amd64 | 2.299 | 20.410 (19.010–26.500) | 31.260 (30.470–34.160) | 50.71 (49.65–51.86) | 2929 |
 | V · JSON dynamic map | V 0.5.2 ca8db7c | 25.790 | 21.530 (21.090–21.770) | 21.320 (20.880–21.510) | 122.66 (121.86–122.66) | 1749 |
 
@@ -192,6 +193,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Python / CPython · JSON typed record | Python 3.12.3 |  | 12.790 (12.760–13.030) | 12.700 (12.640–12.920) | 29.21 (28.94–29.67) |  |
 | C / GCC · JSON-GLib · JSON typed record | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.253 | 16.730 (16.670–17.160) | 16.690 (16.610–17.100) | 9.09 (8.60–9.86) | 27 |
 | Ruby · JSON typed record | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 19.490 (18.820–19.570) | 19.330 (18.700–19.410) | 45.54 (45.29–46.28) |  |
+| Julia · JSON typed record | julia version 1.13.4 |  | 26.090 (25.100–29.060) | 26.690 (25.690–29.140) | 365.21 (364.03–378.38) |  |
 
 ### Big integer arithmetic
 
