@@ -96,14 +96,14 @@ Toolchain versions are listed once here; implementation measurements and failure
 | Nim · table | 2.366 | 37.230 (33.970–40.040) | 32.660 (30.080–35.580) | 4102.05 (4102.05–4103.80) | 87 |
 | Lua / LuaJIT · table |  | 48.920 (47.780–49.720) | 46.670 (45.570–47.520) | 2193.80 (2193.42–2193.88) |  |
 | Python / CPython · dictionary |  | 52.370 (51.840–58.660) | 49.980 (49.420–54.890) | 3158.61 (3157.93–3158.62) |  |
-| Ruby · hash map |  | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) |  |
 
 <details>
-<summary>Failures (3)</summary>
+<summary>Failures (4)</summary>
 
 - JavaScript / Deno · object map: error: Uncaught (in promise) RangeError: Too many properties to enumerate
 - JavaScript / Bun · object map: previous run exceeded the 10-minute limit; not retried under the 60-second sample cap
 - JavaScript / Node.js · object map: exceeded the 60-second sample limit
+- Ruby · hash map: exceeded the 60-second sample limit
 
 </details>
 
@@ -417,8 +417,17 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 | Zig · bubble sort |  | 35.250 (35.220–35.350) | 35.130 (35.050–35.200) | 2.32 (2.32–2.32) | 3813 |
 | C# · bubble sort | 2.235 | 38.580 (38.150–38.640) | 38.370 (37.970–38.420) | 21.20 (21.04–21.52) | 5 |
 | V · insertion sort | 0.470 | 43.260 (42.750–47.200) | 42.920 (42.580–47.090) | 3.25 (3.02–3.28) | 1009 |
-| C++ / GCC · bubble sort | 0.274 | 95.800 (94.160–96.690) | 95.100 (93.730–96.010) | 3.50 (3.45–3.53) | 16 |
-| Goose · bubble sort | 0.450 | 98.300 (97.920–98.700) | 97.420 (97.270–97.690) | 2.08 (2.08–2.08) | 83 |
+
+<details>
+<summary>Failures (5)</summary>
+
+- Goose · JIT · bubble sort (N=200,000): exceeded the 60-second sample limit
+- V · bubble sort (N=200,000): exceeded the 60-second sample limit
+- V · selection sort (N=200,000): exceeded the 60-second sample limit
+- C++ / GCC · bubble sort (N=200,000): exceeded the 60-second sample limit
+- Goose · bubble sort (N=200,000): exceeded the 60-second sample limit
+
+</details>
 
 #### N=10,000,000
 
@@ -465,15 +474,6 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 | V · merge sort | 0.474 | 5.020 (4.960–5.080) | 4.950 (4.880–4.990) | 78.48 (77.89–78.73) | 1009 |
 | Goose · JIT · heap sort |  | 7.270 (6.920–7.520) | 7.210 (6.880–7.460) | 52.75 (52.30–53.01) |  |
 | V · heap sort | 0.522 | 7.720 (7.540–8.020) | 7.670 (7.490–7.950) | 40.27 (39.77–40.52) | 1009 |
-
-<details>
-<summary>Failures (3)</summary>
-
-- Goose · JIT · bubble sort (N=200,000): exceeded the 60-second sample limit
-- V · bubble sort (N=200,000): exceeded the 60-second sample limit
-- V · selection sort (N=200,000): exceeded the 60-second sample limit
-
-</details>
 
 
 ### String comb sort

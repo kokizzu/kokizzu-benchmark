@@ -2,11 +2,12 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { expectedPrimeCheckpoints, PRIME_TARGET } from './prime-workload-config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const compilerRoot = '/tmp/kokizzu-goose-v2026.4';
 const sources = ['assoc/assoc-hat-trie.goose', 'assoc/assoc-cedar-trie.goose', 'assoc/assoc-swiss.goose', 'assoc/assoc-haxmap.goose', 'assoc/assoc-judy.goose', 'assoc-small/assoc.goose', 'prime/prime.goose', 'sort/sort.goose'];
-const expectedPrimeCheckpoints = ['1299721', '2750161', '4256249', '5800139', '7368791', '8960467'];
+const primeCheckpoints = expectedPrimeCheckpoints(PRIME_TARGET);
 const addressSpaceLimitBytes = 32 * 1024 ** 3;
 
 function findCompiler(directory) {
@@ -58,10 +59,10 @@ try {
     throw new Error(`compiled Goose prime failed: ${run.error?.message ?? run.stderr ?? run.stdout ?? `exit ${run.status}`}`);
   }
   const checkpoints = (run.stdout ?? '').trim().split(/\r?\n/);
-  if (checkpoints.length !== expectedPrimeCheckpoints.length || checkpoints.some((value, index) => value !== expectedPrimeCheckpoints[index])) {
-    throw new Error(`prime checkpoint mismatch: expected ${expectedPrimeCheckpoints.join(',')}; got ${checkpoints.join(',')}`);
+  if (checkpoints.length !== primeCheckpoints.length || checkpoints.some((value, index) => value !== primeCheckpoints[index])) {
+    throw new Error(`prime checkpoint mismatch: expected ${primeCheckpoints.join(',')}; got ${checkpoints.join(',')}`);
   }
-  console.log('PASS prime/prime.goose: six exact prime checkpoints');
+  console.log(`PASS prime/prime.goose: ${primeCheckpoints.length} exact prime checkpoints through ${PRIME_TARGET}`);
 } finally {
   fs.rmSync(tempDir, { recursive: true, force: true });
 }

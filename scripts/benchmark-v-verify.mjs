@@ -45,8 +45,13 @@ function previousPeakMiB(workload, title, readme) {
   const section = readme.slice(start, end < 0 ? undefined : end);
   const line = section.split(/\r?\n/).find((item) => item.startsWith('| V · built-in map |'));
   if (!line) return null;
+  const headerLine = section.split(/\r?\n/).find((item) => item.startsWith('| Implementation |'));
+  if (!headerLine) return null;
+  const headers = headerLine.split('|').slice(1, -1).map((cell) => cell.trim());
+  const memoryIndex = headers.indexOf('Peak RAM (MiB)');
+  if (memoryIndex < 0) return null;
   const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
-  return Number(cells[5]?.match(/^([\d.]+)/)?.[1]) || null;
+  return Number(cells[memoryIndex]?.match(/^([\d.]+)/)?.[1]) || null;
 }
 
 function measure(binary, cwd) {

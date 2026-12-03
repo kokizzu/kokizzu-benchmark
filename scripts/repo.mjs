@@ -609,6 +609,7 @@ if (operation === 'state') {
     'benchmarks/charts/sort-200k-memory.svg',
     'scripts/benchmark-all.mjs',
     'scripts/benchmark-verify.mjs',
+    'scripts/benchmark-v-verify.mjs',
     'scripts/repo.mjs',
   ];
   const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
@@ -623,17 +624,23 @@ if (operation === 'state') {
   const names = [
     'README.md',
     'benchmarks/results.tsv',
+    'benchmarks/charts/assoc.svg',
+    'benchmarks/charts/assoc-memory.svg',
     'benchmarks/charts/num-comb-memory.svg',
     'benchmarks/charts/parse.svg',
     'benchmarks/charts/prime-segmented-memory.svg',
+    'benchmarks/charts/sort-200k.svg',
     'benchmarks/charts/sort-200k-memory.svg',
     'benchmarks/charts/sort.svg',
     'make/benchmark-utilities.mk',
     'make/repo.mk',
     'scripts/benchmark-all.mjs',
+    'scripts/benchmark-goose-check.mjs',
     'scripts/benchmark-results-utils.mjs',
     'scripts/benchmark-results-verify.mjs',
     'scripts/benchmark-verify.mjs',
+    'scripts/benchmark-v-verify.mjs',
+    'scripts/prime-workload-config.mjs',
     'scripts/repo.mjs',
   ];
   const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
@@ -1242,7 +1249,9 @@ if (operation === 'state') {
   if (!names.length) throw new Error('No staged changes to commit');
   git(['diff', '--cached', '--check']);
   if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged paths still have unstaged edits');
-  const inferredMessage = names.includes('parse/convert.cs') || names.includes('parse/convert.vb')
+  const inferredMessage = names.includes('scripts/prime-workload-config.mjs') && names.includes('scripts/benchmark-goose-check.mjs')
+    ? 'Repair benchmark migration and verification'
+    : names.includes('parse/convert.cs') || names.includes('parse/convert.vb')
     ? 'Add C# and Visual Basic conversion benchmarks'
     : names.includes('parse/bigint.cs') || names.includes('parse/bigint.vb')
       ? 'Add C# and Visual Basic bigint benchmarks'

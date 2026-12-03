@@ -6,7 +6,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { implementationColor } from './benchmark-colors.mjs';
 import { toolchainVersionMatches } from './benchmark-results-utils.mjs';
-import { PRIME_TARGET, SEGMENTED_PRIME_TARGET } from './prime-workload-config.mjs';
+import { expectedPrimeCheckpoints as calculatePrimeCheckpoints, PRIME_TARGET, SEGMENTED_PRIME_TARGET } from './prime-workload-config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const repetitions = 3;
@@ -572,26 +572,6 @@ function outputCheck(workload, stdout, expected, plan = undefined) {
         checkpoints.some((line, index) => line !== expected[index])) {
       throw new Error(`prime workload must emit the exact expected checkpoint primes through ${target}`);
     }
-  }
-}
-
-function calculatePrimeCheckpoints(target) {
-  let limit = target + 4096;
-  while (true) {
-    const composite = new Uint8Array(limit + 1);
-    for (let candidate = 3; candidate * candidate <= limit; candidate += 2) {
-      if (composite[candidate]) continue;
-      for (let multiple = candidate * candidate; multiple <= limit; multiple += candidate * 2) composite[multiple] = 1;
-    }
-    const checkpoints = [];
-    let oddPrimeCount = 0;
-    for (let candidate = 3; candidate <= limit; candidate += 2) {
-      if (composite[candidate]) continue;
-      oddPrimeCount += 1;
-      if (oddPrimeCount % 100_000 === 0) checkpoints.push(String(candidate));
-      if (candidate > target) return checkpoints;
-    }
-    limit *= 2;
   }
 }
 
@@ -1281,7 +1261,11 @@ function readLegacyReadmeResults(readmeOverride) {
     const versionSection = readme.slice(versionsHeading, workloadHeading < 0 ? undefined : workloadHeading);
     for (const line of versionSection.split(/\r?\n/).filter((item) => item.startsWith('| '))) {
       const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
-      if (cells.length === 3 && cells[0] !== 'Toolchain' && !cells[0].startsWith('---')) toolchainVersions.set(cells[0], cells[1]);
+      if (cells.length === 3 && cells[0] !== 'Toolchain' && !cells[0].startsWith('---')) {
+        for (const workloadTitle of cells[2].split(',').map((item) => item.trim())) {
+          toolchainVersions.set(`${cells[0]}\u0000${workloadTitle}`, cells[1]);
+        }
+      }
     }
   }
   const previous = { results: [], notMeasured: [] };
@@ -1292,29 +1276,42 @@ function readLegacyReadmeResults(readmeOverride) {
     const next = readme.indexOf('\n### ', start + heading.length);
     const section = readme.slice(start, next < 0 ? readme.length : next);
     let sectionGroup = '';
+    let tableColumns = [];
     for (const line of section.split(/\r?\n/)) {
       if (line.startsWith('#### ')) {
         sectionGroup = line.slice('#### '.length).trim();
+        tableColumns = [];
         continue;
       }
-      if (!line.startsWith('| ') || line.startsWith('| Implementation') || line.startsWith('| ---')) continue;
+      if (line.startsWith('| Implementation')) {
+        tableColumns = line.split('|').slice(1, -1).map((cell) => cell.trim());
+        continue;
+      }
+      if (!line.startsWith('| ') || line.startsWith('| ---') || tableColumns.length === 0) continue;
       const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
-      if (cells.length !== 6 && cells.length !== 7) continue;
-      const offset = cells.length === 7 ? 1 : 0;
+      if (cells.length !== tableColumns.length) continue;
+      const legacyOffset = tableColumns.length === 7 ? 1 : 0;
+      const cellFor = (name, fallback) => {
+        const index = tableColumns.indexOf(name);
+        return index >= 0 ? cells[index] : cells[fallback] ?? '';
+      };
       const range = (value) => {
         const match = value.match(/^([\d.]+) \(([\d.]+)–([\d.]+)\)$/);
         return match ? { median: Number(match[1]), min: Number(match[2]), max: Number(match[3]) } : null;
       };
-      const compileSeconds = offset && cells[2] !== '' ? Number(cells[2]) : null;
-      const duration = range(cells[2 + offset]);
-      const cpu = range(cells[3 + offset]);
-      const memoryMiB = range(cells[4 + offset]);
+      const compileValue = cellFor('Compile time (s)', legacyOffset ? 2 : -1);
+      const compileSeconds = compileValue !== '' ? Number(compileValue) : null;
+      const duration = range(cellFor('Real time (s)', 2 + legacyOffset));
+      const cpu = range(cellFor('CPU time (s)', 3 + legacyOffset));
+      const memoryMiB = range(cellFor('Peak RAM (MiB)', 4 + legacyOffset));
       if (!duration || !cpu || !memoryMiB) continue;
-      const binary = cells[5 + offset].match(/^([\d.]+)/);
+      const binary = cellFor('Binary size (KiB)', 5 + legacyOffset).match(/^([\d.]+)/);
       const label = normalizeResultLabel(workload, restoreTableLabel(workload, cells[0], sectionGroup));
       const toolchain = toolchainDisplayForLabel(label);
+      const compilerColumn = ['Compiler', 'Interpreter / compiler', 'Toolchain version']
+        .map((name) => tableColumns.indexOf(name)).find((index) => index >= 0);
       const result = {
-        workload, group: sectionGroup, label, compiler: offset ? cells[1] : (toolchainVersions.get(toolchain) ?? ''), compileSeconds: Number.isFinite(compileSeconds) ? compileSeconds : null,
+        workload, group: sectionGroup, label, compiler: compilerColumn === undefined ? (toolchainVersions.get(`${toolchain}\u0000${info.title}`) ?? '') : cells[compilerColumn], compileSeconds: Number.isFinite(compileSeconds) ? compileSeconds : null,
         duration, cpu, memoryMiB,
         binaryKiB: binary ? Math.ceil(Number(binary[1])) : null,
         source: '', measuredOn, hostCpu,
@@ -1340,13 +1337,13 @@ function readLegacyReadmeResults(readmeOverride) {
         const toolchainId = toolchainIdForDisplay(toolchain);
         previous.notMeasured.push({
           workload,
-          group: workload === 'prime' ? resultGroup(workload, label) : resultGroup(workload, label, sectionGroup),
+          group: ['prime', 'sort'].includes(workload) ? resultGroup(workload, label) : resultGroup(workload, label, sectionGroup),
           implementation: label,
           reason,
           status: /exceeded the \d+-(?:second|minute) (?:sample )?limit/.test(reason) ? 'skipped' : 'failed',
           toolchain,
           toolchainId,
-          compilerVersion: '',
+          compilerVersion: toolchainVersions.get(`${toolchain}\u0000${workloadInfo[workload].title}`) ?? '',
           measuredOn,
           hostCpu,
         });
@@ -1360,12 +1357,29 @@ function readLegacyReadmeResults(readmeOverride) {
     seenNotes.add(key);
     return true;
   });
-  const versionsByToolchain = new Map();
+  const versionsByToolchainWorkload = new Map();
+  const versionsById = new Map();
   for (const result of previous.results) {
-    const key = `${result.toolchainId}\u0000${result.toolchain}`;
-    if (result.compiler && !versionsByToolchain.has(key)) versionsByToolchain.set(key, result.compiler);
+    const key = `${result.toolchainId}\u0000${result.toolchain}\u0000${result.workload}`;
+    if (result.compiler && !versionsByToolchainWorkload.has(key)) versionsByToolchainWorkload.set(key, result.compiler);
+    if (result.compiler) {
+      const versions = versionsById.get(result.toolchainId) ?? new Set();
+      versions.add(result.compiler);
+      versionsById.set(result.toolchainId, versions);
+    }
   }
-  for (const item of previous.notMeasured) item.compilerVersion = versionsByToolchain.get(`${item.toolchainId}\u0000${item.toolchain}`) ?? '';
+  for (const result of previous.results) {
+    if (!result.compiler) {
+      const key = `${result.toolchainId}\u0000${result.toolchain}\u0000${result.workload}`;
+      const versions = versionsById.get(result.toolchainId);
+      result.compiler = versionsByToolchainWorkload.get(key) ?? (versions?.size === 1 ? [...versions][0] : '');
+    }
+  }
+  for (const item of previous.notMeasured) {
+    const key = `${item.toolchainId}\u0000${item.toolchain}\u0000${item.workload}`;
+    const versions = versionsById.get(item.toolchainId);
+    item.compilerVersion ||= versionsByToolchainWorkload.get(key) ?? (versions?.size === 1 ? [...versions][0] : '');
+  }
   const overlapping = previous.results.filter((item) =>
     previous.notMeasured.some((note) => `${note.workload}\u0000${note.implementation}` === `${item.workload}\u0000${item.label}`));
   if (overlapping.length) {
@@ -1425,6 +1439,26 @@ function readPreviousResults() {
     } else {
       throw new Error(`benchmarks/results.tsv row ${index + 2} has unsupported status ${JSON.stringify(row.status)}`);
     }
+  }
+  const overLimit = previous.results.filter((row) => row.duration.max > sampleTimeoutMs / 1000);
+  if (overLimit.length) {
+    const overLimitKeys = new Set(overLimit.map((row) => `${row.workload}\u0000${row.label}`));
+    previous.results = previous.results.filter((row) => !overLimitKeys.has(`${row.workload}\u0000${row.label}`));
+    for (const row of overLimit) {
+      previous.notMeasured.push({
+        workload: row.workload,
+        group: row.group,
+        implementation: row.label,
+        reason: `exceeded the ${sampleTimeoutMs / 1000}-second sample limit`,
+        status: 'skipped',
+        toolchain: row.toolchain,
+        toolchainId: row.toolchainId,
+        compilerVersion: row.compiler,
+        measuredOn: row.measuredOn,
+        hostCpu: row.hostCpu,
+      });
+    }
+    process.stdout.write(`Removed ${overLimit.length} saved measurement(s) whose recorded maximum exceeded the current ${sampleTimeoutMs / 1000}-second sample limit.\n`);
   }
   const keys = new Set();
   for (const row of [...previous.results, ...previous.notMeasured]) {

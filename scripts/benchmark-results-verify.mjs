@@ -20,6 +20,7 @@ const workloads = [
   ['String comb sort', 'str-comb'],
 ];
 const workloadTitles = Object.fromEntries(workloads.map(([title, slug]) => [slug, title]));
+const sampleLimitSeconds = 60;
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
 const tsvPath = 'benchmarks/results.tsv';
@@ -71,6 +72,7 @@ for (const row of measured) {
       failures.push(`invalid ${metric[1]} range: ${row.implementation}`);
     }
   }
+  if (Number(row.real_max_seconds) > sampleLimitSeconds) failures.push(`measured row exceeds the ${sampleLimitSeconds}-second sample cap: ${row.workload} / ${row.implementation}`);
   if (!row.version || !row.toolchain || !row.toolchain_id || !row.measured_on || !row.host_cpu) failures.push(`missing result metadata: ${row.implementation}`);
 }
 for (const row of notMeasured) {
@@ -78,6 +80,13 @@ for (const row of notMeasured) {
   if (['compile_seconds', 'real_median_seconds', 'real_min_seconds', 'real_max_seconds', 'cpu_median_seconds', 'cpu_min_seconds', 'cpu_max_seconds', 'peak_ram_median_mib', 'peak_ram_min_mib', 'peak_ram_max_mib', 'binary_kib'].some((column) => row[column] !== '')) {
     failures.push(`not-measured row contains metrics: ${row.implementation}`);
   }
+}
+
+for (const row of records.filter((item) => ['prime', 'sort'].includes(item.workload))) {
+  const expectedGroup = row.workload === 'prime'
+    ? row.implementation.includes('(segmented sieve)') ? 'Segmented sieve (N=200,000,000)' : 'Trial division (N=25,000,000)'
+    : `N=${row.implementation.match(/\(N=([^)]+)\)$/)?.[1] ?? ''}`;
+  if (row.group !== expectedGroup) failures.push(`failure/result group does not match implementation target: ${row.workload} / ${row.implementation} is grouped under ${row.group}`);
 }
 
 function chartLabel(row) {

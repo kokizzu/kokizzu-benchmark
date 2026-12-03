@@ -33,11 +33,11 @@ assoc		measured	Nim · table			nim	Nim	Nim Compiler Version 2.4.2 [Linux: amd64]
 assoc		measured	PHP · assoc			php	PHP	PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS)		12.19	11.96	12.23	10.66	10.49	10.74	1419.42	1418.88	1420.41		2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc		measured	Python / CPython · dictionary			python3	Python / CPython	Python 3.12.3		52.37	51.84	58.66	49.98	49.42	54.89	3158.61	3157.93	3158.62		2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc		measured	Python / PyPy · dictionary			pypy	Python / PyPy	Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34)		25.54	25.4	27.18	22.01	21.98	23.3	3025.57	3025.29	3025.79		2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
-assoc		measured	Ruby · hash map			ruby	Ruby	ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux]		62.09	60.58	62.27	58.88	57.55	59.25	2896.94	2896.66	2897.47		2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc		measured	V · built-in map			v	V	V 0.5.2 ca8db7c	0.21	27.73	24.95	27.99	21.03	19	21.31	2719.96	2719.54	2720.35	771	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc		measured	Zig · hash map			zig	Zig	0.17.1	11.383	8.01	7.99	8.1	7.43	7.4	7.53	951.35	950.3	951.8	3717	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc		skipped	JavaScript / Bun · object map		previous run exceeded the 10-minute limit; not retried under the 60-second sample cap	bun	JavaScript / Bun	1.0.6												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc		skipped	JavaScript / Node.js · object map		exceeded the 60-second sample limit	node	JavaScript / Node.js	v24.18.0												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
+assoc		skipped	Ruby · hash map		exceeded the 60-second sample limit	ruby	Ruby	ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux]												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc-small		measured	C / GCC · uthash			gcc	C / GCC	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.12	1.98	1.92	2.06	1.8	1.72	1.87	280.38	280.29	280.64	17	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc-small		measured	C / TCC · uthash			tcc	C / TCC	tcc version 0.9.27 (x86_64 Linux)	0.007	2.65	2.6	2.67	2.45	2.43	2.46	280.76	280.48	280.93	12	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 assoc-small		measured	Crystal · hash map			crystal	Crystal	Crystal 1.22.3 [3462c0774] (2026-11-13)	9.977	1.1	1.02	1.16	1.36	1.26	1.4	276.89	265.63	277.92	1314	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
@@ -264,19 +264,14 @@ sort	N=10,000,000	measured	Zig · introsort (N=10,000,000)			zig	Zig	0.17.1		0.6
 sort	N=10,000,000	measured	Zig · merge sort (N=10,000,000)			zig	Zig	0.17.1		0.9	0.84	0.91	0.85	0.79	0.85	77.57	77.32	77.82	3813	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=10,000,000	measured	Zig · Shell sort (N=10,000,000)			zig	Zig	0.17.1		1.19	1.18	1.22	1.16	1.15	1.18	39.57	39.08	39.57	3813	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=10,000,000	measured	Zig · TimSort (N=10,000,000)			zig	Zig	0.17.1		0.73	0.71	0.75	0.69	0.68	0.71	58.63	58.57	58.81	3813	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
-sort	N=10,000,000	skipped	Goose · JIT · bubble sort (N=200,000)		exceeded the 60-second sample limit	goose	Goose JIT	Goose v2026.4 --jit (TinyCC)												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
-sort	N=10,000,000	skipped	V · bubble sort (N=200,000)		exceeded the 60-second sample limit	v	V	V 0.5.2 ca8db7c												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
-sort	N=10,000,000	skipped	V · selection sort (N=200,000)		exceeded the 60-second sample limit	v	V	V 0.5.2 ca8db7c												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	C# · binary insertion sort (N=200,000)			dotnet	C#	dotnet SDK 11.0.100	3.322	0.56	0.55	0.56	0.54	0.53	0.54	21.36	20.96	21.46	5	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	C# · bubble sort (N=200,000)			dotnet	C#	dotnet SDK 11.0.100	2.235	38.58	38.15	38.64	38.37	37.97	38.42	21.2	21.04	21.52	5	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	C# · insertion sort (N=200,000)			dotnet	C#	dotnet SDK 11.0.100	2.217	4.81	4.78	4.99	4.77	4.73	4.95	21.47	20.36	21.91	5	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	C# · selection sort (N=200,000)			dotnet	C#	dotnet SDK 11.0.100	2.184	5.09	4.96	5.22	5.06	4.94	5.17	21.73	21	22.45	5	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	C++ / GCC · binary insertion sort (N=200,000)			g++	C++ / GCC	g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.295	0.52	0.51	0.57	0.52	0.51	0.57	3.27	3.2	3.45	16	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
-sort	N=200,000	measured	C++ / GCC · bubble sort (N=200,000)			g++	C++ / GCC	g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.274	95.8	94.16	96.69	95.1	93.73	96.01	3.5	3.45	3.53	16	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	C++ / GCC · insertion sort (N=200,000)			g++	C++ / GCC	g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.233	4.95	4.52	5.06	4.93	4.51	5.02	3.51	3.5	3.53	16	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	C++ / GCC · selection sort (N=200,000)			g++	C++ / GCC	g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.329	32.17	31.38	32.53	32.01	31.26	32.37	3.51	3.5	3.53	16	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	Goose · binary insertion sort (N=200,000)			goose	Goose	Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.393	0.67	0.64	0.68	0.66	0.64	0.67	2.08	2.08	2.08	83	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
-sort	N=200,000	measured	Goose · bubble sort (N=200,000)			goose	Goose	Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.45	98.3	97.92	98.7	97.42	97.27	97.69	2.08	2.08	2.08	83	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	Goose · insertion sort (N=200,000)			goose	Goose	Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.295	2.78	2.75	2.86	2.76	2.73	2.85	1.87	1.83	2.08	83	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	Goose · JIT · binary insertion sort (N=200,000)			goose	Goose JIT	Goose v2026.4 --jit (TinyCC)		14.97	14.8	15.05	14.9	14.76	14.99	15.68	14.83	16.02		2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	Goose · JIT · insertion sort (N=200,000)			goose	Goose JIT	Goose v2026.4 --jit (TinyCC)		19.71	19.54	20.73	19.51	19.32	20.63	15.75	15.7	16.33		2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
@@ -288,6 +283,11 @@ sort	N=200,000	measured	Zig · binary insertion sort (N=200,000)			zig	Zig	0.17.
 sort	N=200,000	measured	Zig · bubble sort (N=200,000)			zig	Zig	0.17.1		35.25	35.22	35.35	35.13	35.05	35.2	2.32	2.32	2.32	3813	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	Zig · insertion sort (N=200,000)			zig	Zig	0.17.1		3.28	3.25	3.29	3.26	3.24	3.28	2.32	2.13	2.32	3813	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 sort	N=200,000	measured	Zig · selection sort (N=200,000)			zig	Zig	0.17.1		3.97	3.97	4.01	3.95	3.95	3.98	2.32	2.32	2.38	3813	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
+sort	N=200,000	skipped	C++ / GCC · bubble sort (N=200,000)		exceeded the 60-second sample limit	g++	C++ / GCC	g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
+sort	N=200,000	skipped	Goose · bubble sort (N=200,000)		exceeded the 60-second sample limit	goose	Goose	Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
+sort	N=200,000	skipped	Goose · JIT · bubble sort (N=200,000)		exceeded the 60-second sample limit	goose	Goose JIT	Goose v2026.4 --jit (TinyCC)												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
+sort	N=200,000	skipped	V · bubble sort (N=200,000)		exceeded the 60-second sample limit	v	V	V 0.5.2 ca8db7c												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
+sort	N=200,000	skipped	V · selection sort (N=200,000)		exceeded the 60-second sample limit	v	V	V 0.5.2 ca8db7c												2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 str-comb		measured	C / GCC · scomb			gcc	C / GCC	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.066	4.17	4.15	4.22	3.97	3.94	4.03	381.35	381.1	382.6	16	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 str-comb		measured	C / TCC · scomb			tcc	C / TCC	tcc version 0.9.27 (x86_64 Linux)	0.006	5.08	4.99	5.24	4.84	4.77	4.98	379.84	379.59	380.41	5	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
 str-comb		measured	C++ / GCC · scomb			g++	C++ / GCC	g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0	0.325	3.6	3.37	3.72	3.43	3.2	3.53	306.5	306.22	307.5	17	2026-12-03	AMD Ryzen 9 5950X 16-Core Processor
