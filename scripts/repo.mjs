@@ -625,6 +625,7 @@ if (operation === 'state') {
   const names = [
     'README.md',
     'benchmarks/results.tsv',
+    'make/benchmark.mk',
     'benchmarks/charts/assoc.svg',
     'benchmarks/charts/assoc-memory.svg',
     'benchmarks/charts/num-comb-memory.svg',
@@ -1254,6 +1255,8 @@ if (operation === 'state') {
   if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged paths still have unstaged edits');
   const inferredMessage = names.includes('prime/prime-segmented.goose')
     ? 'Add Goose segmented-sieve benchmark'
+    : names.includes('benchmarks/results.tsv') && names.includes('benchmarks/charts/prime-segmented.svg') && names.includes('make/benchmark.mk')
+      ? 'Refresh Goose segmented-sieve benchmarks'
     : names.includes('scripts/prime-workload-config.mjs') && names.includes('scripts/benchmark-goose-check.mjs')
     ? 'Repair benchmark migration and verification'
     : names.includes('parse/convert.cs') || names.includes('parse/convert.vb')
