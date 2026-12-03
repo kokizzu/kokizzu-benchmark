@@ -36,6 +36,7 @@ const allowed = [
   'parse/bigint.cr',
   'parse/bigint.dart',
   'parse/bigint.go',
+  'parse/bigint.zig',
   'parse/bigint.goose',
   'parse/bigint.java',
   'parse/bigint.jl',
@@ -597,6 +598,16 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Zig parse stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Zig parse paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-zig-bigint') {
+  verifyPrimary();
+  const names = ['README.md', 'make/repo.mk', 'parse/bigint.zig', 'scripts/repo.mjs', 'benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Zig BigInt changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Zig BigInt stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Zig BigInt paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-cedar') {
   verifyPrimary();
   const names = [
