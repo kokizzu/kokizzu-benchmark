@@ -151,6 +151,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · JSON dynamic map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.416 | 1.480 (1.440–1.530) | 1.450 (1.420–1.510) | 28.84 (28.58–28.87) | 143 |
 | Rust · JSON dynamic map | cargo 1.93.1 (083ac5135 2025-12-15) | 4.626 | 2.220 (2.200–2.300) | 2.190 (2.180–2.280) | 30.63 (30.13–31.16) | 632 |
 | C++ / GCC · JSON dynamic map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.472 | 2.520 (2.480–2.540) | 2.500 (2.460–2.510) | 22.34 (22.09–22.62) | 71 |
 | JavaScript / Bun · JSON dynamic map | 1.0.6 |  | 2.960 (2.790–3.180) | 2.930 (2.760–3.160) | 122.92 (121.51–123.07) |  |
@@ -160,6 +161,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | C# · JSON dynamic map | dotnet SDK 11.0.100 | 2.949 | 7.120 (7.080–7.160) | 7.410 (7.380–7.430) | 97.64 (97.48–98.53) | 17 |
 | Crystal · JSON dynamic map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.494 | 8.280 (7.610–9.890) | 12.540 (10.770–13.860) | 58.68 (57.88–58.73) | 1779 |
 | Python / CPython · JSON dynamic map | Python 3.12.3 |  | 10.440 (10.380–10.490) | 10.390 (10.300–10.430) | 29.71 (29.47–30.00) |  |
+| Goose · JIT · JSON dynamic map | Goose v2026.4 --jit (TinyCC) |  | 11.020 (10.850–11.180) | 10.910 (10.750–11.110) | 49.40 (49.34–50.17) |  |
 | Dart · JSON dynamic map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.732 | 11.630 (11.610–11.650) | 11.510 (11.490–11.550) | 163.17 (162.31–163.87) | 5994 |
 | Python / PyPy · JSON dynamic map | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 12.020 (12.000–12.310) | 11.860 (11.850–12.140) | 118.92 (118.42–119.52) |  |
 | Nim · JSON dynamic map | Nim Compiler Version 2.4.2 [Linux: amd64] | 2.063 | 13.500 (13.330–14.120) | 13.350 (13.170–13.970) | 95.84 (95.84–96.59) | 235 |
@@ -177,6 +179,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose · JSON typed record | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.595 | 1.480 (1.450–1.490) | 1.450 (1.430–1.460) | 28.87 (28.62–29.11) | 143 |
 | Rust · JSON typed record | cargo 1.93.1 (083ac5135 2025-12-15) |  | 1.520 (1.510–1.640) | 1.500 (1.480–1.610) | 30.66 (30.66–30.85) | 632 |
 | C++ / GCC · JSON typed record | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 2.700 (2.640–2.760) | 2.670 (2.620–2.730) | 22.34 (22.34–22.59) | 71 |
 | Zig · JSON typed record | 0.17.1 |  | 2.850 (2.790–2.850) | 2.290 (2.250–2.290) | 165.38 (163.94–165.57) | 4372 |
@@ -185,6 +188,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | JavaScript / Bun · JSON typed record | 1.0.6 |  | 4.440 (4.400–4.450) | 4.410 (4.370–4.430) | 122.09 (122.06–122.84) |  |
 | PHP · JSON typed record | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 5.230 (5.120–5.460) | 5.180 (5.080–5.380) | 54.13 (53.33–54.76) |  |
 | Crystal · JSON typed record | Crystal 1.22.3 [3462c0774] (2026-11-13) |  | 6.090 (6.060–6.230) | 10.430 (10.050–10.990) | 44.47 (44.23–44.68) | 1780 |
+| Goose · JIT · JSON typed record | Goose v2026.4 --jit (TinyCC) |  | 6.230 (6.230–6.290) | 6.160 (6.160–6.250) | 49.74 (48.93–50.13) |  |
 | Java · JSON typed record | javac 21.0.13.1 |  | 6.580 (6.570–6.780) | 7.360 (7.340–7.460) | 379.87 (363.23–423.78) | 18 |
 | Go · JSON typed record | go version go1.26.4 linux/amd64 |  | 6.680 (6.670–6.930) | 8.610 (8.490–8.840) | 47.71 (47.40–47.94) | 2929 |
 | Nim · JSON typed record | Nim Compiler Version 2.4.2 [Linux: amd64] |  | 6.820 (6.810–7.030) | 6.730 (6.700–6.930) | 96.59 (96.09–96.59) | 235 |

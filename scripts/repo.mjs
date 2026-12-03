@@ -74,6 +74,7 @@ const allowed = [
   'json/json.java',
   'json/json.jl',
   'json/json.lua',
+  'json/benchmark.goose',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',

@@ -628,18 +628,18 @@ function goosePlans(goosePath) {
       cwd: root,
     };
   });
-  const gooseJSONPlans = fs.existsSync(path.join(root, 'json/json.goose')) ? ['map', 'record'].map((jsonMode) => {
+  const gooseJSONPlans = fs.existsSync(path.join(root, 'json/benchmark.goose')) ? ['map', 'record'].map((jsonMode) => {
     const modeName = jsonMode === 'map' ? 'dynamic map' : 'typed record';
-    const binary = makeOutputPath('json', `goose-${jsonMode}`);
+    const binary = makeOutputPath('json', 'goose');
     return {
       workload: 'json',
-      relativePath: `json/json.goose:${jsonMode}`,
+      relativePath: `json/benchmark.goose:${jsonMode}`,
       label: `Goose · JSON ${modeName}`,
-      sourcePath: path.join(root, 'json/json.goose'),
+      sourcePath: path.join(root, 'json/benchmark.goose'),
       command: goosePath,
       compilerLabel: `Goose v2026.4 + ${gcc}`,
-      compileArgs: ['build', '-o', binary, 'json/json.goose'],
-      compileCacheKey: 'json:json/json.goose:Goose',
+      compileArgs: ['build', '-o', binary, 'json/benchmark.goose'],
+      compileCacheKey: 'json:json/benchmark.goose:Goose',
       binary,
       runCommand: binary,
       runArgs: [jsonMode],
