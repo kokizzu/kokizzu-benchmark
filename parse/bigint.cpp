@@ -5,6 +5,7 @@ using namespace std;
 #include <string.h>
 
 #define COUNT 496
+#define REPETITIONS 1000
 #define GROUPS 5
 #define BASE 10000u
 #define LIMBS 320
@@ -99,11 +100,13 @@ int main(void) {
     int start = 0;
     for (int group = 0; group < GROUPS; group++) {
         int end = start + pair_counts[group];
-        for (int i = start; i < end; i++) {
-            Big x = add(&pairs[i].a, &pairs[i].b), y = mul(&pairs[i].a, &pairs[i].b), q, r;
-            divmod_big(&pairs[i].a, &pairs[i].b, &q, &r);
-            sums[group][0] = (sums[group][0] + mod_big(&x)) % MOD; sums[group][1] = (sums[group][1] + mod_big(&y)) % MOD;
-            sums[group][2] = (sums[group][2] + mod_big(&q)) % MOD; sums[group][3] = (sums[group][3] + mod_big(&r)) % MOD;
+        for (int repetition = 0; repetition < REPETITIONS; repetition++) {
+            for (int i = start; i < end; i++) {
+                Big x = add(&pairs[i].a, &pairs[i].b), y = mul(&pairs[i].a, &pairs[i].b), q, r;
+                divmod_big(&pairs[i].a, &pairs[i].b, &q, &r);
+                sums[group][0] = (sums[group][0] + mod_big(&x)) % MOD; sums[group][1] = (sums[group][1] + mod_big(&y)) % MOD;
+                sums[group][2] = (sums[group][2] + mod_big(&q)) % MOD; sums[group][3] = (sums[group][3] + mod_big(&r)) % MOD;
+            }
         }
         start = end;
     }

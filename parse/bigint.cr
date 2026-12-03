@@ -1,6 +1,7 @@
 require "big"
 
 COUNT = 496
+REPETITIONS = 1_000
 WIDTHS = [128, 256, 512, 1024, 2048]
 PAIR_COUNTS = [256, 128, 64, 32, 16]
 MODULUS = BigInt.new(1_000_000_007)
@@ -16,11 +17,13 @@ end
 sum_groups = Array.new(5) { Array.new(4, BigInt.new(0)) }
 offset = 0
 5.times do |group|
-  PAIR_COUNTS[group].times do |index|
-    a, b = pairs[offset + index]
-    values = {a + b, a * b, a // b, a % b}
-    4.times do |i|
-      sum_groups[group][i] = (sum_groups[group][i] + values[i] % MODULUS) % MODULUS
+  REPETITIONS.times do
+    PAIR_COUNTS[group].times do |index|
+      a, b = pairs[offset + index]
+      values = {a + b, a * b, a // b, a % b}
+      4.times do |i|
+        sum_groups[group][i] = (sum_groups[group][i] + values[i] % MODULUS) % MODULUS
+      end
     end
   end
   offset += PAIR_COUNTS[group]

@@ -1,5 +1,6 @@
 <?php
 const COUNT = 496;
+const REPETITIONS = 1000;
 const WIDTHS = [128, 256, 512, 1024, 2048];
 const PAIR_COUNTS = [256, 128, 64, 32, 16];
 const BASE = 1000000000;
@@ -117,14 +118,16 @@ foreach ($rows as $line) {
 $offset = 0;
 foreach (PAIR_COUNTS as $group => $pairCount) {
     $sums = [0, 0, 0, 0];
-    for ($i = $offset; $i < $offset + $pairCount; $i++) {
-        [$a, $b] = $pairs[$i];
-        $product = big_mul($a, $b);
-        [$quotient, $remainder] = big_divmod($a, $b);
-        $sums[0] = ($sums[0] + big_mod(big_add($a, $b))) % MODULUS;
-        $sums[1] = ($sums[1] + big_mod($product)) % MODULUS;
-        $sums[2] = ($sums[2] + big_mod($quotient)) % MODULUS;
-        $sums[3] = ($sums[3] + big_mod($remainder)) % MODULUS;
+    for ($repetition = 0; $repetition < REPETITIONS; $repetition++) {
+        for ($i = $offset; $i < $offset + $pairCount; $i++) {
+            [$a, $b] = $pairs[$i];
+            $product = big_mul($a, $b);
+            [$quotient, $remainder] = big_divmod($a, $b);
+            $sums[0] = ($sums[0] + big_mod(big_add($a, $b))) % MODULUS;
+            $sums[1] = ($sums[1] + big_mod($product)) % MODULUS;
+            $sums[2] = ($sums[2] + big_mod($quotient)) % MODULUS;
+            $sums[3] = ($sums[3] + big_mod($remainder)) % MODULUS;
+        }
     }
     echo 'bits=' . WIDTHS[$group] . ' add=' . $sums[0] . ' mul=' . $sums[1] . ' div=' . $sums[2] . ' rem=' . $sums[3] . "\n";
     $offset += $pairCount;

@@ -256,6 +256,7 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       { bits: 128, pairs: 256 }, { bits: 256, pairs: 128 }, { bits: 512, pairs: 64 },
       { bits: 1024, pairs: 32 }, { bits: 2048, pairs: 16 },
     ];
+    const repetitions = 1000;
     let fixtureOk = true;
     const fixturePath = 'parse/data/bigint.tsv';
     const fixtureBytes = readFileSync(fixturePath);
@@ -303,11 +304,11 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
       memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
     const zigColorValid = zigChartBarsAreGreen(runtimeChart, rows) && zigChartBarsAreGreen(memoryChart, rows);
-    const descriptionValid = section.includes('496 deterministic operand pairs') &&
+    const descriptionValid = section.includes(`496 deterministic operand pairs per pass, repeated for ${repetitions.toLocaleString('en-US')} passes (496,000 pair operations)`) &&
       expectedGroups.every(({ bits, pairs }) => section.includes(`${pairs} × ${bits.toLocaleString('en-US')}-bit`));
     const groupOk = fixtureOk && rows.length > 0 && sorted && labelsUnique && columnsValid && gooseJit.complete &&
       chartsValid && zigColorValid && descriptionValid;
-    console.log(`${groupOk ? 'PASS' : 'FAIL'} Big integer arithmetic: ${fixtureLines.length} exact-width pairs, SHA-256 manifest ${fixtureOk ? 'valid' : 'invalid'}, ${rows.length} unique result rows, checksummed workload description and charts ${chartsValid ? 'valid' : 'missing or invalid'}`);
+    console.log(`${groupOk ? 'PASS' : 'FAIL'} Big integer arithmetic: ${fixtureLines.length} exact-width pairs × ${repetitions} passes, SHA-256 manifest ${fixtureOk ? 'valid' : 'invalid'}, ${rows.length} unique result rows, checksummed workload description and charts ${chartsValid ? 'valid' : 'missing or invalid'}`);
     rowTotal += rows.length;
     ok &&= groupOk;
     continue;

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 const int count = 496;
+const int repetitions = 1000;
 const List<int> widths = [128, 256, 512, 1024, 2048];
 const List<int> pairCounts = [256, 128, 64, 32, 16];
 final BigInt modulus = BigInt.from(1000000007);
@@ -17,13 +18,15 @@ void main() {
   final sums = List.generate(5, (_) => List<BigInt>.filled(4, BigInt.zero));
   var offset = 0;
   for (var group = 0; group < widths.length; group++) {
-    for (var index = offset; index < offset + pairCounts[group]; index++) {
-      final pair = pairs[index];
-      final a = pair[0];
-      final b = pair[1];
-      final values = [a + b, a * b, a ~/ b, a % b];
-      for (var i = 0; i < 4; i++) {
-        sums[group][i] = (sums[group][i] + values[i] % modulus) % modulus;
+    for (var repetition = 0; repetition < repetitions; repetition++) {
+      for (var index = offset; index < offset + pairCounts[group]; index++) {
+        final pair = pairs[index];
+        final a = pair[0];
+        final b = pair[1];
+        final values = [a + b, a * b, a ~/ b, a % b];
+        for (var i = 0; i < 4; i++) {
+          sums[group][i] = (sums[group][i] + values[i] % modulus) % modulus;
+        }
       }
     }
     offset += pairCounts[group];

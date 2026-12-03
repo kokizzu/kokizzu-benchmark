@@ -6,6 +6,7 @@ using System.Numerics;
 internal static class BigIntegerBench
 {
     private const int Count = 496;
+    private const int Repetitions = 1000;
     private static readonly int[] Widths = { 128, 256, 512, 1024, 2048 };
     private static readonly int[] PairCounts = { 256, 128, 64, 32, 16 };
     private static readonly BigInteger Modulus = new(1_000_000_007);
@@ -30,12 +31,15 @@ internal static class BigIntegerBench
         var offset = 0;
         for (var group = 0; group < Widths.Length; group++)
         {
-            for (var i = offset; i < offset + PairCounts[group]; i++)
+            for (var repetition = 0; repetition < Repetitions; repetition++)
             {
-                sums[group, 0] = (sums[group, 0] + (left[i] + right[i]) % Modulus) % Modulus;
-                sums[group, 1] = (sums[group, 1] + (left[i] * right[i]) % Modulus) % Modulus;
-                sums[group, 2] = (sums[group, 2] + (left[i] / right[i]) % Modulus) % Modulus;
-                sums[group, 3] = (sums[group, 3] + (left[i] % right[i]) % Modulus) % Modulus;
+                for (var i = offset; i < offset + PairCounts[group]; i++)
+                {
+                    sums[group, 0] = (sums[group, 0] + (left[i] + right[i]) % Modulus) % Modulus;
+                    sums[group, 1] = (sums[group, 1] + (left[i] * right[i]) % Modulus) % Modulus;
+                    sums[group, 2] = (sums[group, 2] + (left[i] / right[i]) % Modulus) % Modulus;
+                    sums[group, 3] = (sums[group, 3] + (left[i] % right[i]) % Modulus) % Modulus;
+                }
             }
             offset += PairCounts[group];
         }

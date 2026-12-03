@@ -1,6 +1,7 @@
 use std::fs;
 
 const COUNT: usize = 496;
+const REPETITIONS: usize = 1000;
 const WIDTHS: [usize; 5] = [128, 256, 512, 1024, 2048];
 const PAIR_COUNTS: [usize; 5] = [256, 128, 64, 32, 16];
 const BASE: u64 = 1_000_000_000;
@@ -125,10 +126,12 @@ fn main() {
     let mut offset = 0;
     for (group, pair_count) in PAIR_COUNTS.into_iter().enumerate() {
         let mut sums = [0u64; 4];
-        for (a, b) in &pairs[offset..offset + pair_count] {
-            let (quotient, remainder) = a.div_mod(b);
-            let values = [a.add(b), a.mul(b), quotient, remainder];
-            for i in 0..4 { sums[i] = (sums[i] + values[i].modulo(MODULUS)) % MODULUS; }
+        for _repetition in 0..REPETITIONS {
+            for (a, b) in &pairs[offset..offset + pair_count] {
+                let (quotient, remainder) = a.div_mod(b);
+                let values = [a.add(b), a.mul(b), quotient, remainder];
+                for i in 0..4 { sums[i] = (sums[i] + values[i].modulo(MODULUS)) % MODULUS; }
+            }
         }
         println!("bits={} add={} mul={} div={} rem={}", WIDTHS[group], sums[0], sums[1], sums[2], sums[3]);
         offset += pair_count;

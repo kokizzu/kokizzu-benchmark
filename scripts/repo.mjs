@@ -535,11 +535,11 @@ if (operation === 'state') {
   console.log(`Staged parse benchmark paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-bigint') {
   verifyPrimary();
-  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage BigInt benchmarks with pre-existing staged changes');
   const names = [
     'README.md',
     'make/repo.mk',
     'make/benchmark-parse.mk',
+    'make/benchmark-utilities.mk',
     'scripts/benchmark-verify.mjs',
     'parse/bigint.c', 'parse/bigint.cpp', 'parse/bigint.cr', 'parse/bigint.cs', 'parse/bigint.dart',
     'parse/bigint.go', 'parse/bigint.goose', 'parse/bigint.java', 'parse/bigint.jl',
@@ -550,6 +550,9 @@ if (operation === 'state') {
     'benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg',
     'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
   ];
+  const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = stagedBefore.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage BigInt benchmarks with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
   const unexpected = names.filter((name) => !allowed.includes(name));
   if (unexpected.length) throw new Error(`BigInt stage paths are not allowed: ${unexpected.join(', ')}`);
   const tracked = new Set(git(['ls-files']).split('\n').filter(Boolean));

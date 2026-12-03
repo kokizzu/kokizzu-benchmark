@@ -2,6 +2,7 @@ import os;
 import std;
 
 const COUNT = 496;
+const REPETITIONS = 1000;
 const GROUPS = 5;
 const LIMBS = 160;
 const BASE: i64 = 1000000000;
@@ -175,17 +176,19 @@ fn main() {
         let width = if group == 0 { 128 } else if group == 1 { 256 } else if group == 2 { 512 } else if group == 3 { 1024 } else { 2048 };
         let sum_offset = group * 4;
         sums[sum_offset] = 0; sums[sum_offset + 1] = 0; sums[sum_offset + 2] = 0; sums[sum_offset + 3] = 0;
-        for pair in pair_count {
-            let offset = (pair_offset + pair) * LIMBS;
-            clear_big(added, 0);
-            add_big(left, offset, right, offset, added, 0);
-            mul_big(left, offset, right, offset, product, 0);
-            var bits: i64[>..] = [];
-            div_mod_big(left, offset, right, offset, quotient, 0, remainder, 0, bits);
-            sums[sum_offset] = (sums[sum_offset] + mod_big(added, 0)) % MODULUS;
-            sums[sum_offset + 1] = (sums[sum_offset + 1] + mod_big(product, 0)) % MODULUS;
-            sums[sum_offset + 2] = (sums[sum_offset + 2] + mod_big(quotient, 0)) % MODULUS;
-            sums[sum_offset + 3] = (sums[sum_offset + 3] + mod_big(remainder, 0)) % MODULUS;
+        for repetition in REPETITIONS {
+            for pair in pair_count {
+                let offset = (pair_offset + pair) * LIMBS;
+                clear_big(added, 0);
+                add_big(left, offset, right, offset, added, 0);
+                mul_big(left, offset, right, offset, product, 0);
+                var bits: i64[>..] = [];
+                div_mod_big(left, offset, right, offset, quotient, 0, remainder, 0, bits);
+                sums[sum_offset] = (sums[sum_offset] + mod_big(added, 0)) % MODULUS;
+                sums[sum_offset + 1] = (sums[sum_offset + 1] + mod_big(product, 0)) % MODULUS;
+                sums[sum_offset + 2] = (sums[sum_offset + 2] + mod_big(quotient, 0)) % MODULUS;
+                sums[sum_offset + 3] = (sums[sum_offset + 3] + mod_big(remainder, 0)) % MODULUS;
+            }
         }
         print("bits=", width, " add=", sums[sum_offset], " mul=", sums[sum_offset + 1], " div=", sums[sum_offset + 2], " rem=", sums[sum_offset + 3]);
         pair_offset += pair_count;

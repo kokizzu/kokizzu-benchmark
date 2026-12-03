@@ -98,6 +98,10 @@ benchmark-v-sort:
 benchmark-v-refresh:
 	bun scripts/benchmark-all.mjs v-refresh $(WORKLOAD)
 
+.PHONY: benchmark-v-refresh-bigint
+benchmark-v-refresh-bigint:
+	bun scripts/benchmark-all.mjs v-refresh bigint
+
 benchmark-v-refresh-assoc:
 	bun scripts/benchmark-all.mjs v-refresh assoc
 

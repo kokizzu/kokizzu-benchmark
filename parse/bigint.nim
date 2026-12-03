@@ -2,6 +2,7 @@ import std/[strutils, sequtils]
 
 type Big = seq[int64]
 const Count = 496
+const Repetitions = 1000
 const Widths = [128, 256, 512, 1024, 2048]
 const PairCounts = [256, 128, 64, 32, 16]
 const Base = 1_000_000_000'i64
@@ -128,13 +129,14 @@ for line in rows:
 var offset = 0
 for group, pairCount in PairCounts:
   var sums: array[4, int64]
-  for i in offset ..< offset + pairCount:
-    let pair = pairs[i]
-    let product = mulBig(pair.a, pair.b)
-    let qr = divModBig(pair.a, pair.b)
-    sums[0] = (sums[0] + modBig(addBig(pair.a, pair.b))) mod Modulus
-    sums[1] = (sums[1] + modBig(product)) mod Modulus
-    sums[2] = (sums[2] + modBig(qr.q)) mod Modulus
-    sums[3] = (sums[3] + modBig(qr.r)) mod Modulus
+  for repetition in 0 ..< Repetitions:
+    for i in offset ..< offset + pairCount:
+      let pair = pairs[i]
+      let product = mulBig(pair.a, pair.b)
+      let qr = divModBig(pair.a, pair.b)
+      sums[0] = (sums[0] + modBig(addBig(pair.a, pair.b))) mod Modulus
+      sums[1] = (sums[1] + modBig(product)) mod Modulus
+      sums[2] = (sums[2] + modBig(qr.q)) mod Modulus
+      sums[3] = (sums[3] + modBig(qr.r)) mod Modulus
   echo "bits=", Widths[group], " add=", sums[0], " mul=", sums[1], " div=", sums[2], " rem=", sums[3]
   offset += pairCount

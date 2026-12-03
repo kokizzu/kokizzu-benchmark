@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 const COUNT = 496;
+const REPETITIONS = 1000;
 const WIDTHS = [128, 256, 512, 1024, 2048];
 const PAIR_COUNTS = [256, 128, 64, 32, 16];
 const MOD = 1000000007n;
@@ -13,10 +14,12 @@ const pairs = rows.map((line) => {
 const sums = Array.from({ length: 5 }, () => [0n, 0n, 0n, 0n]);
 let offset = 0;
 for (let group = 0; group < WIDTHS.length; group += 1) {
-  for (let index = offset; index < offset + PAIR_COUNTS[group]; index += 1) {
-    const [a, b] = pairs[index];
-    const values = [a + b, a * b, a / b, a % b];
-    for (let i = 0; i < values.length; i += 1) sums[group][i] = (sums[group][i] + values[i] % MOD) % MOD;
+  for (let repetition = 0; repetition < REPETITIONS; repetition += 1) {
+    for (let index = offset; index < offset + PAIR_COUNTS[group]; index += 1) {
+      const [a, b] = pairs[index];
+      const values = [a + b, a * b, a / b, a % b];
+      for (let i = 0; i < values.length; i += 1) sums[group][i] = (sums[group][i] + values[i] % MOD) % MOD;
+    }
   }
   offset += PAIR_COUNTS[group];
 }

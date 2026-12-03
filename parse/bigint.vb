@@ -7,6 +7,7 @@ Imports System.Numerics
 
 Module BigIntegerBench
     Private Const Count As Integer = 496
+    Private Const Repetitions As Integer = 1000
     Private ReadOnly Widths As Integer() = {128, 256, 512, 1024, 2048}
     Private ReadOnly PairCounts As Integer() = {256, 128, 64, 32, 16}
     Private ReadOnly Modulus As New BigInteger(1000000007)
@@ -28,11 +29,13 @@ Module BigIntegerBench
         Dim offset = 0
         For group = 0 To Widths.Length - 1
             Dim sums(3) As BigInteger
-            For i = offset To offset + PairCounts(group) - 1
-                sums(0) = BigInteger.Remainder(sums(0) + BigInteger.Remainder(left(i) + right(i), Modulus), Modulus)
-                sums(1) = BigInteger.Remainder(sums(1) + BigInteger.Remainder(left(i) * right(i), Modulus), Modulus)
-                sums(2) = BigInteger.Remainder(sums(2) + BigInteger.Remainder(BigInteger.Divide(left(i), right(i)), Modulus), Modulus)
-                sums(3) = BigInteger.Remainder(sums(3) + BigInteger.Remainder(BigInteger.Remainder(left(i), right(i)), Modulus), Modulus)
+            For repetition = 0 To Repetitions - 1
+                For i = offset To offset + PairCounts(group) - 1
+                    sums(0) = BigInteger.Remainder(sums(0) + BigInteger.Remainder(left(i) + right(i), Modulus), Modulus)
+                    sums(1) = BigInteger.Remainder(sums(1) + BigInteger.Remainder(left(i) * right(i), Modulus), Modulus)
+                    sums(2) = BigInteger.Remainder(sums(2) + BigInteger.Remainder(BigInteger.Divide(left(i), right(i)), Modulus), Modulus)
+                    sums(3) = BigInteger.Remainder(sums(3) + BigInteger.Remainder(BigInteger.Remainder(left(i), right(i)), Modulus), Modulus)
+                Next
             Next
 
             Console.WriteLine(String.Format(Invariant, "bits={0} add={1} mul={2} div={3} rem={4}", Widths(group),

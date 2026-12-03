@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const count: usize = 496;
+const repetitions: usize = 1000;
 const widths = [_]usize{ 128, 256, 512, 1024, 2048 };
 const pair_counts = [_]usize{ 256, 128, 64, 32, 16 };
 const modulus: u64 = 1_000_000_007;
@@ -77,16 +78,18 @@ pub fn main() !void {
     };
     var offset: usize = 0;
     for (pair_counts, 0..) |pair_count, group| {
-        for (pairs[offset .. offset + pair_count]) |*pair| {
-            try addition.add(&pair.left, &pair.right);
-            group_sums[group][0] = (group_sums[group][0] + modValue(addition)) % modulus;
+        for (0..repetitions) |_| {
+            for (pairs[offset .. offset + pair_count]) |*pair| {
+                try addition.add(&pair.left, &pair.right);
+                group_sums[group][0] = (group_sums[group][0] + modValue(addition)) % modulus;
 
-            try multiplication.mul(&pair.left, &pair.right);
-            group_sums[group][1] = (group_sums[group][1] + modValue(multiplication)) % modulus;
+                try multiplication.mul(&pair.left, &pair.right);
+                group_sums[group][1] = (group_sums[group][1] + modValue(multiplication)) % modulus;
 
-            try Big.divTrunc(&quotient, &remainder, &pair.left, &pair.right);
-            group_sums[group][2] = (group_sums[group][2] + modValue(quotient)) % modulus;
-            group_sums[group][3] = (group_sums[group][3] + modValue(remainder)) % modulus;
+                try Big.divTrunc(&quotient, &remainder, &pair.left, &pair.right);
+                group_sums[group][2] = (group_sums[group][2] + modValue(quotient)) % modulus;
+                group_sums[group][3] = (group_sums[group][3] + modValue(remainder)) % modulus;
+            }
         }
         _ = printf(
             "bits=%llu add=%llu mul=%llu div=%llu rem=%llu\n",

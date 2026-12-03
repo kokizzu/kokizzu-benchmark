@@ -9,6 +9,7 @@ import (
 )
 
 const count = 496
+const repetitions = 1000
 
 var widths = [5]int{128, 256, 512, 1024, 2048}
 var pairCounts = [5]int{256, 128, 64, 32, 16}
@@ -43,12 +44,14 @@ func main() {
 	var value big.Int
 	offset := 0
 	for group := 0; group < len(widths); group++ {
-		for i := offset; i < offset+pairCounts[group]; i++ {
-			p := &pairs[i]
-			value.Add(&p.a, &p.b); accumulate(&sums[group][0], &value, modulus)
-			value.Mul(&p.a, &p.b); accumulate(&sums[group][1], &value, modulus)
-			value.Quo(&p.a, &p.b); accumulate(&sums[group][2], &value, modulus)
-			value.Rem(&p.a, &p.b); accumulate(&sums[group][3], &value, modulus)
+		for repetition := 0; repetition < repetitions; repetition++ {
+			for i := offset; i < offset+pairCounts[group]; i++ {
+				p := &pairs[i]
+				value.Add(&p.a, &p.b); accumulate(&sums[group][0], &value, modulus)
+				value.Mul(&p.a, &p.b); accumulate(&sums[group][1], &value, modulus)
+				value.Quo(&p.a, &p.b); accumulate(&sums[group][2], &value, modulus)
+				value.Rem(&p.a, &p.b); accumulate(&sums[group][3], &value, modulus)
+			}
 		}
 		offset += pairCounts[group]
 	}

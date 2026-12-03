@@ -6,6 +6,7 @@ import java.util.List;
 
 class BigIntBench {
     static final int COUNT = 496;
+    static final int REPETITIONS = 1000;
     static final int[] WIDTHS = {128, 256, 512, 1024, 2048};
     static final int[] PAIR_COUNTS = {256, 128, 64, 32, 16};
     static final BigInteger MOD = BigInteger.valueOf(1_000_000_007L);
@@ -29,11 +30,13 @@ class BigIntBench {
             for (int i = 0; i < 4; i++) sums[group][i] = BigInteger.ZERO;
         int offset = 0;
         for (int group = 0; group < WIDTHS.length; group++) {
-            for (int i = offset; i < offset + PAIR_COUNTS[group]; i++) {
-                Pair pair = pairs.get(i);
-                BigInteger[] qr = pair.a.divideAndRemainder(pair.b);
-                BigInteger[] values = {pair.a.add(pair.b), pair.a.multiply(pair.b), qr[0], qr[1]};
-                for (int j = 0; j < 4; j++) sums[group][j] = sums[group][j].add(values[j].mod(MOD)).mod(MOD);
+            for (int repetition = 0; repetition < REPETITIONS; repetition++) {
+                for (int i = offset; i < offset + PAIR_COUNTS[group]; i++) {
+                    Pair pair = pairs.get(i);
+                    BigInteger[] qr = pair.a.divideAndRemainder(pair.b);
+                    BigInteger[] values = {pair.a.add(pair.b), pair.a.multiply(pair.b), qr[0], qr[1]};
+                    for (int j = 0; j < 4; j++) sums[group][j] = sums[group][j].add(values[j].mod(MOD)).mod(MOD);
+                }
             }
             offset += PAIR_COUNTS[group];
         }

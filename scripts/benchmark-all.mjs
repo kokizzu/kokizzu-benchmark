@@ -24,7 +24,7 @@ const workloadInfo = {
   'assoc-small': { title: 'Associative map (small)', description: '1,230,000 entries.' },
   parse: { title: 'Integer and floating-point conversion', description: 'Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.' },
   json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Each serialized JSON value is checked against the shared fixture, and every decoded value is checked.' },
-  bigint: { title: 'Big integer arithmetic', description: '496 deterministic operand pairs: 256 × 128-bit, 128 × 256-bit, 64 × 512-bit, 32 × 1,024-bit, and 16 × 2,048-bit. Per-width checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
+  bigint: { title: 'Big integer arithmetic', description: '496 deterministic operand pairs per pass, repeated for 1,000 passes (496,000 pair operations): 256 × 128-bit, 128 × 256-bit, 64 × 512-bit, 32 × 1,024-bit, and 16 × 2,048-bit. Per-width checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '20,000,000 numeric values.' },
   prime: { title: 'Prime generation', description: `Trial division uses N=${(PRIME_TARGET + 1).toLocaleString('en-US')} (cutoff ${PRIME_TARGET.toLocaleString('en-US')}); segmented sieve uses N=${(SEGMENTED_PRIME_TARGET + 1).toLocaleString('en-US')} (cutoff ${SEGMENTED_PRIME_TARGET.toLocaleString('en-US')}). Each reports checkpoints through the first prime above its cutoff.` },
   sort: { title: 'Sorting algorithms', description: 'Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.' },
@@ -37,6 +37,7 @@ const bigintGroups = [
   { bits: 1024, pairs: 32 },
   { bits: 2048, pairs: 16 },
 ];
+const bigintRepetitions = 1000;
 const sortGroups = [
   { token: 'N=200,000', heading: '#### N=200,000', title: 'Sorting algorithms · 200,000 items', chart: 'sort-200k' },
   { token: 'N=10,000,000', heading: '#### N=10,000,000', title: 'Sorting algorithms · 10,000,000 items', chart: 'sort' },
@@ -537,6 +538,9 @@ function expectedWorkloadOutput(workload, plan = undefined) {
         }
         const values = [left + right, left * right, quotient, remainder];
         for (let index = 0; index < values.length; index += 1) sums[index] = (sums[index] + values[index] % modulus) % modulus;
+      }
+      for (let index = 0; index < sums.length; index += 1) {
+        sums[index] = (sums[index] * BigInt(bigintRepetitions)) % modulus;
       }
       return `bits=${bits} add=${sums[0]} mul=${sums[1]} div=${sums[2]} rem=${sums[3]}`;
     });
