@@ -184,8 +184,12 @@ function buildPlans(workload, sourcePath, relativePath) {
     const outputDir = `${artifact}-output`;
     const assembly = path.join(outputDir, 'PrimeBench.dll');
     const language = extension === '.cs' ? 'C#' : 'Visual Basic';
+    const label = extension === '.cs' && workload === 'assoc' ? 'C# · built-in map'
+      : extension === '.cs' && workload === 'num-comb' ? 'C# · comb sort'
+        : undefined;
     add({
       suffix: language,
+      ...(label ? { label } : {}),
       command: 'dotnet',
       dotnetProject: { sourcePath, projectDir, outputDir, assembly, sdkVersion: dotnetSdkVersion, language },
       runEnv: { DOTNET_GCHeapHardLimit: workload === 'assoc' ? '0x200000000' : '0x40000000', DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_NOLOGO: '1' },
@@ -307,6 +311,8 @@ function resultLabel(plan) {
 }
 
 function normalizeResultLabel(workload, label) {
+  if (workload === 'assoc' && label === 'C# · Program') return 'C# · built-in map';
+  if (workload === 'num-comb' && label === 'C# · Program · comb sort') return 'C# · comb sort';
   if (workload === 'prime') {
     if (label.endsWith(' · prime (trial division)')) return `${label.slice(0, -'prime (trial division)'.length)}prime`;
     if (label.endsWith(' · Prime generation (segmented sieve)')) return `${label.slice(0, -'Prime generation (segmented sieve)'.length)}prime (segmented sieve)`;
