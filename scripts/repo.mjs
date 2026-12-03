@@ -163,6 +163,7 @@ const allowed = [
   'num-comb/comb.zig',
   'prime/prime.goose',
   'prime/prime-division.goose',
+  'prime/prime-segmented.goose',
   'prime/prime-segmented.cpp',
   'prime/prime-division.zig',
   'prime/prime-segmented.zig',
@@ -628,6 +629,7 @@ if (operation === 'state') {
     'benchmarks/charts/assoc-memory.svg',
     'benchmarks/charts/num-comb-memory.svg',
     'benchmarks/charts/parse.svg',
+    'benchmarks/charts/prime-segmented.svg',
     'benchmarks/charts/prime-segmented-memory.svg',
     'benchmarks/charts/sort-200k.svg',
     'benchmarks/charts/sort-200k-memory.svg',
@@ -641,6 +643,7 @@ if (operation === 'state') {
     'scripts/benchmark-verify.mjs',
     'scripts/benchmark-v-verify.mjs',
     'scripts/prime-workload-config.mjs',
+    'prime/prime-segmented.goose',
     'scripts/repo.mjs',
   ];
   const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
@@ -1249,7 +1252,9 @@ if (operation === 'state') {
   if (!names.length) throw new Error('No staged changes to commit');
   git(['diff', '--cached', '--check']);
   if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged paths still have unstaged edits');
-  const inferredMessage = names.includes('scripts/prime-workload-config.mjs') && names.includes('scripts/benchmark-goose-check.mjs')
+  const inferredMessage = names.includes('prime/prime-segmented.goose')
+    ? 'Add Goose segmented-sieve benchmark'
+    : names.includes('scripts/prime-workload-config.mjs') && names.includes('scripts/benchmark-goose-check.mjs')
     ? 'Repair benchmark migration and verification'
     : names.includes('parse/convert.cs') || names.includes('parse/convert.vb')
     ? 'Add C# and Visual Basic conversion benchmarks'

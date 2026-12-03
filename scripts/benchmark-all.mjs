@@ -475,6 +475,16 @@ function compilerVersionForPlan(plan) {
   return installed.get(plan.command) ?? undefined;
 }
 
+function commandIsInstalled(command) {
+  if (!path.isAbsolute(command)) return Boolean(installed.get(command));
+  try {
+    fs.accessSync(command, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function restoreTableLabel(workload, label, sectionGroup) {
   const append = (suffix) => label.endsWith(suffix) ? label : `${label}${suffix}`;
   if (workload === 'assoc' || workload === 'assoc-small') {
@@ -646,7 +656,7 @@ async function measure(plan, expected = undefined) {
     recordSkip(noteForPlan(plan, plan.unavailableReason));
     return null;
   }
-  const missingCommand = [plan.command, ...(plan.requiredCommands ?? [])].find((command) => !installed.get(command));
+  const missingCommand = [plan.command, ...(plan.requiredCommands ?? [])].find((command) => !commandIsInstalled(command));
   if (!compilerVersion || missingCommand) {
     const unavailable = missingCommand ?? plan.command;
     recordSkip(noteForPlan(plan, unavailable === 'dotnet' ? '.NET 11 SDK is not installed' : `${unavailable} is not installed`));
@@ -775,9 +785,8 @@ function goosePlans(goosePath) {
   const standardPlans = [
     { workload: 'assoc', relativePath: 'assoc/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'assoc/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '--stack-reserve', '4G', '-o', makeOutputPath('assoc', 'goose'), 'assoc/assoc.goose'], binary: makeOutputPath('assoc', 'goose'), runCommand: makeOutputPath('assoc', 'goose'), runArgs: [], cwd: root },
     { workload: 'assoc-small', relativePath: 'assoc-small/assoc.goose', suffix: 'Goose · associative map', sourcePath: path.join(root, 'assoc-small/assoc.goose'), command: goosePath, compilerLabel: `Goose v2026.4 + ${gcc}`, compileArgs: ['build', '-o', makeOutputPath('assoc-small', 'goose'), 'assoc-small/assoc.goose'], binary: makeOutputPath('assoc-small', 'goose'), runCommand: makeOutputPath('assoc-small', 'goose'), runArgs: [], cwd: root },
-    ...['num-comb', 'prime', 'str-comb'].map((workload) => ({
+    ...['num-comb', 'str-comb'].map((workload) => ({
       workload,
-      label: workload === 'prime' ? 'Goose · Prime generation (segmented sieve)' : undefined,
       relativePath: `${workload}/${workload}.goose`,
       suffix: 'Goose',
       sourcePath: path.join(root, workload, `${workload}.goose`),
@@ -800,6 +809,20 @@ function goosePlans(goosePath) {
       compileArgs: ['build', '-o', makeOutputPath('prime', 'goose-division'), 'prime/prime-division.goose'],
       binary: makeOutputPath('prime', 'goose-division'),
       runCommand: makeOutputPath('prime', 'goose-division'),
+      runArgs: [],
+      cwd: root,
+    }] : []),
+    ...(fs.existsSync(path.join(root, 'prime/prime-segmented.goose')) ? [{
+      workload: 'prime',
+      relativePath: 'prime/prime-segmented.goose',
+      label: 'Goose · prime (segmented sieve)',
+      suffix: 'Goose',
+      sourcePath: path.join(root, 'prime/prime-segmented.goose'),
+      command: goosePath,
+      compilerLabel: `Goose v2026.4 + ${gcc}`,
+      compileArgs: ['build', '-o', makeOutputPath('prime', 'goose-segmented'), 'prime/prime-segmented.goose'],
+      binary: makeOutputPath('prime', 'goose-segmented'),
+      runCommand: makeOutputPath('prime', 'goose-segmented'),
       runArgs: [],
       cwd: root,
     }] : []),
@@ -1751,7 +1774,7 @@ async function main() {
       : mode === 'goose-haxmap' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc/assoc-haxmap.goose')
       : mode === 'goose-judy' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc/assoc-judy.goose')
       : mode === 'goose-assoc-small' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc-small/assoc.goose')
-      : mode === 'goose-prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime.goose')
+      : mode === 'goose-prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime-segmented.goose')
         : mode === 'prime-variants' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime-division.goose' && !alreadyRecorded(plan))
         : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('sort/sort.goose:') && !alreadyRecorded(plan))
        : mode === 'timsort' && (!requestedVariant || requestedVariant === 'goose') ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath === 'sort/sort.goose:timsort') : [];
@@ -1770,10 +1793,13 @@ async function main() {
         : [];
   const knownPlans = [...mainPlans(), ...gooseBenchmarks, ...gooseJitBenchmarks];
   const stalePlanKeys = mode === 'render' ? new Set() : stalePlanKeysFor(priorForMode, knownPlans);
-  const stalePlans = knownPlans.filter((plan) => stalePlanKeys.has(planKey(plan)));
+  const requestedPlanKeys = new Set([...planned, ...selectedGoose, ...selectedGooseJit].map(planKey));
+  const stalePlans = knownPlans.filter((plan) => stalePlanKeys.has(planKey(plan)) && requestedPlanKeys.has(planKey(plan)));
   const selectedPlans = new Map();
   for (const plan of [...planned, ...selectedGoose, ...selectedGooseJit, ...stalePlans]) selectedPlans.set(planKey(plan), plan);
   const allPlans = [...selectedPlans.values()];
+  const selectedPlanKeys = new Set(allPlans.map((plan) =>
+    `${plan.workload}\u0000${plan.unavailable ? plan.relativePath : resultLabel(plan)}`));
   if (stalePlans.length) {
     process.stdout.write(`Toolchain version changes detected; refreshing ${stalePlans.length} saved variant(s) across their workloads.\n`);
   }
@@ -1796,7 +1822,7 @@ async function main() {
   if (['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) {
     const prior = priorForMode;
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
-    results.push(...prior.results.filter((item) => !stalePlanKeys.has(`${item.workload}\u0000${item.label}`) && (mode === 'workload-refresh-variant'
+    results.push(...prior.results.filter((item) => !selectedPlanKeys.has(`${item.workload}\u0000${item.label}`) && (mode === 'workload-refresh-variant'
       ? !(item.workload === requestedWorkload && item.label === requestedVariant)
       : mode === 'workload-refresh'
       ? item.workload !== requestedWorkload
@@ -1826,12 +1852,10 @@ async function main() {
                             ? item.label.startsWith(({ cpp: 'C++ / GCC', go: 'Go', rust: 'Rust', goose: 'Goose' })[requestedVariant] + ' · TimSort')
                             : item.label.includes('TimSort')))
               : mode === 'goose-prime'
-                ? !(item.workload === 'prime' && item.label.startsWith('Goose · Prime generation'))
+                ? !(item.workload === 'prime' && item.label === 'Goose · prime (segmented sieve)')
               : mode === 'v-refresh'
               ? !(item.workload === requestedWorkload && item.label.startsWith('V ·'))
               : true)));
-    const selectedPlanKeys = new Set(allPlans.map((plan) =>
-      `${plan.workload}\u0000${plan.unavailable ? plan.relativePath : resultLabel(plan)}`));
     const goosePlanSelected = selectedGoose.length > 0 || selectedGooseJit.length > 0;
     const retainedSkips = prior.notMeasured.filter((item) =>
       !(goosePlanSelected && item.workload === 'all' && item.implementation === 'Goose') &&

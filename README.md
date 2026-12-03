@@ -369,6 +369,7 @@ Trial division uses N=25,000,000 (cutoff 24,999,999); segmented sieve uses N=200
 | C++ / GCC | 0.418 | 0.170 (0.170–0.170) | 0.160 (0.160–0.160) | 3.25 (3.05–3.53) | 17 |
 | Rust | 0.147 | 0.180 (0.180–0.180) | 0.170 (0.170–0.180) | 1.82 (1.58–1.82) | 3804 |
 | Zig | 15.055 | 0.190 (0.180–0.190) | 0.190 (0.180–0.190) | 1.82 (1.82–1.87) | 3680 |
+| Goose | 0.131 | 0.240 (0.230–0.250) | 0.240 (0.230–0.240) | 1.82 (1.82–1.82) | 78 |
 | C# | 3.598 | 0.260 (0.240–0.260) | 0.250 (0.230–0.250) | 26.93 (26.73–28.15) | 5 |
 | Go | 0.884 | 0.260 (0.260–0.270) | 0.260 (0.260–0.270) | 2.20 (2.08–2.33) | 2342 |
 | Visual Basic | 2.410 | 0.260 (0.250–0.270) | 0.250 (0.240–0.270) | 28.61 (27.42–28.70) | 5 |
@@ -382,6 +383,7 @@ Trial division uses N=25,000,000 (cutoff 24,999,999); segmented sieve uses N=200
 | Lua / LuaJIT |  | 0.570 (0.560–0.580) | 0.560 (0.560–0.570) | 2.66 (1.93–2.70) |  |
 | Julia |  | 0.660 (0.640–0.670) | 1.690 (1.690–1.690) | 205.08 (204.63–205.81) |  |
 | V | 0.348 | 0.790 (0.760–0.830) | 0.790 (0.760–0.820) | 2.43 (2.21–2.43) | 771 |
+| Goose · JIT |  | 0.950 (0.910–0.960) | 0.940 (0.900–0.950) | 9.14 (8.95–9.34) |  |
 | Python / PyPy |  | 1.150 (1.120–1.190) | 1.080 (1.040–1.110) | 95.66 (92.08–95.80) |  |
 | PHP |  | 4.250 (4.240–4.410) | 4.230 (4.200–4.370) | 18.30 (18.29–18.61) |  |
 | Ruby |  | 9.230 (8.850–9.250) | 9.180 (8.790–9.190) | 20.48 (20.02–20.80) |  |
@@ -421,11 +423,11 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 <details>
 <summary>Failures (5)</summary>
 
+- C++ / GCC · bubble sort (N=200,000): exceeded the 60-second sample limit
+- Goose · bubble sort (N=200,000): exceeded the 60-second sample limit
 - Goose · JIT · bubble sort (N=200,000): exceeded the 60-second sample limit
 - V · bubble sort (N=200,000): exceeded the 60-second sample limit
 - V · selection sort (N=200,000): exceeded the 60-second sample limit
-- C++ / GCC · bubble sort (N=200,000): exceeded the 60-second sample limit
-- Goose · bubble sort (N=200,000): exceeded the 60-second sample limit
 
 </details>
 

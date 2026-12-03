@@ -2,12 +2,13 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { expectedPrimeCheckpoints, PRIME_TARGET } from './prime-workload-config.mjs';
+import { expectedPrimeCheckpoints, PRIME_TARGET, SEGMENTED_PRIME_TARGET } from './prime-workload-config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const compilerRoot = '/tmp/kokizzu-goose-v2026.4';
-const sources = ['assoc/assoc-hat-trie.goose', 'assoc/assoc-cedar-trie.goose', 'assoc/assoc-swiss.goose', 'assoc/assoc-haxmap.goose', 'assoc/assoc-judy.goose', 'assoc-small/assoc.goose', 'prime/prime.goose', 'sort/sort.goose'];
+const sources = ['assoc/assoc-hat-trie.goose', 'assoc/assoc-cedar-trie.goose', 'assoc/assoc-swiss.goose', 'assoc/assoc-haxmap.goose', 'assoc/assoc-judy.goose', 'assoc-small/assoc.goose', 'prime/prime.goose', 'prime/prime-segmented.goose', 'sort/sort.goose'];
 const primeCheckpoints = expectedPrimeCheckpoints(PRIME_TARGET);
+const segmentedPrimeCheckpoints = expectedPrimeCheckpoints(SEGMENTED_PRIME_TARGET);
 const addressSpaceLimitBytes = 32 * 1024 ** 3;
 
 function findCompiler(directory) {
@@ -63,6 +64,24 @@ try {
     throw new Error(`prime checkpoint mismatch: expected ${primeCheckpoints.join(',')}; got ${checkpoints.join(',')}`);
   }
   console.log(`PASS prime/prime.goose: ${primeCheckpoints.length} exact prime checkpoints through ${PRIME_TARGET}`);
+
+  const segmentedBinary = path.join(tempDir, 'prime-segmented');
+  const segmentedBuild = runLimited(compiler, ['build', '-o', segmentedBinary, 'prime/prime-segmented.goose']);
+  if (segmentedBuild.error || segmentedBuild.status !== 0) {
+    throw new Error(`prime/prime-segmented.goose failed to build: ${segmentedBuild.error?.message ?? segmentedBuild.stderr ?? segmentedBuild.stdout ?? `exit ${segmentedBuild.status}`}`);
+  }
+  const verifySegmentedOutput = (label, result) => {
+    if (result.error || result.status !== 0) {
+      throw new Error(`${label} failed: ${result.error?.message ?? result.stderr ?? result.stdout ?? `exit ${result.status}`}`);
+    }
+    const checkpoints = (result.stdout ?? '').trim().split(/\r?\n/);
+    if (checkpoints.length !== segmentedPrimeCheckpoints.length || checkpoints.some((value, index) => value !== segmentedPrimeCheckpoints[index])) {
+      throw new Error(`${label} checkpoint mismatch: expected ${segmentedPrimeCheckpoints.join(',')}; got ${checkpoints.join(',')}`);
+    }
+    console.log(`PASS ${label}: ${segmentedPrimeCheckpoints.length} exact prime checkpoints through ${SEGMENTED_PRIME_TARGET}`);
+  };
+  verifySegmentedOutput('compiled prime/prime-segmented.goose', runLimited(segmentedBinary, []));
+  verifySegmentedOutput('Goose JIT prime/prime-segmented.goose', runLimited(compiler, ['--jit', 'prime/prime-segmented.goose']));
 } finally {
   fs.rmSync(tempDir, { recursive: true, force: true });
 }
