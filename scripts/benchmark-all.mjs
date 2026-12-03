@@ -893,22 +893,31 @@ function chartSvg(workload, rows, date, metric, titleOverride = undefined) {
   const left = Math.min(460, Math.max(260, Math.ceil(longestLabel * 7.2) + 24));
   const chartWidth = width - left - 200;
   const right = left + chartWidth;
-  const min = Math.min(...rows.map(metricValue));
   const max = Math.max(...rows.map(metricValue));
-  const minLog = Math.floor(Math.log10(Math.max(min, 0.001)));
-  const maxLog = Math.ceil(Math.log10(Math.max(max, min * 1.01, 0.001)));
-  const span = Math.max(1, maxLog - minLog);
+  const rawStep = Math.max(max, 0) / 5 || 1;
+  const stepMagnitude = 10 ** Math.floor(Math.log10(rawStep));
+  const stepFraction = rawStep / stepMagnitude;
+  const niceStep = stepFraction <= 1 ? 1
+    : stepFraction <= 2 ? 2
+      : stepFraction <= 2.5 ? 2.5
+        : stepFraction <= 5 ? 5
+          : 10;
+  const tickStep = niceStep * stepMagnitude;
+  const axisMaximum = Math.max(tickStep, Math.ceil(max / tickStep) * tickStep);
+  const tickCount = Math.round(axisMaximum / tickStep);
+  const stepText = tickStep.toFixed(12).replace(/0+$/, '').replace(/\.$/, '');
+  const decimalPlaces = stepText.includes('.') ? stepText.length - stepText.indexOf('.') - 1 : 0;
+  const formatTick = (value) => Number(value.toFixed(decimalPlaces)).toString();
   const ticks = [];
-  for (let power = minLog; power <= maxLog; power += 1) {
-    const value = 10 ** power;
-    const x = left + ((power - minLog) / span) * chartWidth;
-    ticks.push(`<line x1="${x}" y1="${top - 10}" x2="${x}" y2="${top + rows.length * rowHeight}" stroke="#d9e2ec" stroke-width="1"/><text x="${x}" y="${top + rows.length * rowHeight + 24}" text-anchor="middle" fill="#526173" font-size="13">${value} ${metricUnit}</text>`);
+  for (let index = 0; index <= tickCount; index += 1) {
+    const value = index * tickStep;
+    const x = left + (value / axisMaximum) * chartWidth;
+    ticks.push(`<line x1="${x}" y1="${top - 10}" x2="${x}" y2="${top + rows.length * rowHeight}" stroke="#d9e2ec" stroke-width="1"/><text x="${x}" y="${top + rows.length * rowHeight + 24}" text-anchor="middle" fill="#526173" font-size="13">${formatTick(value)} ${metricUnit}</text>`);
   }
   const bars = rows.map((row, index) => {
     const y = top + index * rowHeight;
     const value = metricValue(row);
-    const normalized = (Math.log10(Math.max(value, 0.001)) - minLog) / span;
-    const barWidth = Math.max(2, normalized * chartWidth);
+    const barWidth = Math.max(2, (value / axisMaximum) * chartWidth);
     const color = implementationColor(row.label);
     const label = escapeHtml(rowLabels[index]);
     const valueLabel = `${value.toFixed(memoryChart ? 2 : 3)} ${metricUnit}`;
@@ -917,11 +926,11 @@ function chartSvg(workload, rows, date, metric, titleOverride = undefined) {
   const axisUnit = memoryChart ? 'MiB' : 'seconds';
   const comparativeText = memoryChart ? 'lower uses less memory' : 'lower is faster';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">
-<title id="title">${escapeHtml(title)} ${memoryChart ? 'memory' : 'runtime'} comparison</title><desc id="desc">${memoryChart ? 'Median peak resident memory' : 'Median real runtime'} over ${repetitions} runs. Horizontal axis uses a logarithmic ${axisUnit} scale. Measured ${date}.</desc>
-<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">${escapeHtml(title)} · ${metricTitle}</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">${date} · ${axisUnit}, logarithmic scale · ${comparativeText}</text>
+<title id="title">${escapeHtml(title)} ${memoryChart ? 'memory' : 'runtime'} comparison</title><desc id="desc">${memoryChart ? 'Median peak resident memory' : 'Median real runtime'} over ${repetitions} runs. Horizontal axis uses a linear ${axisUnit} scale starting at zero. Measured ${date}.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">${escapeHtml(title)} · ${metricTitle}</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">${date} · ${axisUnit}, linear scale · ${comparativeText}</text>
 ${ticks.join('\n')}
 ${bars}
-<text x="${left + chartWidth / 2}" y="${height - 12}" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">${memoryChart ? 'Peak RAM' : 'Real duration'} (${axisUnit}, log scale)</text>
+<text x="${left + chartWidth / 2}" y="${height - 12}" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">${memoryChart ? 'Peak RAM' : 'Real duration'} (${axisUnit}, linear scale)</text>
 </svg>`;
 }
 

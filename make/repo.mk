@@ -2,6 +2,7 @@
 
 .PHONY: repo-stage-zig-bootstrap repo-commit-zig-bootstrap repo-stage-zig-num-comb repo-commit-zig-num-comb repo-stage-zig-assoc repo-commit-zig-assoc repo-stage-zig-assoc-small repo-commit-zig-assoc-small repo-stage-zig-prime repo-commit-zig-prime repo-stage-zig-parse repo-commit-zig-parse repo-stage-zig-bigint repo-commit-zig-bigint repo-stage-zig-sort repo-commit-zig-sort repo-stage-zig-str-comb repo-commit-zig-str-comb
 .PHONY: repo-stage-benchmark-assoc repo-stage-benchmark-num-comb repo-stage-benchmark-parse repo-stage-benchmark-bigint
+.PHONY: repo-stage-sort-csharp repo-commit-sort-csharp
 
 repo-state:
 	node scripts/repo.mjs state
@@ -105,6 +106,9 @@ repo-stage-goose-assoc-small:
 repo-stage-timsort:
 	node scripts/repo.mjs stage-timsort
 
+repo-stage-sort-csharp:
+	node scripts/repo.mjs stage-sort-csharp
+
 repo-stage-chart-colors:
 	node scripts/repo.mjs stage-chart-colors
 
@@ -185,6 +189,9 @@ repo-commit-goose-assoc-small:
 
 repo-commit-timsort:
 	node scripts/repo.mjs commit "Add cross-language TimSort benchmark"
+
+repo-commit-sort-csharp:
+	node scripts/repo.mjs commit "Add C# sorting and linear chart scales"
 
 repo-commit-chart-colors:
 	node scripts/repo.mjs commit "Colorize benchmark charts by language"

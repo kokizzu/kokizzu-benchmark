@@ -18,6 +18,10 @@ benchmark-missing-parse:
 benchmark-missing-bigint:
 	bun scripts/benchmark-all.mjs workload-missing bigint
 
+.PHONY: benchmark-missing-sort
+benchmark-missing-sort:
+	bun scripts/benchmark-all.mjs workload-missing sort
+
 benchmark-goose:
 	bun scripts/benchmark-all.mjs goose
 

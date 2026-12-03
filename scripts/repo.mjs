@@ -189,6 +189,16 @@ const allowed = [
   'sort/timsort.cpp',
   'sort/timsort.go',
   'sort/timsort.rs',
+  'sort/bin-ins.cs',
+  'sort/bub.cs',
+  'sort/comb.cs',
+  'sort/heap.cs',
+  'sort/ins.cs',
+  'sort/intro.cs',
+  'sort/merge.cs',
+  'sort/sel.cs',
+  'sort/shell.cs',
+  'sort/timsort.cs',
   'str-comb/str-comb.goose',
   'str-comb/scomb.zig',
   'scripts/wsbench-goose.mjs',
@@ -912,6 +922,33 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`TimSort stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged TimSort paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-sort-csharp') {
+  verifyPrimary();
+  const names = [
+    'README.md', 'make/benchmark.mk', 'make/repo.mk',
+    'sort/bin-ins.cs', 'sort/bub.cs', 'sort/comb.cs', 'sort/heap.cs', 'sort/ins.cs',
+    'sort/intro.cs', 'sort/merge.cs', 'sort/sel.cs', 'sort/shell.cs', 'sort/timsort.cs',
+    'benchmarks/charts/assoc-memory.svg', 'benchmarks/charts/assoc-small-memory.svg',
+    'benchmarks/charts/assoc-small.svg', 'benchmarks/charts/assoc.svg',
+    'benchmarks/charts/bigint-memory.svg', 'benchmarks/charts/bigint.svg',
+    'benchmarks/charts/json-map-memory.svg', 'benchmarks/charts/json-map.svg',
+    'benchmarks/charts/json-record-memory.svg', 'benchmarks/charts/json-record.svg',
+    'benchmarks/charts/num-comb-memory.svg', 'benchmarks/charts/num-comb.svg',
+    'benchmarks/charts/parse-memory.svg', 'benchmarks/charts/parse.svg',
+    'benchmarks/charts/prime-memory.svg', 'benchmarks/charts/prime-segmented-memory.svg',
+    'benchmarks/charts/prime-segmented.svg', 'benchmarks/charts/prime.svg',
+    'benchmarks/charts/sort-200k-memory.svg', 'benchmarks/charts/sort-200k.svg',
+    'benchmarks/charts/sort-memory.svg', 'benchmarks/charts/sort.svg',
+    'benchmarks/charts/str-comb-memory.svg', 'benchmarks/charts/str-comb.svg',
+    'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
+  ];
+  const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = stagedBefore.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage C# sort changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`C# sort stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged C# sort paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-chart-colors') {
   verifyPrimary();
   const names = [
