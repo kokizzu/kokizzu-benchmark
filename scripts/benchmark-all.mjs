@@ -1017,7 +1017,7 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh'];
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh', 'workload-refresh-variant'];
   if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-zig WORKLOAD=<workload> | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
@@ -1066,6 +1066,8 @@ async function main() {
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' || mode === 'v-refresh' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && (mode === 'v-refresh' || !alreadyMeasured(plan)))
   : mode === 'workload' || mode === 'workload-refresh'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
+  : mode === 'workload-refresh-variant'
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
   : ['repair-workload', 'repair-variant'].includes(mode)
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && repairLabels.has(resultLabel(plan)))
    : mode === 'prime-variants'
@@ -1078,7 +1080,7 @@ async function main() {
   if (mode === 'v-refresh' && planned.length === 0) {
     throw new Error(`No V implementation found for ${requestedWorkload}; refusing to replace existing results`);
   }
-  let goosePath = ['all', 'goose', 'goose-jit', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'v', 'toolchains', 'workload', 'workload-refresh'].includes(mode) && !(mode === 'timsort' && requestedVariant && requestedVariant !== 'goose') ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
+  let goosePath = ['all', 'goose', 'goose-jit', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'v', 'toolchains', 'workload', 'workload-refresh', 'workload-refresh-variant'].includes(mode) && !(mode === 'timsort' && requestedVariant && requestedVariant !== 'goose') ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {
@@ -1091,6 +1093,7 @@ async function main() {
   const selectedGoose = mode === 'all' || mode === 'goose'
     ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
     : mode === 'workload' || mode === 'workload-refresh' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
+    : mode === 'workload-refresh-variant' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime')
     : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-hat-trie.goose'))
       : mode === 'goose-cedar-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-cedar-trie.goose'))
@@ -1108,12 +1111,19 @@ async function main() {
       ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyMeasured(plan))
       : mode === 'workload' || mode === 'workload-refresh'
         ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
+        : mode === 'workload-refresh-variant'
+          ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
         : [];
   const allPlans = [...planned, ...selectedGoose, ...selectedGooseJit];
+  if (mode === 'workload-refresh-variant' && allPlans.length === 0) {
+    throw new Error(`No implementation found for ${requestedWorkload}: ${requestedVariant}`);
+  }
   if (['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) {
     const prior = priorForMode;
     const invalidPrimeLabels = new Set(['PHP · prime', 'JavaScript / Bun · prime']);
-    results.push(...prior.results.filter((item) => mode === 'workload-refresh'
+    results.push(...prior.results.filter((item) => mode === 'workload-refresh-variant'
+      ? !(item.workload === requestedWorkload && item.label === requestedVariant)
+      : mode === 'workload-refresh'
       ? item.workload !== requestedWorkload
       : ['repair-workload', 'repair-variant'].includes(mode)
       ? !(item.workload === requestedWorkload && repairLabels.has(item.label))

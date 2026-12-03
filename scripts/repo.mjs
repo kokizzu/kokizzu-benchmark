@@ -55,6 +55,7 @@ const allowed = [
   'json/data/manifest.txt',
   'json/data/records.tsv',
   'json/json.js',
+  'json/json.go',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',

@@ -36,12 +36,12 @@ class RecordValue {
 function valuesFor(seedText, index) {
   const seed = BigInt(seedText);
   const fraction = Number(2n * (seed % 8n) + 1n);
-  const nested = new NestedRecord(
-    (seed & 2n) !== 0n,
-    `nest-${String(seed % 9973n).padStart(4, '0')}-${String(index % 31).padStart(2, '0')}`,
-    fraction / 64,
-    [Number(seed % 997n), Number((seed / 7n) % 997n), Number((seed / 73n) % 997n)],
-  );
+  const nested = {
+    enabled: (seed & 2n) !== 0n,
+    label: `nest-${String(seed % 9973n).padStart(4, '0')}-${String(index % 31).padStart(2, '0')}`,
+    ratio: fraction / 64,
+    values: [Number(seed % 997n), Number((seed / 7n) % 997n), Number((seed / 73n) % 997n)],
+  };
   return {
     active: (seed & 1n) !== 0n,
     count: Number(seed % 2_000_001n) - 1_000_000,
@@ -71,9 +71,11 @@ function sameValues(left, right) {
     left.samples.every((value, i) => value === right.samples[i]) && left.tags.every((value, i) => value === right.tags[i]);
 }
 
-const records = readFileSync(new URL('./data/records.tsv', import.meta.url), 'utf8').trimEnd().split(/\r?\n/).map((line) => {
+const records = readFileSync(new URL('./data/records.tsv', import.meta.url), 'utf8').trimEnd().split(/\r?\n/).map((line, index) => {
   const tab = line.indexOf('\t');
-  return { seed: line.slice(0, tab), expected: line.slice(tab + 1) };
+  const seed = line.slice(0, tab);
+  const values = valuesFor(seed, index);
+  return { seed, expected: line.slice(tab + 1), values, record: toRecord(values) };
 });
 if (records.length !== recordCount) throw new Error(`expected ${recordCount} records, got ${records.length}`);
 
@@ -82,9 +84,9 @@ let verified = 0;
 for (let round = 0; round < rounds; round += 1) {
   for (let index = 0; index < records.length; index += 1) {
     const item = records[index];
-    const sourceValues = valuesFor(item.seed, index);
+    const sourceValues = item.values;
     if (mode === 'map') {
-      const source = { ...sourceValues };
+      const source = sourceValues;
       let jsonText = '';
       jsonText = JSON.stringify(source);
       if (jsonText !== item.expected) throw new Error(`map serialization mismatch at row ${index}`);
@@ -96,7 +98,7 @@ for (let round = 0; round < rounds; round += 1) {
       if (!sameValues(source, target)) throw new Error(`map deserialization mismatch at row ${index}`);
       verified += 1;
     } else {
-      const source = toRecord(sourceValues);
+      const source = item.record;
       let jsonText = '';
       jsonText = JSON.stringify(source);
       if (jsonText !== item.expected) throw new Error(`record serialization mismatch at row ${index}`);
