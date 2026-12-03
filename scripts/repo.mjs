@@ -16,6 +16,7 @@ const allowed = [
   'make/repo.mk',
   'make/wsbench.mk',
   'parse/convert.c',
+  'parse/convert.cs',
   'parse/convert.cpp',
   'parse/convert.cr',
   'parse/convert.dart',
@@ -32,6 +33,8 @@ const allowed = [
   'parse/convert.rb',
   'parse/convert.rs',
   'parse/convert.v',
+  'parse/convert.vb',
+  'parse/bigint.cs',
   'parse/bigint.c',
   'parse/bigint.cpp',
   'parse/bigint.cr',
@@ -49,6 +52,7 @@ const allowed = [
   'parse/bigint.rb',
   'parse/bigint.rs',
   'parse/bigint.v',
+  'parse/bigint.vb',
   'parse/data/bigint.tsv',
   'parse/data/conversions.tsv',
   'parse/data/manifest.txt',
@@ -320,6 +324,12 @@ const javascriptSupportPaths = [
   'make/benchmark-utilities.mk', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
   'parse/convert.js', 'parse/bigint.js', 'prime/prime.js', 'prime/prime-segmented.js', 'json/json.js',
 ];
+const workloadStagePaths = {
+  assoc: ['README.md', 'benchmarks/charts/assoc.svg', 'benchmarks/charts/assoc-memory.svg'],
+  'num-comb': ['README.md', 'benchmarks/charts/num-comb.svg', 'benchmarks/charts/num-comb-memory.svg'],
+  parse: ['README.md', 'benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg', 'parse/convert.cs', 'parse/convert.vb'],
+  bigint: ['README.md', 'benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg', 'parse/bigint.cs', 'parse/bigint.vb'],
+};
 
 function sectionContent(markdown, heading) {
   const marker = `### ${heading}`;
@@ -397,8 +407,22 @@ if (operation === 'state') {
   console.log(`status:\n${status || '(clean)'}`);
 } else if (operation === 'stage') {
   verifyPrimary();
-  git(['add', '-A', '--', ...pathsToStage()]);
-  console.log(`Staged ${stagedPaths().length} explicit project paths.`);
+  const scope = process.argv[3] ?? '';
+  if (!scope) {
+    git(['add', '-A', '--', ...pathsToStage()]);
+    console.log(`Staged ${stagedPaths().length} explicit project paths.`);
+  } else {
+    if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing scoped stage with pre-existing staged changes');
+    const names = workloadStagePaths[scope];
+    if (!names) throw new Error(`Unsupported workload staging scope: ${scope}`);
+    const unexpected = names.filter((name) => !allowed.includes(name));
+    if (unexpected.length) throw new Error(`Workload stage paths are not allowed: ${unexpected.join(', ')}`);
+    git(['add', '-A', '--', ...names]);
+    const staged = stagedPaths();
+    const outside = staged.filter((name) => !names.includes(name));
+    if (outside.length) throw new Error(`Workload stage included unexpected paths: ${outside.join(', ')}`);
+    console.log(`Staged ${scope} paths: ${staged.join(', ')}`);
+  }
 } else if (operation === 'stage-json-fixtures') {
   verifyPrimary();
   const names = ['Makefile', 'make/benchmark-json.mk', 'make/repo.mk', 'parse/tools/main.go', 'parse/tools/json_inputs.go', 'scripts/json-inputs.mjs', 'json/data/manifest.txt', 'json/data/records.tsv', 'scripts/repo.mjs'];
@@ -496,7 +520,7 @@ if (operation === 'state') {
   console.log(`Staged report paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-benchmark-routing') {
   verifyPrimary();
-  const names = ['make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/benchmark-audit.mjs', 'scripts/repo.mjs'];
+  const names = ['make/benchmark.mk', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/benchmark-audit.mjs', 'scripts/repo.mjs'];
   const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
   const unexpectedStaged = staged.filter((name) => !names.includes(name));
   if (unexpectedStaged.length) throw new Error(`Refusing to stage benchmark routing changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);

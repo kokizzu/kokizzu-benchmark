@@ -188,11 +188,11 @@ function buildPlans(workload, sourcePath, relativePath) {
       suffix: language,
       command: 'dotnet',
       dotnetProject: { sourcePath, projectDir, outputDir, assembly, sdkVersion: dotnetSdkVersion, language },
-      runEnv: { DOTNET_GCHeapHardLimit: '0x40000000', DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_NOLOGO: '1' },
+      runEnv: { DOTNET_GCHeapHardLimit: workload === 'assoc' ? '0x200000000' : '0x40000000', DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_NOLOGO: '1' },
       runCommand: 'dotnet',
       runArgs: [assembly],
       binary: assembly,
-      cwd: workload === 'json' ? directory : projectDir,
+      cwd: ['json', 'parse', 'bigint'].includes(workload) ? directory : projectDir,
     });
   } else if (extension === '.go') {
     const isAssocModulePackage = relativePath.startsWith('assoc/go-');
@@ -1169,7 +1169,7 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'javascript', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh', 'workload-refresh-variant'];
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'javascript', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-missing', 'workload-refresh', 'workload-refresh-variant'];
   if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-javascript-<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-zig WORKLOAD=<workload> | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
@@ -1202,7 +1202,7 @@ async function main() {
   }
   const alreadyRecorded = (plan) => Boolean(
     priorForMode?.results.some((row) => row.workload === plan.workload && row.label === resultLabel(plan)) ||
-    priorForMode?.notMeasured.some((row) => row.workload === plan.workload && row.implementation === resultLabel(plan) && isTerminalSkip(row)),
+    priorForMode?.notMeasured.some((row) => row.workload === plan.workload && row.implementation === resultLabel(plan) && (mode === 'workload-missing' || isTerminalSkip(row))),
   );
   if (priorForMode) {
     for (const row of priorForMode.results) {
@@ -1211,11 +1211,12 @@ async function main() {
     }
   }
   const assocGoLabels = new Set(['Go · hash map', 'Go · haxmap', 'Go · swiss']);
-  const planned = mode === 'all' || mode === 'prime' || mode === 'prime-missing' || mode === 'assoc'
+  const planned = mode === 'all' || mode === 'prime' || mode === 'prime-missing' || mode === 'assoc' || mode === 'workload-missing'
     ? mainPlans().filter((plan) => mode === 'all' ||
       (mode === 'prime' && plan.workload === 'prime') ||
       (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)) ||
-      (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
+      (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')) ||
+      (mode === 'workload-missing' && plan.workload === requestedWorkload && !alreadyRecorded(plan)))
   : mode === 'zig'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && plan.command === 'zig' && !alreadyRecorded(plan))
   : mode === 'v' || mode === 'v-refresh' || mode === 'toolchains'
@@ -1251,6 +1252,7 @@ async function main() {
   const selectedGoose = mode === 'all' || mode === 'goose'
     ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyRecorded(plan))
     : mode === 'workload' || mode === 'workload-refresh' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyRecorded(plan)))
+    : mode === 'workload-missing' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyRecorded(plan))
     : mode === 'workload-refresh-variant' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime')
     : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-hat-trie.goose'))
@@ -1269,6 +1271,8 @@ async function main() {
       ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyRecorded(plan))
       : mode === 'workload' || mode === 'workload-refresh'
         ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyRecorded(plan)))
+        : mode === 'workload-missing'
+          ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyRecorded(plan))
         : mode === 'workload-refresh-variant'
           ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
         : [];
@@ -1281,6 +1285,9 @@ async function main() {
     : [];
   if (outOfScopePlans.length) {
     throw new Error(`Refusing to run ${mode} with plans outside ${scopedWorkload}: ${outOfScopePlans.map((plan) => `${plan.workload}/${resultLabel(plan)}`).join(', ')}`);
+  }
+  if (mode === 'workload-missing' && allPlans.length === 0) {
+    throw new Error(`No unrecorded implementation variants found for ${requestedWorkload}`);
   }
   if (mode === 'workload-refresh-variant' && allPlans.length === 0) {
     throw new Error(`No implementation found for ${requestedWorkload}: ${requestedVariant}`);

@@ -1,10 +1,22 @@
-.PHONY: benchmark-audit benchmark-all benchmark-goose benchmark-goose-jit benchmark-goose-jit-assoc benchmark-goose-jit-assoc-small benchmark-goose-jit-num-comb benchmark-goose-jit-prime benchmark-goose-jit-parse benchmark-goose-jit-bigint benchmark-goose-jit-sort benchmark-goose-jit-str-comb benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-cedar-trie-assoc benchmark-goose-cedar-trie-assoc-small benchmark-goose-swiss-assoc benchmark-goose-swiss-assoc-small benchmark-goose-haxmap-assoc benchmark-goose-haxmap-assoc-small benchmark-goose-judy-assoc benchmark-goose-judy-assoc-small benchmark-goose-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-timsort benchmark-timsort-cpp benchmark-timsort-go benchmark-timsort-rust benchmark-timsort-goose benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
+.PHONY: benchmark-audit benchmark-all benchmark-missing-assoc benchmark-missing-num-comb benchmark-missing-parse benchmark-missing-bigint benchmark-goose benchmark-goose-jit benchmark-goose-jit-assoc benchmark-goose-jit-assoc-small benchmark-goose-jit-num-comb benchmark-goose-jit-prime benchmark-goose-jit-parse benchmark-goose-jit-bigint benchmark-goose-jit-sort benchmark-goose-jit-str-comb benchmark-goose-check benchmark-goose-hat-trie benchmark-goose-hat-trie-assoc benchmark-goose-hat-trie-assoc-small benchmark-goose-cedar-trie-assoc benchmark-goose-cedar-trie-assoc-small benchmark-goose-swiss-assoc benchmark-goose-swiss-assoc-small benchmark-goose-haxmap-assoc benchmark-goose-haxmap-assoc-small benchmark-goose-judy-assoc benchmark-goose-judy-assoc-small benchmark-goose-assoc-small benchmark-goose-prime benchmark-goose-sort benchmark-timsort benchmark-timsort-cpp benchmark-timsort-go benchmark-timsort-rust benchmark-timsort-goose benchmark-repair-assoc benchmark-repair-assoc-small benchmark-repair-assoc-js
 
 benchmark-audit:
 	bun scripts/benchmark-audit.mjs
 
 benchmark-all:
 	bun scripts/benchmark-all.mjs
+
+benchmark-missing-assoc:
+	bun scripts/benchmark-all.mjs workload-missing assoc
+
+benchmark-missing-num-comb:
+	bun scripts/benchmark-all.mjs workload-missing num-comb
+
+benchmark-missing-parse:
+	bun scripts/benchmark-all.mjs workload-missing parse
+
+benchmark-missing-bigint:
+	bun scripts/benchmark-all.mjs workload-missing bigint
 
 benchmark-goose:
 	bun scripts/benchmark-all.mjs goose
