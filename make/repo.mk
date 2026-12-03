@@ -1,4 +1,4 @@
-.PHONY: repo-state repo-stage repo-stage-json-fixtures repo-stage-json repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-prime-split repo-stage-v-prime repo-stage-v-sort repo-stage-goose-jit repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-json-fixtures repo-commit-json repo-commit-goose-json repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-prime-split repo-commit-v-prime repo-commit-v-sort repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-commit-bigint repo-fetch repo-merge repo-push
+.PHONY: repo-state repo-stage repo-stage-json-fixtures repo-stage-json repo-stage-judy repo-stage-report repo-stage-benchmark-routing repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-prime-split repo-stage-v-prime repo-stage-v-sort repo-stage-goose-jit repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-json-fixtures repo-commit-json repo-commit-goose-json repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-prime-split repo-commit-v-prime repo-commit-v-sort repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-benchmark-routing repo-commit-repair-assoc repo-commit-repair-assoc-small repo-commit-bigint repo-fetch repo-merge repo-push
 
 .PHONY: repo-stage-zig-bootstrap repo-commit-zig-bootstrap repo-stage-zig-num-comb repo-commit-zig-num-comb repo-stage-zig-assoc repo-commit-zig-assoc repo-stage-zig-assoc-small repo-commit-zig-assoc-small repo-stage-zig-prime repo-commit-zig-prime repo-stage-zig-parse repo-commit-zig-parse repo-stage-zig-bigint repo-commit-zig-bigint repo-stage-zig-sort repo-commit-zig-sort repo-stage-zig-str-comb repo-commit-zig-str-comb
 
@@ -19,6 +19,9 @@ repo-stage-judy:
 
 repo-stage-report:
 	node scripts/repo.mjs stage-report
+
+repo-stage-benchmark-routing:
+	node scripts/repo.mjs stage-benchmark-routing
 
 repo-stage-cornelk:
 	node scripts/repo.mjs stage-cornelk-removal
@@ -202,6 +205,9 @@ repo-commit-judy:
 
 repo-commit-report:
 	node scripts/repo.mjs commit "Deduplicate HAT-trie and split sorting reports"
+
+repo-commit-benchmark-routing:
+	node scripts/repo.mjs commit "Fix benchmark workload routing and reporting"
 
 repo-commit-repair-assoc:
 	node scripts/repo.mjs commit "Repair associative-map benchmark variants"

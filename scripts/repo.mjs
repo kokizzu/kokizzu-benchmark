@@ -463,6 +463,16 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Report stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged report paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-benchmark-routing') {
+  verifyPrimary();
+  const names = ['make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/benchmark-audit.mjs', 'scripts/repo.mjs'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage benchmark routing changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Benchmark routing stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged benchmark routing paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-cornelk-removal') {
   verifyPrimary();
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage Cornelk removal with pre-existing staged changes');
@@ -974,5 +984,5 @@ if (operation === 'state') {
   git(['push']);
   console.log('Pushed master to origin/master.');
 } else {
-  throw new Error('usage: make repo-state | repo-stage | repo-review | repo-review-worktree | repo-plan-worktree | repo-preserve-worktree | repo-plan-sum-merge | repo-restore-worktree | repo-clean-worktree-checkpoint | repo-commit | repo-fetch | repo-merge | repo-push');
+  throw new Error('usage: make repo-state | repo-stage | repo-stage-benchmark-routing | repo-review | repo-review-worktree | repo-plan-worktree | repo-preserve-worktree | repo-plan-sum-merge | repo-restore-worktree | repo-clean-worktree-checkpoint | repo-commit | repo-commit-benchmark-routing | repo-fetch | repo-merge | repo-push');
 }

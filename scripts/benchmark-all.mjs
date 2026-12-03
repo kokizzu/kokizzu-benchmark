@@ -69,9 +69,16 @@ const installed = new Map();
 const compiledArtifacts = new Set();
 let dotnetSdkVersion = null;
 const results = [];
+const measuredThisRun = [];
 const skipped = [];
+const currentSkips = [];
 const failed = [];
 const baselineOutput = new Map();
+
+function recordSkip(item) {
+  skipped.push(item);
+  currentSkips.push(item);
+}
 
 function probe(command, args) {
   let result;
@@ -293,6 +300,10 @@ function summarize(values) {
   return { median: sorted[Math.floor(sorted.length / 2)], min: sorted[0], max: sorted.at(-1) };
 }
 
+function isTerminalSkip(item) {
+  return /exceeded the \d+-(?:second|minute) (?:sample )?limit|completed in under 5 ms; omitted as an incomplete or no-op workload/.test(item.reason);
+}
+
 function directorySize(directory) {
   if (!directory || !fs.existsSync(directory)) return null;
   const info = fs.statSync(directory);
@@ -381,12 +392,12 @@ function expectedWorkloadOutput(workload, plan = undefined) {
 async function measure(plan, expected = undefined) {
   const compilerVersion = plan.compilerLabel ?? installed.get(plan.command);
   if (!compilerVersion) {
-    skipped.push({ workload: plan.workload, implementation: resultLabel(plan), reason: plan.command === 'dotnet' ? '.NET 11 SDK is not installed' : `${plan.command} is not installed` });
+    recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: plan.command === 'dotnet' ? '.NET 11 SDK is not installed' : `${plan.command} is not installed` });
     return null;
   }
   const safetyReason = plan.sourcePath ? safeSource(plan.sourcePath) : null;
   if (safetyReason) {
-    skipped.push({ workload: plan.workload, implementation: resultLabel(plan), reason: safetyReason });
+    recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: safetyReason });
     return null;
   }
   process.stdout.write(`Running ${plan.workload}: ${resultLabel(plan)}\n`);
@@ -456,7 +467,7 @@ async function measure(plan, expected = undefined) {
     }
     const duration = summarize(times);
     if (duration.median < 0.005) {
-      skipped.push({ workload: plan.workload, implementation: resultLabel(plan), reason: 'completed in under 5 ms; omitted as an incomplete or no-op workload' });
+      recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: 'completed in under 5 ms; omitted as an incomplete or no-op workload' });
       process.stdout.write('  SKIPPED: completed in under 5 ms; not a meaningful full-workload run\n');
       return null;
     }
@@ -473,17 +484,18 @@ async function measure(plan, expected = undefined) {
       firstOutput,
     };
     results.push(row);
+    measuredThisRun.push(row);
     if (plan.relativePath === 'assoc/map.go' || plan.relativePath === 'assoc-small/map.go') baselineOutput.set(plan.workload, firstOutput);
     process.stdout.write(`  real ${row.duration.median.toFixed(3)}s; RAM ${row.memoryMiB.median.toFixed(2)}MiB; compile ${row.compileSeconds === null ? '—' : `${row.compileSeconds.toFixed(3)}s`}; size ${row.binaryKiB === null ? '—' : `${row.binaryKiB} KiB`}\n`);
     return row;
   } catch (error) {
     const detail = error.message;
     if (/module lookup disabled by GOPROXY=off/.test(detail)) {
-      skipped.push({ workload: plan.workload, implementation: resultLabel(plan), reason: 'pinned Go module not cached; offline mode blocked the download' });
+      recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: 'pinned Go module not cached; offline mode blocked the download' });
       process.stdout.write(`  SKIPPED: pinned Go module is not cached; no download attempted\n`);
     } else if (/Command exited with non-zero status 124|ETIMEDOUT/.test(detail)) {
       const reason = `exceeded the ${sampleTimeoutMs / 1000}-second sample limit; not measured`;
-      skipped.push({ workload: plan.workload, implementation: resultLabel(plan), reason });
+      recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason });
       process.stdout.write(`  SKIPPED: ${reason}\n`);
     } else {
       failed.push({ workload: plan.workload, implementation: resultLabel(plan), reason: detail });
@@ -1059,6 +1071,7 @@ async function main() {
   if (mode === 'prime-variants' && requestedWorkload !== 'prime') throw new Error('Prime algorithm variants require WORKLOAD=prime');
   const date = new Date().toISOString().slice(0, 10);
   const priorForMode = ['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode) ? readPreviousResults() : null;
+  let retainedSkipCount = 0;
   const requestedToolchains = new Set(['julia', 'nim', 'crystal']);
   const requestedVariant = process.argv[4] ?? '';
   const timsortPaths = { cpp: 'sort/timsort.cpp', go: 'sort/timsort.go', rust: 'sort/timsort.rs' };
@@ -1073,7 +1086,10 @@ async function main() {
   if (['repair-workload', 'repair-variant'].includes(mode) && repairRows.length === 0) {
     throw new Error(`No recorded unmeasured variants remain for ${requestedWorkload}`);
   }
-  const alreadyMeasured = (plan) => priorForMode?.results.some((row) => row.workload === plan.workload && row.label === resultLabel(plan)) ?? false;
+  const alreadyRecorded = (plan) => Boolean(
+    priorForMode?.results.some((row) => row.workload === plan.workload && row.label === resultLabel(plan)) ||
+    priorForMode?.notMeasured.some((row) => row.workload === plan.workload && row.implementation === resultLabel(plan) && isTerminalSkip(row)),
+  );
   if (priorForMode) {
     for (const row of priorForMode.results) {
       if (row.workload === 'assoc' && row.source === 'assoc/map.go' && row.firstOutput !== undefined) baselineOutput.set('assoc', row.firstOutput);
@@ -1087,11 +1103,11 @@ async function main() {
       (mode === 'prime-missing' && ['prime/prime.php', 'prime/prime.js'].includes(plan.relativePath)) ||
       (mode === 'assoc' && plan.workload === 'assoc' && plan.relativePath.startsWith('assoc/go-')))
   : mode === 'zig'
-    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && plan.command === 'zig' && !alreadyMeasured(plan))
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && plan.command === 'zig' && !alreadyRecorded(plan))
   : mode === 'v' || mode === 'v-refresh' || mode === 'toolchains'
-    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' || mode === 'v-refresh' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && (mode === 'v-refresh' || !alreadyMeasured(plan)))
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' || mode === 'v-refresh' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && (mode === 'v-refresh' || !alreadyRecorded(plan)))
   : mode === 'workload' || mode === 'workload-refresh'
-    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyRecorded(plan)))
   : mode === 'workload-refresh-variant'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
   : ['repair-workload', 'repair-variant'].includes(mode)
@@ -1099,7 +1115,7 @@ async function main() {
    : mode === 'prime-variants'
      ? mainPlans().filter((plan) => plan.workload === 'prime' &&
        (/^prime\/prime[-_]segmented\./.test(plan.relativePath) || ['prime/prime.cs', 'prime/prime.vb'].includes(plan.relativePath)) &&
-       !alreadyMeasured(plan))
+       !alreadyRecorded(plan))
    : mode === 'timsort'
      ? mainPlans().filter((plan) => plan.workload === 'sort' && Object.values(timsortPaths).includes(plan.relativePath) && (!requestedVariant || plan.relativePath === timsortPaths[requestedVariant]))
     : [];
@@ -1110,15 +1126,15 @@ async function main() {
   if (goosePath) {
     const localGooseVersion = probe(goosePath, ['version']);
     if (!localGooseVersion?.includes('2026.4')) {
-      skipped.push({ workload: 'all', implementation: 'Goose', reason: `local compiler version did not match v2026.4 (${localGooseVersion ?? 'no version output'}); no download attempted` });
+      recordSkip({ workload: 'all', implementation: 'Goose', reason: `local compiler version did not match v2026.4 (${localGooseVersion ?? 'no version output'}); no download attempted` });
       goosePath = null;
     }
   }
   const gooseBenchmarks = goosePath ? goosePlans(goosePath) : [];
   const gooseJitBenchmarks = goosePath ? gooseJitPlans(goosePath) : [];
   const selectedGoose = mode === 'all' || mode === 'goose'
-    ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
-    : mode === 'workload' || mode === 'workload-refresh' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
+    ? gooseBenchmarks.filter((plan) => mode === 'all' || !alreadyRecorded(plan))
+    : mode === 'workload' || mode === 'workload-refresh' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyRecorded(plan)))
     : mode === 'workload-refresh-variant' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
     : mode === 'prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime')
     : mode === 'goose-hat-trie' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath.startsWith('assoc/assoc-hat-trie.goose'))
@@ -1128,19 +1144,28 @@ async function main() {
       : mode === 'goose-judy' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc/assoc-judy.goose')
       : mode === 'goose-assoc-small' ? gooseBenchmarks.filter((plan) => plan.workload === requestedWorkload && plan.relativePath === 'assoc-small/assoc.goose')
       : mode === 'goose-prime' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime.goose')
-        : mode === 'prime-variants' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime-division.goose' && !alreadyMeasured(plan))
-       : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('sort/sort.goose:') && !alreadyMeasured(plan))
+        : mode === 'prime-variants' ? gooseBenchmarks.filter((plan) => plan.workload === 'prime' && plan.relativePath === 'prime/prime-division.goose' && !alreadyRecorded(plan))
+        : mode === 'goose-sort' ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath.startsWith('sort/sort.goose:') && !alreadyRecorded(plan))
        : mode === 'timsort' && (!requestedVariant || requestedVariant === 'goose') ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath === 'sort/sort.goose:timsort') : [];
   const selectedGooseJit = mode === 'all' || mode === 'goose'
-    ? gooseJitBenchmarks.filter((plan) => mode === 'all' || !alreadyMeasured(plan))
+       ? gooseJitBenchmarks.filter((plan) => mode === 'all' || !alreadyRecorded(plan))
     : mode === 'goose-jit'
-      ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyMeasured(plan))
+      ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyRecorded(plan))
       : mode === 'workload' || mode === 'workload-refresh'
-        ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyMeasured(plan)))
+        ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyRecorded(plan)))
         : mode === 'workload-refresh-variant'
           ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && resultLabel(plan) === requestedVariant)
         : [];
   const allPlans = [...planned, ...selectedGoose, ...selectedGooseJit];
+  const scopedWorkload = selectiveModes.includes(mode)
+    ? requestedWorkload
+    : ['prime', 'prime-missing', 'prime-variants'].includes(mode) ? 'prime' : mode === 'assoc' ? 'assoc' : null;
+  const outOfScopePlans = scopedWorkload
+    ? allPlans.filter((plan) => plan.workload !== scopedWorkload)
+    : [];
+  if (outOfScopePlans.length) {
+    throw new Error(`Refusing to run ${mode} with plans outside ${scopedWorkload}: ${outOfScopePlans.map((plan) => `${plan.workload}/${resultLabel(plan)}`).join(', ')}`);
+  }
   if (mode === 'workload-refresh-variant' && allPlans.length === 0) {
     throw new Error(`No implementation found for ${requestedWorkload}: ${requestedVariant}`);
   }
@@ -1179,34 +1204,14 @@ async function main() {
               : mode === 'v-refresh'
               ? !(item.workload === requestedWorkload && item.label.startsWith('V ·'))
               : true));
-    skipped.push(...prior.notMeasured.filter((item) => mode === 'workload-refresh'
-      ? item.workload !== requestedWorkload
-      : mode === 'workload' ? item.workload !== requestedWorkload
-      : ['repair-workload', 'repair-variant'].includes(mode)
-      ? !(item.workload === requestedWorkload && repairLabels.has(item.implementation))
-      : mode === 'zig' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Zig ·'))
-      : mode === 'prime'
-      ? item.workload !== 'prime'
-       : mode === 'prime-missing'
-        ? !invalidPrimeLabels.has(item.implementation)
-         : mode === 'prime-variants'
-            ? !(item.workload === 'prime' && (item.implementation.includes('(segmented sieve)') || item.implementation === 'Goose · prime (trial division)' || item.implementation.startsWith('C# · prime') || item.implementation.startsWith('Visual Basic · prime')))
-      : mode === 'assoc' ? !assocGoLabels.has(item.implementation)
-        : mode === 'v' || mode === 'v-refresh' ? !(item.workload === requestedWorkload && item.implementation.startsWith('V ·'))
-       : mode === 'toolchains' ? !(item.workload === requestedWorkload && ['Julia ·', 'Nim ·', 'Crystal ·'].some((prefix) => item.implementation.startsWith(prefix)))
-         : mode === 'goose-jit' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · JIT ·'))
-           : mode === 'goose' ? !item.implementation.startsWith('Goose ·')
-              : mode === 'goose-hat-trie' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · HAT-trie'))
-               : mode === 'goose-cedar-trie' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · Cedar trie'))
-                : mode === 'goose-swiss' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · Swiss table'))
-                 : mode === 'goose-haxmap' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · haxmap'))
-                 : mode === 'goose-judy' ? !(item.workload === requestedWorkload && item.implementation.startsWith('Goose · Judy array'))
-                 : mode === 'goose-assoc-small' ? !(item.workload === 'assoc-small' && item.implementation === 'Goose · Associative map (small)')
-               : mode === 'goose-prime' ? !(item.workload === 'prime' && item.implementation.startsWith('Goose · Prime generation'))
-                 : mode === 'goose-sort' ? !(item.workload === 'sort' && item.implementation.startsWith('Goose ·'))
-                   : mode === 'timsort' ? !(item.workload === 'sort' && (requestedVariant
-                     ? item.implementation.startsWith(({ cpp: 'C++ / GCC', go: 'Go', rust: 'Rust', goose: 'Goose' })[requestedVariant] + ' · TimSort')
-                     : item.implementation.includes('TimSort'))) : true));
+    const selectedPlanKeys = new Set(allPlans.map((plan) =>
+      `${plan.workload}\u0000${plan.unavailable ? plan.relativePath : resultLabel(plan)}`));
+    const goosePlanSelected = selectedGoose.length > 0 || selectedGooseJit.length > 0;
+    const retainedSkips = prior.notMeasured.filter((item) =>
+      !(goosePlanSelected && item.workload === 'all' && item.implementation === 'Goose') &&
+      !selectedPlanKeys.has(`${item.workload}\u0000${item.implementation}`));
+    skipped.push(...retainedSkips);
+    retainedSkipCount = retainedSkips.length;
     if (mode === 'goose' || mode === 'goose-jit' || mode === 'goose-hat-trie' || mode === 'goose-cedar-trie' || mode === 'goose-swiss' || mode === 'goose-haxmap' || mode === 'goose-judy' || mode === 'goose-assoc-small') await loadGoBaselines();
   }
   if (['repair-workload', 'repair-variant'].includes(mode) && ['assoc', 'assoc-small'].includes(requestedWorkload)) {
@@ -1215,12 +1220,12 @@ async function main() {
   }
   process.stdout.write(mode === 'render'
     ? 'Rendering tables and charts from existing measurements; no implementations will run.\n'
-    : `Starting ${allPlans.length} local implementation plans; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
+    : `Starting ${allPlans.length} local implementation plans${scopedWorkload ? ` for ${scopedWorkload}` : ''}; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
   if (!goosePath && ['goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'goose-prime', 'prime-variants'].includes(mode) ||
       (!goosePath && mode === 'timsort' && (!requestedVariant || requestedVariant === 'goose'))) {
     throw new Error('The verified Goose v2026.4 compiler is required for this requested benchmark');
   }
-  if (!goosePath && ['all', 'goose', 'prime'].includes(mode)) skipped.push({ workload: 'all', implementation: 'Goose', reason: 'verified local compiler not found; no download attempted' });
+  if (!goosePath && ['all', 'goose', 'prime'].includes(mode)) recordSkip({ workload: 'all', implementation: 'Goose', reason: 'verified local compiler not found; no download attempted' });
   const sortWorkloadOrder = Object.keys(workloadInfo);
   allPlans.sort((left, right) => (['repair-workload', 'repair-variant'].includes(mode) && requestedWorkload === 'assoc'
       ? Number(left.relativePath !== 'assoc/map.go') - Number(right.relativePath !== 'assoc/map.go')
@@ -1230,7 +1235,7 @@ async function main() {
 
   for (const plan of allPlans) {
     if (plan.unavailable) {
-      skipped.push({ workload: plan.workload, implementation: plan.relativePath, reason: plan.unavailable });
+      recordSkip({ workload: plan.workload, implementation: plan.relativePath, reason: plan.unavailable });
       continue;
     }
     const sourceName = path.basename(plan.sourcePath);
@@ -1254,14 +1259,18 @@ async function main() {
   const reportSummary = mode === 'render' && requestedWorkload
     ? `${requestedWorkload} charts regenerated from saved measurements; README left unchanged`
     : 'README and per-workload SVG charts updated';
-  process.stdout.write(`\nMeasured ${results.length} implementations; failed ${failed.length}; skipped ${skipped.length}. ${reportSummary}.\n`);
+  const skippedThisRun = currentSkips;
+  process.stdout.write(`\nMeasured ${measuredThisRun.length} implementations in this run; failed ${failed.length}; skipped this run ${skippedThisRun.length}; ${results.length} measured rows retained in the README. ${reportSummary}.\n`);
   if (failed.length) {
     process.stdout.write('\nFailed variants:\n');
     for (const item of failed) process.stdout.write(`- ${item.workload}: ${item.implementation}: ${item.reason}\n`);
   }
-  if (skipped.length) {
+  if (skippedThisRun.length) {
     process.stdout.write('\nSkipped variants:\n');
-    for (const item of skipped) process.stdout.write(`- ${item.workload}: ${item.implementation}: ${item.reason}\n`);
+    for (const item of skippedThisRun) process.stdout.write(`- ${item.workload}: ${item.implementation}: ${item.reason}\n`);
+  }
+  if (retainedSkipCount) {
+    process.stdout.write(`\nRetained ${retainedSkipCount} prior not-measured notes for variants not attempted in this run.\n`);
   }
 }
 

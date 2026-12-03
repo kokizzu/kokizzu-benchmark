@@ -3,14 +3,15 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
-const workloads = ['assoc', 'assoc-small', 'num-comb', 'prime', 'sort', 'str-comb'];
-const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.dart', '.go', '.goose', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v']);
+const workloads = ['assoc', 'assoc-small', 'num-comb', 'prime', 'parse', 'json', 'bigint', 'sort', 'str-comb'];
+const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.goose', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
 const tools = [
   ['gcc', ['--version']], ['g++', ['--version']], ['go', ['version']], ['javac', ['-version']],
   ['java', ['--version']], ['bun', ['--version']], ['node', ['--version']], ['pypy', ['--version']], ['pypy3', ['--version']],
   ['python3', ['--version']], ['lua', ['-v']], ['luajit', ['-v']], ['ruby', ['--version']],
   ['php', ['--version']], ['julia', ['--version']], ['v', ['-version']], ['nim', ['--version']],
-  ['crystal', ['--version']], ['dart', ['--version']], ['tcc', ['--version']], ['rustc', ['--version']],
+  ['crystal', ['--version']], ['dart', ['--version']], ['tcc', ['--version']], ['rustc', ['--version']], ['zig', ['version']],
+  ['dotnet', ['--list-sdks']],
   ['/usr/bin/prlimit', ['--version']],
 ];
 
@@ -28,10 +29,12 @@ function firstLine(command, args) {
 
 process.stdout.write('Workload source inventory (source only; no commands or dependencies run):\n');
 for (const workload of workloads) {
-  const dir = path.join(root, workload);
+  const sourceDirectory = ['parse', 'bigint'].includes(workload) ? 'parse' : workload;
+  const dir = path.join(root, sourceDirectory);
   if (!fs.existsSync(dir)) continue;
+  const prefix = workload === 'parse' ? 'convert.' : workload === 'bigint' ? 'bigint.' : '';
   const files = fs.readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && sourceExtensions.has(path.extname(entry.name).toLowerCase()))
+    .filter((entry) => entry.isFile() && (!prefix || entry.name.startsWith(prefix)) && sourceExtensions.has(path.extname(entry.name).toLowerCase()))
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b));
   process.stdout.write(`${workload}: ${files.length ? files.join(', ') : '(no sources)'}\n`);
@@ -51,12 +54,18 @@ for (const name of fs.readdirSync(path.join(root, 'sort')).filter((entry) => ent
   const details = lines.filter((line) => /\b(?:const|constexpr|#define)\b.*\bN\b|\bN\s*=/.test(line));
   process.stdout.write(`sort/${name}: ${details.join(' | ') || '(input size not declared as N)'}\n`);
 }
-for (const rel of ['assoc/assoc.goose', 'assoc/assoc-hat-trie.goose', 'num-comb/num-comb.goose', 'prime/prime.goose', 'sort/sort.goose', 'str-comb/str-comb.goose']) {
-  if (fs.existsSync(path.join(root, rel))) process.stdout.write(`Goose implementation: ${rel}\n`);
+for (const workload of workloads) {
+  const sourceDirectory = ['parse', 'bigint'].includes(workload) ? 'parse' : workload;
+  const dir = path.join(root, sourceDirectory);
+  if (!fs.existsSync(dir)) continue;
+  const prefix = workload === 'parse' ? 'convert.' : workload === 'bigint' ? 'bigint.' : '';
+  for (const name of fs.readdirSync(dir).filter((entry) => entry.endsWith('.goose') && (!prefix || entry.startsWith(prefix))).sort()) {
+    process.stdout.write(`Goose implementation: ${sourceDirectory}/${name}${workload === 'bigint' ? ' (bigint)' : ''}\n`);
+  }
 }
 
 process.stdout.write('\nJava entry-point declarations:\n');
-for (const workload of ['assoc', 'assoc-small', 'num-comb', 'prime', 'str-comb']) {
+for (const workload of ['assoc', 'assoc-small', 'num-comb', 'prime', 'str-comb', 'json']) {
   const directory = path.join(root, workload);
   for (const name of fs.readdirSync(directory).filter((entry) => entry.endsWith('.java')).sort()) {
     const rel = `${workload}/${name}`;
@@ -67,7 +76,7 @@ for (const workload of ['assoc', 'assoc-small', 'num-comb', 'prime', 'str-comb']
 }
 
 process.stdout.write('\nPrime workload loop/output lines:\n');
-for (const name of fs.readdirSync(path.join(root, 'prime')).filter((entry) => /\.(cpp|cr|dart|go|java|jl|js|lua|nim|php|py|rb|rs)$/i.test(entry)).sort()) {
+for (const name of fs.readdirSync(path.join(root, 'prime')).filter((entry) => /\.(cpp|cr|cs|dart|go|goose|java|jl|js|lua|nim|php|py|rb|rs|v|vb|zig)$/i.test(entry)).sort()) {
   const lines = fs.readFileSync(path.join(root, 'prime', name), 'utf8').split(/\r?\n/);
   const details = lines.filter((line) => /\b(for|while|range|limit|MAX|N\s*=|echo|print|puts|printf|println)\b/.test(line)).slice(0, 8);
   process.stdout.write(`prime/${name}: ${details.join(' | ')}\n`);
@@ -123,7 +132,11 @@ const gooseCheckScript = spawnSync('bun', ['--check', 'scripts/benchmark-goose-c
 if (gooseCheckScript.status !== 0) throw new Error(`Goose check script syntax failed: ${gooseCheckScript.stderr ?? gooseCheckScript.stdout ?? ''}`);
 const toolchainScriptCheck = spawnSync('bun', ['--check', 'scripts/benchmark-toolchains.mjs'], { cwd: root, encoding: 'utf8' });
 if (toolchainScriptCheck.status !== 0) throw new Error(`toolchain installer syntax check failed: ${toolchainScriptCheck.stderr ?? toolchainScriptCheck.stdout ?? ''}`);
-const makefile = fs.readFileSync(path.join(root, 'Makefile'), 'utf8');
+const makeDirectory = path.join(root, 'make');
+const makefileSources = [path.join(root, 'Makefile'), ...fs.readdirSync(makeDirectory)
+  .filter((name) => name.endsWith('.mk'))
+  .map((name) => path.join(makeDirectory, name))];
+const makefile = makefileSources.map((source) => fs.readFileSync(source, 'utf8')).join('\n');
 for (const target of ['benchmark-v', 'benchmark-toolchains', 'benchmark-toolchains-plan', 'benchmark-update-v', 'benchmark-install-toolchains', 'benchmark-toolchains-verify', 'benchmark-goose-check', 'benchmark-goose-hat-trie', 'benchmark-goose-sort']) {
   if (!new RegExp(`^${target}:`, 'm').test(makefile)) throw new Error(`missing Makefile target ${target}`);
 }
