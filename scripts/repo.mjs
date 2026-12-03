@@ -65,6 +65,7 @@ const allowed = [
   'json/json.cr',
   'json/json.php',
   'json/json.nim',
+  'json/json.v',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',

@@ -163,6 +163,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Nim · JSON dynamic map | Nim Compiler Version 2.4.2 [Linux: amd64] | 2.063 | 13.500 (13.330–14.120) | 13.350 (13.170–13.970) | 95.84 (95.84–96.59) | 235 |
 | Ruby · JSON dynamic map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 14.710 (14.680–15.180) | 14.580 (14.580–15.080) | 45.52 (44.54–45.58) |  |
 | Go · JSON dynamic map | go version go1.26.4 linux/amd64 | 2.299 | 20.410 (19.010–26.500) | 31.260 (30.470–34.160) | 50.71 (49.65–51.86) | 2929 |
+| V · JSON dynamic map | V 0.5.2 ca8db7c | 25.790 | 21.530 (21.090–21.770) | 21.320 (20.880–21.510) | 122.66 (121.86–122.66) | 1749 |
 
 #### Typed record
 
@@ -180,6 +181,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Go · JSON typed record | go version go1.26.4 linux/amd64 |  | 6.680 (6.670–6.930) | 8.610 (8.490–8.840) | 47.71 (47.40–47.94) | 2929 |
 | Nim · JSON typed record | Nim Compiler Version 2.4.2 [Linux: amd64] |  | 6.820 (6.810–7.030) | 6.730 (6.700–6.930) | 96.59 (96.09–96.59) | 235 |
 | Dart · JSON typed record | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 11.080 (10.890–11.440) | 10.950 (10.790–11.270) | 162.47 (162.34–163.22) | 5994 |
+| V · JSON typed record | V 0.5.2 ca8db7c |  | 11.190 (11.050–11.430) | 10.960 (10.860–11.200) | 123.56 (121.80–124.46) | 1749 |
 | Python / PyPy · JSON typed record | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 11.470 (11.440–11.550) | 11.340 (11.330–11.390) | 108.70 (108.46–111.15) |  |
 | Python / CPython · JSON typed record | Python 3.12.3 |  | 12.790 (12.760–13.030) | 12.700 (12.640–12.920) | 29.21 (28.94–29.67) |  |
 | Ruby · JSON typed record | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 19.490 (18.820–19.570) | 19.330 (18.700–19.410) | 45.54 (45.29–46.28) |  |
