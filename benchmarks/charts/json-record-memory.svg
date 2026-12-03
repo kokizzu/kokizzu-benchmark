@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="618" viewBox="0 0 1240 618" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="648" viewBox="0 0 1240 648" role="img" aria-labelledby="title desc">
 <title id="title">JSON · Typed record memory comparison</title><desc id="desc">Median peak resident memory over 3 runs. Horizontal axis uses a logarithmic MiB scale. Measured 2026-12-03.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">JSON · Typed record · median peak RAM</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-03 · MiB, logarithmic scale · lower uses less memory</text>
-<line x1="460" y1="66" x2="460" y2="556" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="580" text-anchor="middle" fill="#526173" font-size="13">1 MiB</text>
-<line x1="653.3333333333333" y1="66" x2="653.3333333333333" y2="556" stroke="#d9e2ec" stroke-width="1"/><text x="653.3333333333333" y="580" text-anchor="middle" fill="#526173" font-size="13">10 MiB</text>
-<line x1="846.6666666666666" y1="66" x2="846.6666666666666" y2="556" stroke="#d9e2ec" stroke-width="1"/><text x="846.6666666666666" y="580" text-anchor="middle" fill="#526173" font-size="13">100 MiB</text>
-<line x1="1040" y1="66" x2="1040" y2="556" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="580" text-anchor="middle" fill="#526173" font-size="13">1000 MiB</text>
-<text x="446" y="95" text-anchor="end" fill="#243447" font-size="13">C / GCC · JSON-GLib · JSON typed record</text><rect x="460" y="79" width="185.35698206209358" height="18" rx="4" fill="#587da5"/><text x="653.3569820620936" y="94" fill="#243447" font-size="12">9.09 MiB</text>
+<line x1="460" y1="66" x2="460" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="460" y="610" text-anchor="middle" fill="#526173" font-size="13">1 MiB</text>
+<line x1="653.3333333333333" y1="66" x2="653.3333333333333" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="653.3333333333333" y="610" text-anchor="middle" fill="#526173" font-size="13">10 MiB</text>
+<line x1="846.6666666666666" y1="66" x2="846.6666666666666" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="846.6666666666666" y="610" text-anchor="middle" fill="#526173" font-size="13">100 MiB</text>
+<line x1="1040" y1="66" x2="1040" y2="586" stroke="#d9e2ec" stroke-width="1"/><text x="1040" y="610" text-anchor="middle" fill="#526173" font-size="13">1000 MiB</text>
+<text x="446" y="95" text-anchor="end" fill="#243447" font-size="13">C / GCC · JSON-GLib · JSON typed record</text><rect x="460" y="79" width="185.32235075624703" height="18" rx="4" fill="#587da5"/><text x="653.322350756247" y="94" fill="#243447" font-size="12">9.09 MiB</text>
 <text x="446" y="125" text-anchor="end" fill="#243447" font-size="13">C++ / GCC · JSON typed record</text><rect x="460" y="109" width="260.82274596405415" height="18" rx="4" fill="#416b9b"/><text x="728.8227459640541" y="124" fill="#243447" font-size="12">22.34 MiB</text>
 <text x="446" y="155" text-anchor="end" fill="#243447" font-size="13">Python / CPython · JSON typed record</text><rect x="460" y="139" width="283.3361010148863" height="18" rx="4" fill="#d4a017"/><text x="751.3361010148863" y="154" fill="#243447" font-size="12">29.21 MiB</text>
 <text x="446" y="185" text-anchor="end" fill="#243447" font-size="13">Rust · JSON typed record</text><rect x="460" y="169" width="287.4039491002156" height="18" rx="4" fill="#b85c2c"/><text x="755.4039491002156" y="184" fill="#243447" font-size="12">30.66 MiB</text>
@@ -21,5 +21,6 @@
 <text x="446" y="485" text-anchor="end" fill="#243447" font-size="13">V · JSON typed record</text><rect x="460" y="469" width="404.4297272616865" height="18" rx="4" fill="#568f31"/><text x="872.4297272616865" y="484" fill="#243447" font-size="12">123.56 MiB</text>
 <text x="446" y="515" text-anchor="end" fill="#243447" font-size="13">Dart · JSON typed record</text><rect x="460" y="499" width="427.4161482242337" height="18" rx="4" fill="#0086a8"/><text x="895.4161482242337" y="514" fill="#243447" font-size="12">162.47 MiB</text>
 <text x="446" y="545" text-anchor="end" fill="#243447" font-size="13">Zig · JSON typed record</text><rect x="460" y="529" width="428.90671093477124" height="18" rx="4" fill="#2e8b57"/><text x="896.9067109347712" y="544" fill="#243447" font-size="12">165.38 MiB</text>
-<text x="750" y="606" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Peak RAM (MiB, log scale)</text>
+<text x="446" y="575" text-anchor="end" fill="#243447" font-size="13">Java · JSON typed record</text><rect x="460" y="559" width="498.7296744625658" height="18" rx="4" fill="#d66d24"/><text x="966.7296744625658" y="574" fill="#243447" font-size="12">379.87 MiB</text>
+<text x="750" y="636" text-anchor="middle" fill="#526173" font-family="sans-serif" font-size="13">Peak RAM (MiB, log scale)</text>
 </svg>

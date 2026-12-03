@@ -155,6 +155,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | C++ / GCC · JSON dynamic map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.472 | 2.520 (2.480–2.540) | 2.500 (2.460–2.510) | 22.34 (22.09–22.62) | 71 |
 | JavaScript / Bun · JSON dynamic map | 1.0.6 |  | 2.960 (2.790–3.180) | 2.930 (2.760–3.160) | 122.92 (121.51–123.07) |  |
 | PHP · JSON dynamic map | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 3.840 (3.840–3.850) | 3.790 (3.790–3.810) | 53.39 (52.68–53.82) |  |
+| Java · JSON dynamic map | javac 21.0.13.1 | 0.590 | 4.590 (4.480–6.060) | 5.260 (5.060–6.660) | 649.75 (570.86–710.09) | 18 |
 | Visual Basic · JSON dynamic map | dotnet SDK 11.0.100 | 2.348 | 6.920 (6.890–7.130) | 7.260 (7.180–7.400) | 96.16 (93.79–96.72) | 15 |
 | C# · JSON dynamic map | dotnet SDK 11.0.100 | 2.949 | 7.120 (7.080–7.160) | 7.410 (7.380–7.430) | 97.64 (97.48–98.53) | 17 |
 | Crystal · JSON dynamic map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.494 | 8.280 (7.610–9.890) | 12.540 (10.770–13.860) | 58.68 (57.88–58.73) | 1779 |
@@ -182,6 +183,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | JavaScript / Bun · JSON typed record | 1.0.6 |  | 4.440 (4.400–4.450) | 4.410 (4.370–4.430) | 122.09 (122.06–122.84) |  |
 | PHP · JSON typed record | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 5.230 (5.120–5.460) | 5.180 (5.080–5.380) | 54.13 (53.33–54.76) |  |
 | Crystal · JSON typed record | Crystal 1.22.3 [3462c0774] (2026-11-13) |  | 6.090 (6.060–6.230) | 10.430 (10.050–10.990) | 44.47 (44.23–44.68) | 1780 |
+| Java · JSON typed record | javac 21.0.13.1 |  | 6.580 (6.570–6.780) | 7.360 (7.340–7.460) | 379.87 (363.23–423.78) | 18 |
 | Go · JSON typed record | go version go1.26.4 linux/amd64 |  | 6.680 (6.670–6.930) | 8.610 (8.490–8.840) | 47.71 (47.40–47.94) | 2929 |
 | Nim · JSON typed record | Nim Compiler Version 2.4.2 [Linux: amd64] |  | 6.820 (6.810–7.030) | 6.730 (6.700–6.930) | 96.59 (96.09–96.59) | 235 |
 | Dart · JSON typed record | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 11.080 (10.890–11.440) | 10.950 (10.790–11.270) | 162.47 (162.34–163.22) | 5994 |
