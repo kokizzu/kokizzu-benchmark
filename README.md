@@ -30,6 +30,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · Judy array | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.160 | 5.030 (5.010–5.400) | 4.420 (4.410–4.730) | 1050.84 (1050.80–1051.58) | 78 |
+| Zig · hash map | 0.17.1 | 11.383 | 8.010 (7.990–8.100) | 7.430 (7.400–7.530) | 951.35 (950.30–951.80) | 3717 |
 | Goose · Associative map | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.308 | 8.400 (8.120–8.980) | 7.400 (7.080–7.910) | 1942.82 (1942.10–1943.08) | 82 |
 | Goose · JIT · Judy array | Goose v2026.4 --jit (TinyCC) |  | 9.840 (9.550–11.260) | 9.070 (8.920–10.380) | 1064.04 (1063.30–1065.11) |  |
 | C++ / GCC · Judy array | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.631 | 10.380 (9.640–12.720) | 9.950 (9.270–11.850) | 583.95 (583.93–584.27) | 31 |
@@ -351,4 +352,4 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 | Python / CPython · scomb | Python 3.12.3 |  | 35.530 (35.480–35.600) | 35.010 (34.950–35.100) | 542.98 (542.20–543.50) |  |
 | Ruby · scomb | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 57.690 (57.310–58.050) | 57.000 (56.560–57.260) | 688.77 (688.34–689.03) |  |
 
-These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc`, `make benchmark-toolchains WORKLOAD=assoc`, or `make benchmark-goose-jit-parse`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.
+These are local reference measurements of the checked-in implementations and toolchains, not a language ranking. Input sizes and implementations differ where noted. Run one workload at a time with `make benchmark-v WORKLOAD=assoc`, `make benchmark-toolchains WORKLOAD=assoc`, `make benchmark-goose-jit-parse`, or `make benchmark-zig-num-comb`; completed measurements are retained. Use `make benchmark-render` to rebuild tables and charts from saved measurements without running programs.

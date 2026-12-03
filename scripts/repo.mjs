@@ -58,6 +58,7 @@ const allowed = [
   'assoc/assoc-swiss.goose',
   'assoc/assoc-haxmap.goose',
   'assoc/assoc-judy.goose',
+  'assoc/hash_map.zig',
   'assoc/go-cornelkhashmap/hashmap.go',
   'assoc/go.mod',
   'assoc/object.js',
@@ -87,6 +88,7 @@ const allowed = [
   'benchmarks/charts/bigint-memory.svg',
   'assoc-small/map.dart',
   'assoc-small/assoc.goose',
+  'assoc-small/hash_map.zig',
   'assoc-small/object.js',
   'go.sum',
   'num-comb/num-comb.goose',
@@ -552,6 +554,26 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Zig numeric comb-sort stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Zig numeric comb-sort paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-zig-assoc') {
+  verifyPrimary();
+  const names = ['README.md', 'assoc/hash_map.zig', 'benchmarks/charts/assoc.svg', 'benchmarks/charts/assoc-memory.svg', 'make/repo.mk', 'scripts/repo.mjs'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Zig associative-map changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Zig associative-map stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Zig associative-map paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-zig-assoc-small') {
+  verifyPrimary();
+  const names = ['README.md', 'assoc-small/hash_map.zig', 'benchmarks/charts/assoc-small.svg', 'benchmarks/charts/assoc-small-memory.svg', 'make/repo.mk', 'scripts/repo.mjs'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Zig small associative-map changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Zig small associative-map stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Zig small associative-map paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-cedar') {
   verifyPrimary();
   const names = [

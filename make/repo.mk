@@ -1,6 +1,6 @@
 .PHONY: repo-state repo-stage repo-stage-judy repo-stage-report repo-stage-cornelk repo-stage-repair-assoc-small repo-stage-prime-check repo-stage-prime-split repo-stage-v-prime repo-stage-v-sort repo-stage-goose-jit repo-stage-goose-cedar repo-stage-goose-swiss repo-stage-goose-haxmap repo-stage-goose-judy repo-stage-goose-assoc-small repo-stage-timsort repo-stage-chart-colors repo-review repo-review-worktree repo-plan-worktree repo-preserve-worktree repo-plan-sum-merge repo-restore-worktree repo-clean-worktree-checkpoint repo-plan-goose-moves repo-move-goose repo-commit repo-commit-hat-trie repo-commit-prime repo-commit-prime-check repo-commit-prime-split repo-commit-v-prime repo-commit-v-sort repo-commit-goose-cedar repo-commit-goose-swiss repo-commit-goose-haxmap repo-commit-goose-judy repo-commit-goose-assoc-small repo-commit-timsort repo-commit-chart-colors repo-commit-judy repo-commit-report repo-commit-repair-assoc repo-commit-repair-assoc-small repo-commit-bigint repo-fetch repo-merge repo-push
 
-.PHONY: repo-stage-zig-bootstrap repo-commit-zig-bootstrap repo-stage-zig-num-comb repo-commit-zig-num-comb
+.PHONY: repo-stage-zig-bootstrap repo-commit-zig-bootstrap repo-stage-zig-num-comb repo-commit-zig-num-comb repo-stage-zig-assoc repo-commit-zig-assoc repo-stage-zig-assoc-small repo-commit-zig-assoc-small
 
 repo-state:
 	node scripts/repo.mjs state
@@ -40,6 +40,12 @@ repo-stage-zig-bootstrap:
 
 repo-stage-zig-num-comb:
 	node scripts/repo.mjs stage-zig-num-comb
+
+repo-stage-zig-assoc:
+	node scripts/repo.mjs stage-zig-assoc
+
+repo-stage-zig-assoc-small:
+	node scripts/repo.mjs stage-zig-assoc-small
 
 repo-stage-goose-cedar:
 	node scripts/repo.mjs stage-goose-cedar
@@ -139,6 +145,12 @@ repo-commit-zig-bootstrap:
 
 repo-commit-zig-num-comb:
 	node scripts/repo.mjs commit "Add Zig numeric comb-sort benchmark"
+
+repo-commit-zig-assoc:
+	node scripts/repo.mjs commit "Add Zig associative-map benchmark"
+
+repo-commit-zig-assoc-small:
+	node scripts/repo.mjs commit "Add Zig small associative-map benchmark"
 
 repo-commit-judy:
 	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
