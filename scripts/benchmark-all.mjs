@@ -43,6 +43,7 @@ const labels = {
   ins: 'insertion sort', intro: 'introsort', merge: 'merge sort', sel: 'selection sort', shell: 'Shell sort', timsort: 'TimSort',
   cedar: 'Cedar trie', hat_trie: 'HAT-trie', judy: 'Judy array', map: 'built-in map', unordered_map: 'unordered map',
   hash: 'hash map', hash_map: 'hash map', tree_map: 'tree map', hashmap: 'hash map', object: 'object map', uthash: 'uthash',
+  'prime-division': 'prime (trial division)',
 };
 const offlineEnv = {
   ...process.env,

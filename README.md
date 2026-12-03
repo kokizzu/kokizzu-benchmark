@@ -216,6 +216,7 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | Crystal · prime | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.284 | 0.470 (0.470–0.480) | 0.460 (0.440–0.470) | 12.43 (9.61–12.46) | 1293 |
 | C# · prime | dotnet SDK 11.0.100 | 2.454 | 0.470 (0.450–0.500) | 0.450 (0.430–0.470) | 32.42 (32.23–32.70) | 5 |
 | Visual Basic · prime | dotnet SDK 11.0.100 | 2.342 | 0.470 (0.460–0.480) | 0.450 (0.440–0.460) | 32.30 (32.01–33.51) | 5 |
+| Zig · prime (trial division) | 0.17.1 | 12.057 | 0.470 (0.390–0.480) | 0.460 (0.380–0.470) | 5.80 (5.05–6.55) | 3676 |
 | Goose · prime (trial division) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.108 | 0.480 (0.480–0.490) | 0.480 (0.470–0.490) | 3.83 (2.83–3.83) | 78 |
 | Go · prime | go version go1.26.4 linux/amd64 | 0.792 | 0.500 (0.490–0.500) | 0.510 (0.500–0.510) | 22.28 (20.91–22.34) | 2342 |
 | Nim · prime | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.390 | 0.510 (0.500–0.510) | 0.490 (0.490–0.490) | 13.30 (11.84–13.30) | 74 |
@@ -241,6 +242,7 @@ Odd-candidate search through the first prime above 9,999,999. Trial division and
 | Go · prime (segmented sieve) | go version go1.26.4 linux/amd64 | 1.048 | 0.010 (0.010–0.010) | 0.010 (0.010–0.010) | 2.08 (2.08–2.33) | 2342 |
 | Rust · prime (segmented sieve) | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.163 | 0.010 (0.010–0.010) | 0.000 (0.000–0.000) | 1.82 (1.56–1.88) | 3804 |
 | Nim · prime (segmented sieve) | Nim Compiler Version 2.4.2 [Linux: amd64] | 0.595 | 0.010 (0.010–0.010) | 0.010 (0.010–0.010) | 1.82 (1.81–1.82) | 79 |
+| Zig · prime (segmented sieve) | 0.17.1 | 11.179 | 0.010 (0.010–0.010) | 0.000 (0.000–0.000) | 1.87 (1.81–1.88) | 3681 |
 | Crystal · prime (segmented sieve) | Crystal 1.22.3 [3462c0774] (2026-11-13) | 1.377 | 0.020 (0.020–0.030) | 0.020 (0.010–0.020) | 2.91 (2.71–3.16) | 1296 |
 | Dart · prime (segmented sieve) | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 3.732 | 0.020 (0.020–0.030) | 0.020 (0.020–0.020) | 10.82 (10.46–10.88) | 5813 |
 | Lua / LuaJIT · prime (segmented sieve) | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.030 (0.020–0.030) | 0.020 (0.020–0.020) | 2.66 (2.40–2.70) |  |

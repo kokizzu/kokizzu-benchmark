@@ -96,6 +96,8 @@ const allowed = [
   'prime/prime.goose',
   'prime/prime-division.goose',
   'prime/prime-segmented.cpp',
+  'prime/prime-division.zig',
+  'prime/prime-segmented.zig',
   'prime/prime.cs',
   'prime/prime.vb',
   'prime/prime-segmented.cs',
@@ -574,6 +576,16 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Zig small associative-map stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Zig small associative-map paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-zig-prime') {
+  verifyPrimary();
+  const names = ['README.md', 'make/repo.mk', 'prime/prime-division.zig', 'prime/prime-segmented.zig', 'scripts/benchmark-all.mjs', 'scripts/repo.mjs', 'benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg', 'benchmarks/charts/prime-segmented.svg', 'benchmarks/charts/prime-segmented-memory.svg'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Zig prime changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Zig prime stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Zig prime paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-cedar') {
   verifyPrimary();
   const names = [
