@@ -54,6 +54,7 @@ const allowed = [
   'parse/data/manifest.txt',
   'json/data/manifest.txt',
   'json/data/records.tsv',
+  'json/json.js',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',
@@ -93,6 +94,10 @@ const allowed = [
   'benchmarks/charts/parse-memory.svg',
   'benchmarks/charts/bigint.svg',
   'benchmarks/charts/bigint-memory.svg',
+  'benchmarks/charts/json-map.svg',
+  'benchmarks/charts/json-map-memory.svg',
+  'benchmarks/charts/json-record.svg',
+  'benchmarks/charts/json-record-memory.svg',
   'assoc-small/map.dart',
   'assoc-small/assoc.goose',
   'assoc-small/hash_map.zig',
@@ -355,7 +360,7 @@ if (operation === 'state') {
   console.log(`Staged JSON fixture paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-json') {
   verifyPrimary();
-  const names = allowed.filter((name) => name.startsWith('json/') || ['Makefile', 'README.md', 'make/benchmark-json.mk', 'make/repo.mk', 'parse/tools/main.go', 'parse/tools/json_inputs.go', 'scripts/benchmark-all.mjs', 'scripts/benchmark-verify.mjs', 'scripts/json-inputs.mjs', 'scripts/repo.mjs'].includes(name));
+  const names = allowed.filter((name) => name.startsWith('json/') || name.startsWith('benchmarks/charts/json-') || ['Makefile', 'README.md', 'make/benchmark-json.mk', 'make/repo.mk', 'parse/tools/main.go', 'parse/tools/json_inputs.go', 'scripts/benchmark-all.mjs', 'scripts/benchmark-verify.mjs', 'scripts/json-inputs.mjs', 'scripts/repo.mjs'].includes(name));
   const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
   const unexpectedStaged = staged.filter((name) => !names.includes(name));
   if (unexpectedStaged.length) throw new Error(`Refusing to stage JSON benchmark with unrelated staged paths: ${unexpectedStaged.join(', ')}`);

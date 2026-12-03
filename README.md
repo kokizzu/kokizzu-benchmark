@@ -140,6 +140,28 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Ruby · convert | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.540 (0.520–0.550) | 0.520 (0.500–0.520) | 25.55 (25.26–26.07) |  |
 | Julia · convert | julia version 1.13.4 |  | 1.210 (1.060–1.240) | 2.200 (2.010–2.230) | 275.52 (274.72–276.89) |  |
 
+### JSON serialization and deserialization
+
+10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Every serialized JSON string is compared byte-for-byte with the shared fixture, and every decoded value is checked.
+
+#### Dynamic map
+
+![JSON · Dynamic map runtime chart](benchmarks/charts/json-map.svg)
+![JSON · Dynamic map peak memory chart](benchmarks/charts/json-map-memory.svg)
+
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| JavaScript / Bun · JSON dynamic map | 1.0.6 |  | 6.590 (6.400–6.690) | 6.580 (6.380–6.710) | 100.60 (100.19–100.88) |  |
+
+#### Typed record
+
+![JSON · Typed record runtime chart](benchmarks/charts/json-record.svg)
+![JSON · Typed record peak memory chart](benchmarks/charts/json-record-memory.svg)
+
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| JavaScript / Bun · JSON typed record | 1.0.6 |  | 6.260 (6.250–6.510) | 6.310 (6.280–6.520) | 100.37 (99.05–100.60) |  |
+
 ### Big integer arithmetic
 
 Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.

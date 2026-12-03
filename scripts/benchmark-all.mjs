@@ -22,6 +22,7 @@ const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
   'assoc-small': { title: 'Associative map (small)', description: '1,230,000 entries.' },
   parse: { title: 'Integer and floating-point conversion', description: 'Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.' },
+  json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Every serialized JSON string is compared byte-for-byte with the shared fixture, and every decoded value is checked.' },
   bigint: { title: 'Big integer arithmetic', description: 'Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '10,000,000 numeric values.' },
   prime: { title: 'Prime generation', description: 'Odd-candidate search through the first prime above 9,999,999. Trial division and segmented sieve implementations are reported separately.' },
@@ -35,6 +36,10 @@ const sortGroups = [
 const primeGroups = [
   { key: 'division', heading: '#### Trial division', title: 'Prime generation · trial division', chart: 'prime', matches: (row) => !row.label.includes('(segmented sieve)') },
   { key: 'segmented', heading: '#### Segmented sieve', title: 'Prime generation · segmented sieve', chart: 'prime-segmented', matches: (row) => row.label.includes('(segmented sieve)') },
+];
+const jsonGroups = [
+  { key: 'map', heading: '#### Dynamic map', title: 'JSON · Dynamic map', chart: 'json-map', matches: (row) => row.label.endsWith('JSON dynamic map') },
+  { key: 'record', heading: '#### Typed record', title: 'JSON · Typed record', chart: 'json-record', matches: (row) => row.label.endsWith('JSON typed record') },
 ];
 const sortAlgorithms = ['bin-ins', 'bub', 'comb', 'heap', 'ins', 'intro', 'merge', 'sel', 'shell', 'timsort'];
 const smallSortAlgorithms = new Set(['bin-ins', 'bub', 'ins', 'sel']);
@@ -150,7 +155,8 @@ function buildPlans(workload, sourcePath, relativePath) {
     add({ suffix: 'C / GCC', command: 'gcc', compileArgs: ['-O2', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
     add({ suffix: 'C / TCC', command: 'tcc', compileArgs: [sourcePath, '-o', `${artifact}-tcc`], runCommand: `${artifact}-tcc`, runArgs: [], binary: `${artifact}-tcc`, cwd: directory });
   } else if (extension === '.cpp' || extension === '.cc') {
-    add({ suffix: 'C++ / GCC', command: 'g++', compileArgs: ['-O2', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+    const libraries = workload === 'json' ? ['-lboost_json'] : [];
+    add({ suffix: 'C++ / GCC', command: 'g++', compileArgs: ['-O2', sourcePath, '-o', artifact, ...libraries], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   } else if (extension === '.cs' || extension === '.vb') {
     const projectDir = `${artifact}-project`;
     const outputDir = `${artifact}-output`;
@@ -204,7 +210,23 @@ function buildPlans(workload, sourcePath, relativePath) {
     add({ suffix: 'Zig', command: 'zig', compileArgs: ['build-exe', '-Ofast', '-lc', sourcePath, `-femit-bin=${artifact}`], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   }
 
-  return plans;
+  if (workload !== 'json') return plans;
+  const jsonPlans = [];
+  for (const plan of plans) {
+    const modes = extension === '.c' ? ['record'] : ['map', 'record'];
+    for (const jsonMode of modes) {
+      const modeName = jsonMode === 'map' ? 'dynamic map' : 'typed record';
+      const compileCacheKey = plan.compileArgs ? `json:${plan.relativePath}:${plan.suffix}` : undefined;
+      jsonPlans.push({
+        ...plan,
+        label: `${plan.suffix} · JSON ${modeName}`,
+        jsonMode,
+        compileCacheKey,
+        runArgs: [...plan.runArgs, jsonMode],
+      });
+    }
+  }
+  return jsonPlans;
 }
 
 function collectSources(workload) {
@@ -287,7 +309,16 @@ function outputCheck(workload, stdout, expected) {
   }
 }
 
-function expectedWorkloadOutput(workload) {
+function expectedWorkloadOutput(workload, plan = undefined) {
+  if (workload === 'json') {
+    const records = fs.readFileSync(path.join(root, 'json/data/records.tsv'), 'utf8').trimEnd().split(/\r?\n/);
+    const rounds = Number(fs.readFileSync(path.join(root, 'json/data/manifest.txt'), 'utf8').match(/^rounds=(\d+)$/m)?.[1]);
+    const jsonBytes = records.reduce((total, line) => total + Buffer.byteLength(line.slice(line.indexOf('\t') + 1)), 0) * rounds;
+    const operations = records.length * rounds;
+    const kind = plan?.jsonMode;
+    if (!['map', 'record'].includes(kind)) throw new Error('JSON plan is missing its map or record mode');
+    return `kind=${kind} records=${records.length} rounds=${rounds} operations=${operations} json_bytes=${jsonBytes} verified=${operations * 2}\n`;
+  }
   if (workload === 'parse') {
     const rows = fs.readFileSync(path.join(root, 'parse/data/conversions.tsv'), 'utf8').trim().split(/\r?\n/);
     let i32Chars = 0, i64Chars = 0, f32Chars = 0, f64Chars = 0;
@@ -348,10 +379,14 @@ async function measure(plan, expected = undefined) {
       const languageProperties = language === 'C#' ? '<ImplicitUsings>disable</ImplicitUsings>' : '<RootNamespace></RootNamespace>';
       fs.writeFileSync(generatedProject, `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><AssemblyName>PrimeBench</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NuGetAudit>false</NuGetAudit>${languageProperties}</PropertyGroup><ItemGroup><Compile Include="${xmlPath}" /></ItemGroup></Project>`);
       const dotnetEnv = { ...offlineEnv, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_NOLOGO: '1', DOTNET_GCHeapHardLimit: '0x40000000', DOTNET_CLI_HOME: projectDir, NUGET_PACKAGES: path.join(projectDir, '.nuget') };
-      const compileStarted = performance.now();
-      commandResult('dotnet', ['restore', generatedProject, '--configfile', configFile, '--ignore-failed-sources', '--verbosity', 'quiet'], projectDir, { env: dotnetEnv });
-      commandResult('dotnet', ['build', generatedProject, '--configuration', 'Release', '--no-restore', '--output', outputDir, '--nologo', '--verbosity', 'quiet', '--disable-build-servers'], projectDir, { env: dotnetEnv });
-      compileSeconds = (performance.now() - compileStarted) / 1000;
+      const cachedCompile = plan.compileCacheKey && compiledArtifacts.has(plan.compileCacheKey);
+      if (!cachedCompile) {
+        const compileStarted = performance.now();
+        commandResult('dotnet', ['restore', generatedProject, '--configfile', configFile, '--ignore-failed-sources', '--verbosity', 'quiet'], projectDir, { env: dotnetEnv });
+        commandResult('dotnet', ['build', generatedProject, '--configuration', 'Release', '--no-restore', '--output', outputDir, '--nologo', '--verbosity', 'quiet', '--disable-build-servers'], projectDir, { env: dotnetEnv });
+        compileSeconds = (performance.now() - compileStarted) / 1000;
+        if (plan.compileCacheKey) compiledArtifacts.add(plan.compileCacheKey);
+      }
     } else if (plan.compileArgs) {
       const cachedCompile = plan.compileCacheKey && compiledArtifacts.has(plan.compileCacheKey);
       if (!cachedCompile) {
@@ -567,7 +602,26 @@ function goosePlans(goosePath) {
       cwd: root,
     };
   });
-  return [...standardPlans, ...hatTriePlans, ...cedarTriePlans, ...swissPlans, ...haxmapPlans, ...judyPlans, ...gooseSortPlans];
+  const gooseJSONPlans = fs.existsSync(path.join(root, 'json/json.goose')) ? ['map', 'record'].map((jsonMode) => {
+    const modeName = jsonMode === 'map' ? 'dynamic map' : 'typed record';
+    const binary = makeOutputPath('json', `goose-${jsonMode}`);
+    return {
+      workload: 'json',
+      relativePath: `json/json.goose:${jsonMode}`,
+      label: `Goose · JSON ${modeName}`,
+      sourcePath: path.join(root, 'json/json.goose'),
+      command: goosePath,
+      compilerLabel: `Goose v2026.4 + ${gcc}`,
+      compileArgs: ['build', '-o', binary, 'json/json.goose'],
+      compileCacheKey: 'json:json/json.goose:Goose',
+      binary,
+      runCommand: binary,
+      runArgs: [jsonMode],
+      jsonMode,
+      cwd: root,
+    };
+  }) : [];
+  return [...standardPlans, ...hatTriePlans, ...cedarTriePlans, ...swissPlans, ...haxmapPlans, ...judyPlans, ...gooseSortPlans, ...gooseJSONPlans];
 }
 
 function gooseJitPlans(goosePath) {
@@ -710,7 +764,9 @@ function generateCharts(date, onlyWorkload = null) {
       ? sortGroups.map((group) => ({ ...group, rows: rows.filter((row) => row.label.includes(group.token)) }))
       : workload === 'prime'
         ? primeGroups.map((group) => ({ ...group, rows: rows.filter(group.matches) }))
-      : [{ chart: workload, title: workloadInfo[workload].title, rows }];
+      : workload === 'json'
+        ? jsonGroups.map((group) => ({ ...group, rows: rows.filter(group.matches) }))
+        : [{ chart: workload, title: workloadInfo[workload].title, rows }];
     for (const group of groups) {
       if (!group.rows.length) continue;
       const byRuntime = [...group.rows].sort((a, b) => a.duration.median - b.duration.median);
@@ -743,6 +799,27 @@ function appendFailures(lines, workload) {
 }
 
 function tableFor(workload, date) {
+  if (workload === 'json') {
+    const lines = [
+      `### ${workloadInfo[workload].title}`,
+      '',
+      workloadInfo[workload].description,
+      '',
+    ];
+    for (const group of jsonGroups) {
+      const rows = results.filter((row) => row.workload === workload && group.matches(row))
+        .sort((a, b) => a.duration.median - b.duration.median);
+      if (!rows.length) continue;
+      lines.push(group.heading, '',
+        `![${group.title} runtime chart](benchmarks/charts/${group.chart}.svg)`,
+        `![${group.title} peak memory chart](benchmarks/charts/${group.chart}-memory.svg)`,
+        '');
+      appendRowsTable(lines, rows);
+      lines.push('');
+    }
+    appendFailures(lines, workload);
+    return lines.join('\n').trimEnd();
+  }
   if (workload === 'sort') {
     const lines = [
       `### ${workloadInfo[workload].title}`,
@@ -1127,7 +1204,7 @@ async function main() {
       failed.push({ workload: plan.workload, implementation: resultLabel(plan), reason: 'Go baseline did not run, so Goose output cannot be validated' });
       continue;
     }
-    const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : expectedWorkloadOutput(plan.workload);
+    const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : expectedWorkloadOutput(plan.workload, plan);
     await measure(plan, expected);
   }
   if (selectiveModes.includes(mode) && !['v-refresh', 'goose-jit', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant'].includes(mode)) {

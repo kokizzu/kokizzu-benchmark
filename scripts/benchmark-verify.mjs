@@ -6,6 +6,7 @@ const workloads = [
   ['Numeric comb sort', 'num-comb'],
   ['Prime generation', 'prime'],
   ['Integer and floating-point conversion', 'parse'],
+  ['JSON serialization and deserialization', 'json'],
   ['Big integer arithmetic', 'bigint'],
   ['Sorting', 'sort'],
   ['String comb sort', 'str-comb'],
@@ -147,6 +148,57 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
     primeOk &&= comparable && dotnetLanguagesPresent && gooseDivision;
     rowTotal += primeRows;
     ok &&= primeOk;
+    continue;
+  }
+  if (slug === 'json') {
+    let jsonRows = 0;
+    let jsonOk = true;
+    const languageSets = [];
+    for (const group of [
+      { heading: '#### Dynamic map', kind: 'map', chart: 'json-map' },
+      { heading: '#### Typed record', kind: 'record', chart: 'json-record' },
+    ]) {
+      const groupStart = section.indexOf(group.heading);
+      const nextGroup = groupStart < 0 ? -1 : section.indexOf('\n#### ', groupStart + group.heading.length);
+      const groupSection = groupStart < 0 ? '' : section.slice(groupStart, nextGroup < 0 ? undefined : nextGroup);
+      const groupHeader = groupSection.match(/^\| Implementation \|.*$/m)?.[0];
+      const rows = groupHeader
+        ? groupSection.slice(groupSection.indexOf(groupHeader) + groupHeader.length).split('\n')
+          .filter(line => line.startsWith('| '))
+          .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
+          .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
+        : [];
+      const gooseJit = validateGooseJit(rows, section);
+      const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+      const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
+      const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
+      const kindMatches = rows.every(row => row[0].endsWith(`JSON ${group.kind === 'map' ? 'dynamic map' : 'typed record'}`));
+      const columnsValid = rows.every(row =>
+        (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
+        (row[6] === '' || /^\d+$/.test(row[6])) &&
+        (row[6] !== '' || row[2] === ''));
+      const runtimePath = `benchmarks/charts/${group.chart}.svg`;
+      const memoryPath = `benchmarks/charts/${group.chart}-memory.svg`;
+      const runtimeChart = existsSync(runtimePath) ? readFileSync(runtimePath, 'utf8') : '';
+      const memoryChart = existsSync(memoryPath) ? readFileSync(memoryPath, 'utf8') : '';
+      const chartsValid = groupSection.includes(`](${runtimePath})`) && groupSection.includes(`](${memoryPath})`) &&
+        runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
+        memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
+      const zigColorValid = zigChartBarsAreGreen(runtimeChart, rows) && zigChartBarsAreGreen(memoryChart, rows);
+      const jsRow = rows.find(row => row[0].startsWith('JavaScript / Bun ·'));
+      const jsDurationValid = !jsRow || Number(jsRow[3].match(/^(\d+(?:\.\d+)?)/)?.[1]) >= 1;
+      const groupOk = rows.length > 0 && sorted && labelsUnique && kindMatches && columnsValid && gooseJit.complete && chartsValid && zigColorValid && jsDurationValid;
+      console.log(`${groupOk ? 'PASS' : 'FAIL'} JSON ${group.kind}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; JavaScript ${jsDurationValid ? 'at least 1s' : 'under 1s'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}`);
+      languageSets.push(rows.map(row => row[0].split(' · ')[0]).filter(language => !language.startsWith('C /')).sort());
+      jsonRows += rows.length;
+      jsonOk &&= groupOk;
+    }
+    const comparable = languageSets[0]?.length === languageSets[1]?.length &&
+      languageSets[0]?.every((language, index) => language === languageSets[1][index]);
+    if (!comparable) console.error('FAIL JSON dynamic-map and typed-record tables do not contain the same applicable languages');
+    jsonOk &&= comparable;
+    rowTotal += jsonRows;
+    ok &&= jsonOk;
     continue;
   }
   const header = section.match(/^\| Implementation \|.*$/m)?.[0];
