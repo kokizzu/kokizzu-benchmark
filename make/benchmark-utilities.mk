@@ -14,7 +14,11 @@ benchmark-dotnet-verify:
 	node scripts/benchmark-dotnet.mjs verify
 
 benchmark-render:
-	bun scripts/benchmark-all.mjs render
+	bun scripts/benchmark-all.mjs render $(WORKLOAD)
+
+.PHONY: benchmark-render-prime
+benchmark-render-prime:
+	bun scripts/benchmark-all.mjs render prime
 
 benchmark-assoc:
 	bun scripts/benchmark-all.mjs assoc

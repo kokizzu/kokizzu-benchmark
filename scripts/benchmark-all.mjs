@@ -1136,9 +1136,12 @@ async function main() {
     compileMissingForWorkload(requestedWorkload, knownPlans);
   }
   deduplicateSharedCompileMeasurements(mainPlans());
-  generateCharts(date, selectiveModes.includes(mode) ? requestedWorkload : null);
-  updateReadme(date);
-  process.stdout.write(`\nMeasured ${results.length} implementations; failed ${failed.length}; skipped ${skipped.length}. README and per-workload SVG charts updated.\n`);
+  generateCharts(date, selectiveModes.includes(mode) || mode === 'render' ? requestedWorkload || null : null);
+  if (mode !== 'render' || !requestedWorkload) updateReadme(date);
+  const reportSummary = mode === 'render' && requestedWorkload
+    ? `${requestedWorkload} charts regenerated from saved measurements; README left unchanged`
+    : 'README and per-workload SVG charts updated';
+  process.stdout.write(`\nMeasured ${results.length} implementations; failed ${failed.length}; skipped ${skipped.length}. ${reportSummary}.\n`);
   if (failed.length) {
     process.stdout.write('\nFailed variants:\n');
     for (const item of failed) process.stdout.write(`- ${item.workload}: ${item.implementation}: ${item.reason}\n`);

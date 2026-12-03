@@ -760,9 +760,9 @@ if (operation === 'state') {
   console.log(`Staged TimSort paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-chart-colors') {
   verifyPrimary();
-  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage chart colors with pre-existing staged changes');
   const names = [
     'Makefile',
+    'make/benchmark-utilities.mk',
     'benchmarks/charts/assoc.svg',
     'benchmarks/charts/assoc-memory.svg',
     'benchmarks/charts/assoc-small.svg',
@@ -771,6 +771,8 @@ if (operation === 'state') {
     'benchmarks/charts/num-comb-memory.svg',
     'benchmarks/charts/prime.svg',
     'benchmarks/charts/prime-memory.svg',
+    'benchmarks/charts/prime-segmented.svg',
+    'benchmarks/charts/prime-segmented-memory.svg',
     'benchmarks/charts/sort.svg',
     'benchmarks/charts/sort-memory.svg',
     'benchmarks/charts/sort-200k.svg',
@@ -781,6 +783,9 @@ if (operation === 'state') {
     'scripts/benchmark-colors.mjs',
     'scripts/repo.mjs',
   ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage chart colors with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
   const unexpected = names.filter((name) => !allowed.includes(name));
   if (unexpected.length) throw new Error(`Chart color stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
