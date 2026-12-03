@@ -16,6 +16,20 @@ benchmark-prime-size-apply:
 benchmark-prime-size-verify:
 	bun scripts/resize-prime-workload.mjs verify $(NEW_PRIME_TARGET)
 
+.PHONY: benchmark-segmented-prime-size-plan benchmark-segmented-prime-size-apply benchmark-segmented-prime-size-verify benchmark-prime-segmented-refresh
+
+benchmark-segmented-prime-size-plan:
+	bun scripts/resize-prime-workload.mjs segmented-plan 199999999
+
+benchmark-segmented-prime-size-apply:
+	bun scripts/resize-prime-workload.mjs segmented-apply 199999999
+
+benchmark-segmented-prime-size-verify:
+	bun scripts/resize-prime-workload.mjs segmented-verify 199999999
+
+benchmark-prime-segmented-refresh:
+	bun scripts/benchmark-all.mjs prime-segmented-refresh prime
+
 benchmark-prime-missing:
 	bun scripts/benchmark-all.mjs prime-missing
 

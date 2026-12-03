@@ -681,7 +681,7 @@ if (operation === 'state') {
     'benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg',
     'benchmarks/charts/prime-segmented.svg', 'benchmarks/charts/prime-segmented-memory.svg',
     'scripts/benchmark-all.mjs', 'scripts/prime-workload-config.mjs',
-    'scripts/resize-prime-workload.mjs', 'scripts/repo.mjs',
+    'scripts/resize-prime-workload.mjs', 'scripts/benchmark-verify.mjs', 'scripts/repo.mjs',
   ];
   const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
   const unexpectedStaged = stagedBefore.filter((name) => !names.includes(name));

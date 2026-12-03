@@ -168,7 +168,7 @@ repo-commit-prime-split:
 	node scripts/repo.mjs commit "Compare prime algorithms separately"
 
 repo-commit-prime-size:
-	node scripts/repo.mjs commit "Increase prime benchmark range to 25 million"
+	node scripts/repo.mjs commit "Raise segmented prime benchmark to 200 million"
 
 repo-commit-v-prime:
 	node scripts/repo.mjs commit "Add V prime-generation benchmark"

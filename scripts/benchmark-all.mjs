@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { implementationColor } from './benchmark-colors.mjs';
-import { PRIME_TARGET } from './prime-workload-config.mjs';
+import { PRIME_TARGET, SEGMENTED_PRIME_TARGET } from './prime-workload-config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const repetitions = 3;
@@ -26,7 +26,7 @@ const workloadInfo = {
   json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Each serialized JSON value is checked against the shared fixture, and every decoded value is checked.' },
   bigint: { title: 'Big integer arithmetic', description: '496 deterministic operand pairs: 256 × 128-bit, 128 × 256-bit, 64 × 512-bit, 32 × 1,024-bit, and 16 × 2,048-bit. Per-width checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '20,000,000 numeric values.' },
-  prime: { title: 'Prime generation', description: `Odd-candidate search through the first prime above ${PRIME_TARGET.toLocaleString('en-US')}. Trial division and segmented sieve implementations are reported separately.` },
+  prime: { title: 'Prime generation', description: `Trial division uses N=${(PRIME_TARGET + 1).toLocaleString('en-US')} (cutoff ${PRIME_TARGET.toLocaleString('en-US')}); segmented sieve uses N=${(SEGMENTED_PRIME_TARGET + 1).toLocaleString('en-US')} (cutoff ${SEGMENTED_PRIME_TARGET.toLocaleString('en-US')}). Each reports checkpoints through the first prime above its cutoff.` },
   sort: { title: 'Sorting algorithms', description: 'Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.' },
   'str-comb': { title: 'String comb sort', description: '10,000,000 decimal strings.' },
 };
@@ -42,8 +42,8 @@ const sortGroups = [
   { token: 'N=10,000,000', heading: '#### N=10,000,000', title: 'Sorting algorithms · 10,000,000 items', chart: 'sort' },
 ];
 const primeGroups = [
-  { key: 'division', heading: '#### Trial division', title: 'Prime generation · trial division', chart: 'prime', matches: (row) => !row.label.includes('(segmented sieve)') },
-  { key: 'segmented', heading: '#### Segmented sieve', title: 'Prime generation · segmented sieve', chart: 'prime-segmented', matches: (row) => row.label.includes('(segmented sieve)') },
+  { key: 'division', heading: `#### Trial division (N=${(PRIME_TARGET + 1).toLocaleString('en-US')})`, title: 'Prime generation · trial division', chart: 'prime', matches: (row) => !row.label.includes('(segmented sieve)') },
+  { key: 'segmented', heading: `#### Segmented sieve (N=${(SEGMENTED_PRIME_TARGET + 1).toLocaleString('en-US')})`, title: 'Prime generation · segmented sieve', chart: 'prime-segmented', matches: (row) => row.label.includes('(segmented sieve)') },
 ];
 const jsonGroups = [
   { key: 'map', heading: '#### Dynamic map', title: 'JSON · Dynamic map', chart: 'json-map', matches: (row) => row.label.endsWith('JSON dynamic map') },
@@ -382,11 +382,11 @@ function restoreTableLabel(workload, label, sectionGroup) {
     return suffix ? append(suffix) : label;
   }
   if (workload === 'prime') {
-    if (sectionGroup === 'Segmented sieve') {
+    if (sectionGroup.startsWith('Segmented sieve')) {
       const normalized = normalizeResultLabel(workload, label);
       return normalized.endsWith(' · prime (segmented sieve)') ? normalized : `${normalized} · prime (segmented sieve)`;
     }
-    if (sectionGroup === 'Trial division') {
+    if (sectionGroup.startsWith('Trial division')) {
       const normalized = normalizeResultLabel(workload, label);
       return normalized.endsWith(' · prime') ? normalized : `${normalized} · prime`;
     }
@@ -455,10 +455,11 @@ function outputCheck(workload, stdout, expected, plan = undefined) {
   if (['num-comb', 'sort', 'str-comb'].includes(workload) && stdout.includes('!')) throw new Error('program reported an unsorted result');
   if (workload === 'prime') {
     const checkpoints = stdout.trim().split(/\r?\n/);
-    const expected = expectedPrimeCheckpoints;
+    const target = primeTargetForPlan(plan);
+    const expected = expectedPrimeCheckpoints.get(target);
     if (checkpoints.length !== expected.length || !checkpoints.every((line) => /^\d+$/.test(line)) ||
         checkpoints.some((line, index) => line !== expected[index])) {
-      throw new Error(`prime workload must emit the exact expected checkpoint primes through ${PRIME_TARGET}`);
+      throw new Error(`prime workload must emit the exact expected checkpoint primes through ${target}`);
     }
   }
 }
@@ -483,7 +484,14 @@ function calculatePrimeCheckpoints(target) {
   }
 }
 
-const expectedPrimeCheckpoints = calculatePrimeCheckpoints(PRIME_TARGET);
+const expectedPrimeCheckpoints = new Map([
+  [PRIME_TARGET, calculatePrimeCheckpoints(PRIME_TARGET)],
+  [SEGMENTED_PRIME_TARGET, calculatePrimeCheckpoints(SEGMENTED_PRIME_TARGET)],
+]);
+
+function primeTargetForPlan(plan) {
+  return /^prime\/prime[-_]segmented\./.test(plan?.relativePath ?? '') ? SEGMENTED_PRIME_TARGET : PRIME_TARGET;
+}
 
 function expectedWorkloadOutput(workload, plan = undefined) {
   if (workload === 'json') {
@@ -990,8 +998,8 @@ function appendRowsTable(lines, rows) {
   }
 }
 
-function appendFailures(lines, workload) {
-  const workloadFailures = [...failed.filter((item) => item.workload === workload), ...skipped.filter((item) => item.workload === workload)];
+function appendFailures(lines, workload, include = () => true) {
+  const workloadFailures = [...failed, ...skipped].filter((item) => item.workload === workload && include(item));
   if (workloadFailures.length) {
     lines.push('', '<details>', `<summary>Failures (${workloadFailures.length})</summary>`, '');
     for (const item of workloadFailures) {
@@ -1059,15 +1067,25 @@ function tableFor(workload, date) {
     for (const group of primeGroups) {
       const rows = results.filter((row) => row.workload === workload && group.matches(row))
         .sort((a, b) => a.duration.median - b.duration.median);
-      if (!rows.length) continue;
-      lines.push(group.heading, '',
-        `![${group.title} runtime chart](benchmarks/charts/${group.chart}.svg)`,
-        `![${group.title} peak memory chart](benchmarks/charts/${group.chart}-memory.svg)`,
-        '');
-      appendRowsTable(lines, rows);
+      const groupFailures = (item) => {
+        const label = item.implementation ?? '';
+        const segmented = label.includes('(segmented sieve)') || /prime[-_]segmented\./.test(label);
+        return segmented === (group.key === 'segmented');
+      };
+      const hasFailures = [...failed, ...skipped].some((item) => item.workload === workload && groupFailures(item));
+      if (!rows.length && !hasFailures) continue;
+      lines.push(group.heading, '');
+      if (rows.length) {
+        lines.push(
+          `![${group.title} runtime chart](benchmarks/charts/${group.chart}.svg)`,
+          `![${group.title} peak memory chart](benchmarks/charts/${group.chart}-memory.svg)`,
+          '',
+        );
+        appendRowsTable(lines, rows);
+      }
+      appendFailures(lines, workload, groupFailures);
       lines.push('');
     }
-    appendFailures(lines, workload);
     return lines.join('\n').trimEnd();
   }
   const rows = results.filter((row) => row.workload === workload).sort((a, b) => a.duration.median - b.duration.median);
@@ -1125,16 +1143,17 @@ function readPreviousResults() {
       if (duplicateIndex < 0) previous.results.push(result);
       else if (result.duration.median < previous.results[duplicateIndex].duration.median) previous.results[duplicateIndex] = result;
     }
-    const details = section.match(/<details>([\s\S]*?)<\/details>/)?.[1] ?? '';
-    for (const line of details.split(/\r?\n/).filter((item) => item.startsWith('- '))) {
-      const separator = line.indexOf(': ');
-      if (separator < 0) continue;
-      const implementation = line.slice(2, separator);
-      let reason = line.slice(separator + 2);
-      if (/Command exited with non-zero status 124|Command terminated by signal 15/.test(reason)) {
-        reason = 'previous run exceeded the 10-minute limit; not retried under the 60-second sample cap';
+    for (const details of section.matchAll(/<details>([\s\S]*?)<\/details>/g)) {
+      for (const line of details[1].split(/\r?\n/).filter((item) => item.startsWith('- '))) {
+        const separator = line.indexOf(': ');
+        if (separator < 0) continue;
+        const implementation = line.slice(2, separator);
+        let reason = line.slice(separator + 2);
+        if (/Command exited with non-zero status 124|Command terminated by signal 15/.test(reason)) {
+          reason = 'previous run exceeded the 10-minute limit; not retried under the 60-second sample cap';
+        }
+        previous.notMeasured.push({ workload, implementation: normalizeResultLabel(workload, implementation), reason });
       }
-      previous.notMeasured.push({ workload, implementation: normalizeResultLabel(workload, implementation), reason });
     }
   }
   const seenNotes = new Set();
@@ -1205,12 +1224,27 @@ async function loadGoBaselines(workloads = ['assoc', 'assoc-small']) {
   }
 }
 
-function updateReadme(date) {
+function updateReadme(date, onlyWorkload = null) {
   const readmePath = path.join(root, 'README.md');
   const readme = fs.readFileSync(readmePath, 'utf8');
   let sectionIndex = readme.indexOf('## Comparative language benchmarks');
   if (sectionIndex < 0) sectionIndex = readme.indexOf('## Goose language');
   if (sectionIndex < 0) throw new Error('README Goose-results section was not found; leaving README unchanged');
+  if (onlyWorkload) {
+    const title = workloadInfo[onlyWorkload]?.title;
+    if (!title) throw new Error(`unknown report workload: ${onlyWorkload}`);
+    const heading = `### ${title}`;
+    const start = readme.indexOf(heading, sectionIndex);
+    if (start < 0) throw new Error(`README workload section was not found: ${title}`);
+    const nextHeading = readme.indexOf('\n### ', start + heading.length);
+    const before = readme.slice(0, start);
+    const after = nextHeading < 0 ? '' : readme.slice(nextHeading);
+    const next = `${before}${tableFor(onlyWorkload, date)}${after ? `\n${after}` : '\n'}`;
+    const temporary = `${readmePath}.benchmark.tmp`;
+    fs.writeFileSync(temporary, next);
+    fs.renameSync(temporary, readmePath);
+    return;
+  }
   const hostCpu = os.cpus()[0]?.model?.trim() ?? 'unknown CPU';
   const missingToolchains = ['julia', 'nim', 'crystal'].filter((name) => !installed.get(name));
   const optionalToolchainNote = missingToolchains.length
@@ -1243,7 +1277,7 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'javascript', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-missing', 'workload-refresh', 'workload-refresh-variant'];
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'javascript', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'prime-segmented-refresh', 'repair-workload', 'repair-variant', 'workload', 'workload-missing', 'workload-refresh', 'workload-refresh-variant'];
   if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-javascript-<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-zig WORKLOAD=<workload> | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
@@ -1257,6 +1291,7 @@ async function main() {
   if (mode === 'timsort' && requestedWorkload !== 'sort') throw new Error('TimSort requires WORKLOAD=sort');
   if (mode === 'goose-prime' && requestedWorkload !== 'prime') throw new Error('Goose prime requires WORKLOAD=prime');
   if (mode === 'prime-variants' && requestedWorkload !== 'prime') throw new Error('Prime algorithm variants require WORKLOAD=prime');
+  if (mode === 'prime-segmented-refresh' && requestedWorkload !== 'prime') throw new Error('Segmented-prime refresh requires WORKLOAD=prime');
   const date = new Date().toISOString().slice(0, 10);
   const priorForMode = ['goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode) ? readPreviousResults() : null;
   let retainedSkipCount = 0;
@@ -1307,11 +1342,16 @@ async function main() {
      ? mainPlans().filter((plan) => plan.workload === 'prime' &&
        (/^prime\/prime[-_]segmented\./.test(plan.relativePath) || ['prime/prime.cs', 'prime/prime.vb'].includes(plan.relativePath)) &&
        !alreadyRecorded(plan))
+   : mode === 'prime-segmented-refresh'
+     ? mainPlans().filter((plan) => plan.workload === 'prime' && /^prime\/prime[-_]segmented\./.test(plan.relativePath))
    : mode === 'timsort'
      ? mainPlans().filter((plan) => plan.workload === 'sort' && Object.values(timsortPaths).includes(plan.relativePath) && (!requestedVariant || plan.relativePath === timsortPaths[requestedVariant]))
     : [];
   if (mode === 'v-refresh' && planned.length === 0) {
     throw new Error(`No V implementation found for ${requestedWorkload}; refusing to replace existing results`);
+  }
+  if (mode === 'prime-segmented-refresh' && planned.length === 0) {
+    throw new Error('No segmented-prime implementations found; refusing to replace existing results');
   }
   let goosePath = ['all', 'goose', 'goose-jit', 'prime', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'v', 'toolchains', 'workload', 'workload-refresh', 'workload-refresh-variant'].includes(mode) && !(mode === 'timsort' && requestedVariant && requestedVariant !== 'goose') ? await findFile('/tmp/kokizzu-goose-v2026.4', 'goose') : null;
   if (goosePath) {
@@ -1375,6 +1415,8 @@ async function main() {
       ? !(item.workload === requestedWorkload && item.label === requestedVariant)
       : mode === 'workload-refresh'
       ? item.workload !== requestedWorkload
+      : mode === 'prime-segmented-refresh'
+      ? !(item.workload === 'prime' && item.label.includes('(segmented sieve)'))
       : ['repair-workload', 'repair-variant'].includes(mode)
       ? !(item.workload === requestedWorkload && repairLabels.has(item.label))
         : mode === 'zig' ? !(item.workload === requestedWorkload && item.label.startsWith('Zig ·'))
@@ -1447,7 +1489,7 @@ async function main() {
     const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : expectedWorkloadOutput(plan.workload, plan);
     await measure(plan, expected);
   }
-  if (selectiveModes.includes(mode) && !['v-refresh', 'javascript', 'goose-jit', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant'].includes(mode)) {
+  if (selectiveModes.includes(mode) && !['v-refresh', 'javascript', 'goose-jit', 'goose-prime', 'prime-variants', 'prime-segmented-refresh', 'repair-workload', 'repair-variant'].includes(mode)) {
     const knownPlans = mainPlans();
     if (goosePath) knownPlans.push(...goosePlans(goosePath));
     compileMissingForWorkload(requestedWorkload, knownPlans);
@@ -1467,10 +1509,10 @@ async function main() {
     Boolean(priorForMode && results.length !== priorForMode.results.length);
   if (shouldUpdateReport) {
     generateCharts(date, selectiveModes.includes(mode) || mode === 'render' ? requestedWorkload || null : null);
-    if (mode !== 'render' || !requestedWorkload) updateReadme(date);
+    updateReadme(date, mode === 'render' && requestedWorkload ? requestedWorkload : null);
   }
   const reportSummary = mode === 'render' && requestedWorkload
-    ? `${requestedWorkload} charts regenerated from saved measurements; README left unchanged`
+    ? `${requestedWorkload} tables and charts regenerated from saved measurements`
     : shouldUpdateReport ? 'README and per-workload SVG charts updated' : 'no new work; existing README and charts retained';
   const skippedThisRun = currentSkips;
   process.stdout.write(`\nMeasured ${measuredThisRun.length} implementations in this run; failed ${failed.length}; skipped this run ${skippedThisRun.length}; ${results.length} measured rows retained in the README. ${reportSummary}.\n`);

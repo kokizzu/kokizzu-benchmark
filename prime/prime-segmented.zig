@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const target: usize = 24_999_999;
+const target: usize = 199_999_999;
 const segment_odds: usize = 32_768;
 const ceiling = target + segment_odds * 2;
 
@@ -8,7 +8,7 @@ extern "c" fn printf(format: [*:0]const u8, ...) c_int;
 
 pub fn main() !void {
     const allocator = std.heap.page_allocator;
-    const base_primes = try allocator.alloc(usize, 1_000);
+    const base_primes = try allocator.alloc(usize, 1_700);
     defer allocator.free(base_primes);
     base_primes[0] = 3;
     var base_count: usize = 1;

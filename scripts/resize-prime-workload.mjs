@@ -2,16 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const mode = process.argv[2] ?? 'plan';
-const requestedTarget = Number((process.argv[3] ?? '24999999').replaceAll('_', ''));
+const requestedMode = process.argv[2] ?? 'plan';
+const segmentedOnly = requestedMode.startsWith('segmented-');
+const mode = segmentedOnly ? requestedMode.slice('segmented-'.length) : requestedMode;
+const configName = segmentedOnly ? 'SEGMENTED_PRIME_TARGET' : 'PRIME_TARGET';
+const requestedTarget = Number((process.argv[3] ?? (segmentedOnly ? '199999999' : '24999999')).replaceAll('_', ''));
 const extensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.goose', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
 const configPath = path.join(root, 'scripts/prime-workload-config.mjs');
 const configText = fs.readFileSync(configPath, 'utf8');
-const configMatch = configText.match(/export const PRIME_TARGET = ([\d_]+);/);
+const configMatch = configText.match(new RegExp(`export const ${configName} = ([\\d_]+);`));
 
-if (!['plan', 'apply', 'verify'].includes(mode)) throw new Error('usage: resize-prime-workload.mjs plan|apply|verify [target]');
+if (!['plan', 'apply', 'verify'].includes(mode)) throw new Error('usage: resize-prime-workload.mjs plan|apply|verify|segmented-plan|segmented-apply|segmented-verify [target]');
 if (!Number.isSafeInteger(requestedTarget) || requestedTarget < 3) throw new Error(`invalid target: ${process.argv[3]}`);
-if (!configMatch) throw new Error('PRIME_TARGET is missing from scripts/prime-workload-config.mjs');
+if (!configMatch) throw new Error(`${configName} is missing from scripts/prime-workload-config.mjs`);
 
 const configuredTarget = Number(configMatch[1].replaceAll('_', ''));
 if (mode === 'verify' && configuredTarget !== requestedTarget) {
@@ -36,7 +39,8 @@ function targetCount(text, target) {
 
 function primeSourcePaths() {
   return fs.readdirSync(path.join(root, 'prime'), { withFileTypes: true })
-    .filter((entry) => entry.isFile() && extensions.has(path.extname(entry.name).toLowerCase()))
+    .filter((entry) => entry.isFile() && extensions.has(path.extname(entry.name).toLowerCase()) &&
+      (!segmentedOnly || /^prime[-_]segmented\./i.test(entry.name)))
     .map((entry) => `prime/${entry.name}`)
     .sort();
 }
@@ -48,12 +52,30 @@ for (const [relative, text] of sourceContents) {
   if (count !== 1) throw new Error(`${relative}: expected one ${configuredTarget} target, found ${count}`);
 }
 
-const capacity = Math.ceil((requestedTarget / Math.log(requestedTarget) * 1.35) / 100_000) * 100_000;
-const capacityPaths = ['prime/prime-division.zig', 'prime/prime.v'];
-const capacityPatterns = new Map([
-  ['prime/prime-division.zig', /(const prime_capacity: usize = )([\d_]+)(;)/],
-  ['prime/prime.v', /(primes := \[\]int\{cap: )([\d_]+)(\})/],
-]);
+function requiredOddBasePrimeCapacity(target) {
+  const limit = Math.floor(Math.sqrt(target + 32_768 * 2));
+  const composite = new Uint8Array(limit + 1);
+  let count = 0;
+  for (let candidate = 3; candidate <= limit; candidate += 2) {
+    if (composite[candidate]) continue;
+    count += 1;
+    if (candidate * candidate <= limit) {
+      for (let multiple = candidate * candidate; multiple <= limit; multiple += candidate * 2) composite[multiple] = 1;
+    }
+  }
+  return Math.ceil((count + 16) / 100) * 100;
+}
+
+const capacity = segmentedOnly
+  ? requiredOddBasePrimeCapacity(requestedTarget)
+  : Math.ceil((requestedTarget / Math.log(requestedTarget) * 1.35) / 100_000) * 100_000;
+const capacityPaths = segmentedOnly ? ['prime/prime-segmented.zig'] : ['prime/prime-division.zig', 'prime/prime.v'];
+const capacityPatterns = segmentedOnly
+  ? new Map([['prime/prime-segmented.zig', /(const base_primes = try allocator\.alloc\(usize, )([\d_]+)(\);)/]])
+  : new Map([
+    ['prime/prime-division.zig', /(const prime_capacity: usize = )([\d_]+)(;)/],
+    ['prime/prime.v', /(primes := \[\]int\{cap: )([\d_]+)(\})/],
+  ]);
 const capacityContents = new Map();
 for (const relative of capacityPaths) {
   const text = sourceContents.get(relative);
@@ -76,7 +98,7 @@ function withCapacity(text, relative) {
 
 if (mode === 'plan') {
   if (requestedTarget === configuredTarget) throw new Error('new target must differ from the configured target');
-  process.stdout.write(`Prime target: ${configuredTarget.toLocaleString('en-US')} → ${requestedTarget.toLocaleString('en-US')} (${(requestedTarget / configuredTarget).toFixed(2)}×)\n`);
+  process.stdout.write(`${segmentedOnly ? 'Segmented-sieve' : 'Prime'} target: ${configuredTarget.toLocaleString('en-US')} → ${requestedTarget.toLocaleString('en-US')} (${(requestedTarget / configuredTarget).toFixed(2)}×)\n`);
   process.stdout.write(`Source implementations: ${sourcePaths.length}; each has exactly one matching target literal.\n`);
   for (const relative of sourcePaths) process.stdout.write(`- ${relative}\n`);
   process.stdout.write('Fixed storage updates:\n');
@@ -84,18 +106,18 @@ if (mode === 'plan') {
     const current = capacityContents.get(relative).current;
     process.stdout.write(`- ${relative}: ${current.toLocaleString('en-US')} → ${capacity.toLocaleString('en-US')} slots\n`);
   }
-  process.stdout.write('The runner checkpoint validation and README description use PRIME_TARGET from the shared config.\n');
+  process.stdout.write(`The runner checkpoint validation and README description use ${configName} from the shared config.\n`);
   process.stdout.write('No files changed.\n');
 } else if (mode === 'apply') {
   if (requestedTarget === configuredTarget) throw new Error('new target must differ from the configured target');
   const updated = new Map();
   for (const [relative, text] of sourceContents) updated.set(relative, formatTargetInSource(text, configuredTarget, requestedTarget));
   for (const relative of capacityPaths) updated.set(relative, withCapacity(updated.get(relative), relative));
-  const newConfig = configText.replace(/(export const PRIME_TARGET = )[\d_]+(;)/, (_whole, before, after) => `${before}${formatInteger(requestedTarget)}${after}`);
+  const newConfig = configText.replace(new RegExp(`(export const ${configName} = )[\\d_]+(;)`), (_whole, before, after) => `${before}${formatInteger(requestedTarget)}${after}`);
   if (newConfig === configText) throw new Error('could not update PRIME_TARGET in shared config');
   for (const [relative, text] of updated) fs.writeFileSync(path.join(root, relative), text);
   fs.writeFileSync(configPath, newConfig);
-  process.stdout.write(`Updated ${updated.size} prime sources and the shared target config to ${requestedTarget.toLocaleString('en-US')}.\n`);
+  process.stdout.write(`Updated ${updated.size} ${segmentedOnly ? 'segmented-sieve' : 'prime'} sources and ${configName} to ${requestedTarget.toLocaleString('en-US')}.\n`);
   for (const relative of capacityPaths) process.stdout.write(`- ${relative}: capacity ${capacity.toLocaleString('en-US')}\n`);
 } else {
   if (sourcePaths.length === 0) throw new Error('no prime source files found');

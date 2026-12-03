@@ -1,4 +1,4 @@
-local target = 24999999
+local target = 199999999
 local segment_odds = 32768
 local ceiling = target + segment_odds * 2
 local base_primes = {3}

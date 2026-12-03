@@ -56,7 +56,7 @@ function restoreReportLabel(workload, label, group) {
     return suffix ? append(suffix) : label;
   }
   if (workload === 'prime') {
-    const suffix = group === 'Segmented sieve' ? ' · prime (segmented sieve)' : group === 'Trial division' ? ' · prime' : '';
+    const suffix = group.startsWith('Segmented sieve') ? ' · prime (segmented sieve)' : group.startsWith('Trial division') ? ' · prime' : '';
     return suffix ? append(suffix) : label;
   }
   const suffix = { parse: ' · convert', bigint: ' · bigint', 'num-comb': ' · comb sort', 'str-comb': ' · scomb' }[workload];
@@ -178,10 +178,12 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
     let primeRows = 0;
     let primeOk = true;
     const groups = [
-      { heading: '#### Trial division', segmented: false, chart: 'prime' },
-      { heading: '#### Segmented sieve', segmented: true, chart: 'prime-segmented' },
+      { heading: '#### Trial division (N=25,000,000)', segmented: false, chart: 'prime' },
+      { heading: '#### Segmented sieve (N=200,000,000)', segmented: true, chart: 'prime-segmented' },
     ];
     const languageSets = [];
+    const implementationSets = [];
+    const failureLabelSets = [];
     for (const group of groups) {
       const groupStart = section.indexOf(group.heading);
       const nextGroup = groupStart < 0 ? -1 : section.indexOf('\n#### ', groupStart + group.heading.length);
@@ -197,13 +199,21 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
       const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
       const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
       const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
-      const algorithmsMatch = rows.every(row => row[0].includes('(segmented sieve)') === group.segmented);
+      const algorithmsMatch = rows.every(row => !row[0].includes('(segmented sieve)') && !row[0].endsWith(' · prime'));
       const columnsValid = rows.every(row =>
         (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
         (row[6] === '' || /^\d+$/.test(row[6])) &&
         (row[6] !== '' || row[2] === ''));
       const languages = rows.map(row => row[0].split(' · ')[0]).sort();
       languageSets.push(languages);
+      implementationSets.push(rows.map(row => row[0]).sort());
+      const failureLabels = [...groupSection.matchAll(/<details>([\s\S]*?)<\/details>/g)]
+        .flatMap(match => match[1].split(/\r?\n/).filter(line => line.startsWith('- ')))
+        .map(line => line.slice(2, line.indexOf(': ')));
+      failureLabelSets.push(failureLabels);
+      const failuresMatch = failureLabels.every(label => label.includes('(segmented sieve)') === group.segmented);
+      const noFailureRowsInTable = !groupSection.split(/\r?\n/)
+        .some(line => line.startsWith('| ') && /not measured|exceeded the \d+-(?:second|minute) limit|timeout/i.test(line));
       const runtimePath = `benchmarks/charts/${group.chart}.svg`;
       const memoryPath = `benchmarks/charts/${group.chart}-memory.svg`;
       const runtimeChart = existsSync(runtimePath) ? readFileSync(runtimePath, 'utf8') : '';
@@ -212,17 +222,29 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
         runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
         memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
       const zigColorValid = zigChartBarsAreGreen(runtimeChart, rows) && zigChartBarsAreGreen(memoryChart, rows);
-      const groupOk = rows.length > 0 && sorted && labelsUnique && algorithmsMatch && columnsValid && gooseJit.complete && chartsValid && zigColorValid;
-      console.log(`${groupOk ? 'PASS' : 'FAIL'} Prime ${group.segmented ? 'segmented sieve' : 'trial division'}: ${rows.length} unique rows, sorted by median time; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; Zig bars ${zigColorValid ? 'green' : 'wrong color'}; strategy labels ${algorithmsMatch ? 'consistent' : 'mixed'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}`);
+      const targetLabelValid = section.includes(groups[0].heading) && section.includes(groups[1].heading);
+      const groupOk = rows.length > 0 && sorted && labelsUnique && algorithmsMatch && columnsValid && gooseJit.complete && chartsValid && zigColorValid && failuresMatch && noFailureRowsInTable && targetLabelValid;
+      console.log(`${groupOk ? 'PASS' : 'FAIL'} Prime ${group.segmented ? 'segmented sieve' : 'trial division'}: ${rows.length} unique rows, sorted by median time; failures ${failuresMatch && noFailureRowsInTable ? 'grouped outside the table' : 'misplaced'}; Goose JIT ${gooseJit.jitCount}/${gooseJit.aheadCount}; Zig bars ${zigColorValid ? 'green' : 'wrong color'}; strategy labels ${algorithmsMatch ? 'consistent' : 'mixed'}; charts ${chartsValid ? 'linked and present' : 'missing or invalid'}; targets ${targetLabelValid ? 'documented' : 'missing'}`);
       primeRows += rows.length;
       primeOk &&= groupOk;
     }
-    const comparable = languageSets[0]?.length === languageSets[1]?.length &&
-      languageSets[0]?.every((language, index) => language === languageSets[1][index]);
-    if (!comparable) console.error('FAIL Prime algorithm groups do not contain the same language implementations');
+    const gooseOnly = new Set(['Goose', 'Goose · JIT']);
+    const divisionOnly = implementationSets[0]?.filter(label => !implementationSets[1]?.includes(label)) ?? [];
+    const segmentedOnly = implementationSets[1]?.filter(label => !implementationSets[0]?.includes(label)) ?? [];
+    const failureBase = label => label.replace(/ · prime(?: \(trial division\)| \(segmented sieve\))?$/, '');
+    const trialFailures = new Set((failureLabelSets[0] ?? []).map(failureBase));
+    const segmentedFailures = new Set((failureLabelSets[1] ?? []).map(failureBase));
+    const unexplainedDivisionOnly = divisionOnly.filter(label => !gooseOnly.has(label) && !segmentedFailures.has(label));
+    const unexplainedSegmentedOnly = segmentedOnly.filter(label => !trialFailures.has(label));
+    const commonImplementations = implementationSets[0]?.filter(label => implementationSets[1]?.includes(label)) ?? [];
+    const comparable = commonImplementations.length > 0 && unexplainedDivisionOnly.length === 0 && unexplainedSegmentedOnly.length === 0;
+    if (!comparable) console.error(`FAIL Prime implementation differences are unexplained: division-only ${divisionOnly.join(', ') || 'none'}; segmented-only ${segmentedOnly.join(', ') || 'none'}`);
     const dotnetLanguagesPresent = ['C#', 'Visual Basic'].every((language) => languageSets[0]?.includes(language));
     if (!dotnetLanguagesPresent) console.error('FAIL C# and Visual Basic are not both present in the prime tables');
-    const gooseDivision = section.includes('| Goose · prime (trial division) |');
+    const trialStart = section.indexOf(groups[0].heading);
+    const segmentedStart = section.indexOf(groups[1].heading, trialStart + groups[0].heading.length);
+    const trialSection = trialStart >= 0 ? section.slice(trialStart, segmentedStart < 0 ? undefined : segmentedStart) : '';
+    const gooseDivision = trialSection.split(/\r?\n/).some(line => line.startsWith('| Goose |'));
     if (!gooseDivision) console.error('FAIL Goose trial-division implementation is missing from the prime report');
     primeOk &&= comparable && dotnetLanguagesPresent && gooseDivision;
     rowTotal += primeRows;

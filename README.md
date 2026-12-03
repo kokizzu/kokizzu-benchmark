@@ -289,9 +289,9 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 ### Prime generation
 
-Odd-candidate search through the first prime above 24,999,999. Trial division and segmented sieve implementations are reported separately.
+Trial division uses N=25,000,000 (cutoff 24,999,999); segmented sieve uses N=200,000,000 (cutoff 199,999,999). Each reports checkpoints through the first prime above its cutoff.
 
-#### Trial division
+#### Trial division (N=25,000,000)
 
 ![Prime generation · trial division runtime chart](benchmarks/charts/prime.svg)
 ![Prime generation · trial division peak memory chart](benchmarks/charts/prime-memory.svg)
@@ -320,43 +320,40 @@ Odd-candidate search through the first prime above 24,999,999. Trial division an
 | PHP | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 18.190 (17.530–18.280) | 18.010 (17.340–18.070) | 48.82 (48.53–49.58) |  |
 | Ruby | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 51.910 (47.460–53.290) | 51.490 (47.120–52.820) | 31.01 (30.29–31.07) |  |
 
-#### Segmented sieve
-
-![Prime generation · segmented sieve runtime chart](benchmarks/charts/prime-segmented.svg)
-![Prime generation · segmented sieve peak memory chart](benchmarks/charts/prime-segmented-memory.svg)
-
-| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| C++ / GCC | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.493 | 0.020 (0.020–0.020) | 0.020 (0.020–0.020) | 3.26 (3.05–3.32) | 17 |
-| Zig | 0.17.1 | 20.838 | 0.020 (0.020–0.020) | 0.020 (0.020–0.020) | 1.87 (1.57–1.88) | 3681 |
-| Rust | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.302 | 0.030 (0.020–0.030) | 0.020 (0.020–0.020) | 1.82 (1.82–1.82) | 3804 |
-| Goose | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.107 | 0.030 (0.030–0.030) | 0.020 (0.020–0.030) | 1.82 (1.82–1.88) | 78 |
-| Nim | Nim Compiler Version 2.4.2 [Linux: amd64] | 0.656 | 0.040 (0.040–0.040) | 0.040 (0.040–0.040) | 1.82 (1.82–1.82) | 79 |
-| Go | go version go1.26.4 linux/amd64 | 1.128 | 0.040 (0.040–0.040) | 0.030 (0.030–0.040) | 2.33 (2.33–2.33) | 2342 |
-| C# | dotnet SDK 11.0.100 | 4.156 | 0.070 (0.070–0.070) | 0.050 (0.050–0.050) | 27.46 (27.20–27.84) | 5 |
-| Lua / LuaJIT | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.070 (0.070–0.070) | 0.070 (0.060–0.070) | 2.69 (2.63–2.70) |  |
-| Crystal | Crystal 1.22.3 [3462c0774] (2026-11-13) | 12.957 | 0.080 (0.070–0.080) | 0.070 (0.060–0.070) | 3.18 (2.64–3.20) | 1296 |
-| Dart | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 4.981 | 0.080 (0.070–0.090) | 0.070 (0.060–0.070) | 10.54 (10.52–10.56) | 5813 |
-| Visual Basic | dotnet SDK 11.0.100 | 3.131 | 0.080 (0.070–0.080) | 0.050 (0.050–0.060) | 27.19 (26.98–27.43) | 5 |
-| JavaScript / Bun | 1.0.6 |  | 0.090 (0.080–0.100) | 0.100 (0.100–0.110) | 49.91 (49.02–50.01) |  |
-| JavaScript / Deno | deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) |  | 0.100 (0.100–0.100) | 0.090 (0.080–0.100) | 37.21 (36.98–37.34) |  |
-| V | V 0.5.2 ca8db7c | 0.669 | 0.100 (0.100–0.110) | 0.100 (0.100–0.100) | 2.43 (2.43–2.43) | 771 |
-| Goose · JIT | Goose v2026.4 --jit (TinyCC) |  | 0.100 (0.100–0.100) | 0.090 (0.090–0.100) | 9.31 (9.18–9.64) |  |
-| Java | javac 21.0.13.1 | 0.734 | 0.110 (0.100–0.140) | 0.120 (0.100–0.180) | 40.36 (40.34–41.12) | 2 |
-| JavaScript / Node.js | v24.18.0 |  | 0.120 (0.120–0.130) | 0.120 (0.110–0.120) | 52.68 (52.23–52.96) |  |
-| Python / PyPy | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.170 (0.160–0.180) | 0.130 (0.120–0.130) | 77.61 (77.53–78.27) |  |
-| Julia | julia version 1.13.4 |  | 0.410 (0.390–0.500) | 1.350 (1.330–1.370) | 206.23 (202.96–206.27) |  |
-| PHP | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.590 (0.540–0.600) | 0.560 (0.520–0.570) | 18.32 (18.30–18.53) |  |
-| Ruby | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 1.290 (1.260–1.300) | 1.250 (1.230–1.270) | 20.81 (20.05–21.04) |  |
-| Python / CPython | Python 3.12.3 |  | 3.290 (3.100–3.980) | 3.250 (3.070–3.770) | 9.94 (9.01–9.96) |  |
-
-
 <details>
 <summary>Failures (1)</summary>
 
 - Python / CPython · prime: exceeded the 60-second sample limit
 
 </details>
+
+#### Segmented sieve (N=200,000,000)
+
+![Prime generation · segmented sieve runtime chart](benchmarks/charts/prime-segmented.svg)
+![Prime generation · segmented sieve peak memory chart](benchmarks/charts/prime-segmented-memory.svg)
+
+| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C++ / GCC | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.418 | 0.170 (0.170–0.170) | 0.160 (0.160–0.160) | 3.25 (3.05–3.53) | 17 |
+| Rust | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.147 | 0.180 (0.180–0.180) | 0.170 (0.170–0.180) | 1.82 (1.58–1.82) | 3804 |
+| Zig | 0.17.1 | 15.055 | 0.190 (0.180–0.190) | 0.190 (0.180–0.190) | 1.82 (1.82–1.87) | 3680 |
+| C# | dotnet SDK 11.0.100 | 3.598 | 0.260 (0.240–0.260) | 0.250 (0.230–0.250) | 26.93 (26.73–28.15) | 5 |
+| Go | go version go1.26.4 linux/amd64 | 0.884 | 0.260 (0.260–0.270) | 0.260 (0.260–0.270) | 2.20 (2.08–2.33) | 2342 |
+| Visual Basic | dotnet SDK 11.0.100 | 2.410 | 0.260 (0.250–0.270) | 0.250 (0.240–0.270) | 28.61 (27.42–28.70) | 5 |
+| Nim | Nim Compiler Version 2.4.2 [Linux: amd64] | 0.577 | 0.340 (0.330–0.340) | 0.330 (0.330–0.340) | 1.82 (1.82–1.87) | 79 |
+| Java | javac 21.0.13.1 | 0.583 | 0.360 (0.350–0.370) | 0.370 (0.360–0.390) | 40.66 (40.63–40.68) | 2 |
+| JavaScript / Deno | deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) |  | 0.360 (0.340–0.360) | 0.350 (0.350–0.360) | 38.53 (37.09–38.80) |  |
+| JavaScript / Bun | 1.0.6 |  | 0.390 (0.370–0.400) | 0.400 (0.380–0.400) | 50.30 (49.00–51.04) |  |
+| JavaScript / Node.js | v24.18.0 |  | 0.420 (0.420–0.440) | 0.420 (0.420–0.440) | 53.43 (53.01–54.38) |  |
+| Dart | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 3.132 | 0.470 (0.460–0.480) | 0.460 (0.440–0.470) | 10.81 (10.36–10.95) | 5813 |
+| Crystal | Crystal 1.22.3 [3462c0774] (2026-11-13) | 11.707 | 0.550 (0.550–0.560) | 0.550 (0.550–0.550) | 2.92 (2.64–2.98) | 1296 |
+| Lua / LuaJIT | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.570 (0.560–0.580) | 0.560 (0.560–0.570) | 2.66 (1.93–2.70) |  |
+| Julia | julia version 1.13.4 |  | 0.660 (0.640–0.670) | 1.690 (1.690–1.690) | 205.08 (204.63–205.81) |  |
+| V | V 0.5.2 ca8db7c | 0.348 | 0.790 (0.760–0.830) | 0.790 (0.760–0.820) | 2.43 (2.21–2.43) | 771 |
+| Python / PyPy | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 1.150 (1.120–1.190) | 1.080 (1.040–1.110) | 95.66 (92.08–95.80) |  |
+| PHP | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 4.250 (4.240–4.410) | 4.230 (4.200–4.370) | 18.30 (18.29–18.61) |  |
+| Ruby | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 9.230 (8.850–9.250) | 9.180 (8.790–9.190) | 20.48 (20.02–20.80) |  |
+| Python / CPython | Python 3.12.3 |  | 26.270 (25.950–26.570) | 26.140 (25.820–26.350) | 9.96 (9.42–10.01) |  |
 
 ### Sorting algorithms
 

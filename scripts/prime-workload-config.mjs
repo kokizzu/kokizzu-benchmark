@@ -1,1 +1,2 @@
 export const PRIME_TARGET = 24_999_999;
+export const SEGMENTED_PRIME_TARGET = 199_999_999;
