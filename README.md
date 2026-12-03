@@ -142,7 +142,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 ### JSON serialization and deserialization
 
-10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Every serialized JSON string is compared byte-for-byte with the shared fixture, and every decoded value is checked.
+10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Each serialized JSON value is checked against the shared fixture, and every decoded value is checked.
 
 #### Dynamic map
 
@@ -151,9 +151,14 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C++ / GCC · JSON dynamic map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.472 | 2.520 (2.480–2.540) | 2.500 (2.460–2.510) | 22.34 (22.09–22.62) | 71 |
 | JavaScript / Bun · JSON dynamic map | 1.0.6 |  | 2.960 (2.790–3.180) | 2.930 (2.760–3.160) | 122.92 (121.51–123.07) |  |
 | Visual Basic · JSON dynamic map | dotnet SDK 11.0.100 | 2.348 | 6.920 (6.890–7.130) | 7.260 (7.180–7.400) | 96.16 (93.79–96.72) | 15 |
 | C# · JSON dynamic map | dotnet SDK 11.0.100 | 2.949 | 7.120 (7.080–7.160) | 7.410 (7.380–7.430) | 97.64 (97.48–98.53) | 17 |
+| Python / CPython · JSON dynamic map | Python 3.12.3 |  | 10.440 (10.380–10.490) | 10.390 (10.300–10.430) | 29.71 (29.47–30.00) |  |
+| Dart · JSON dynamic map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.732 | 11.630 (11.610–11.650) | 11.510 (11.490–11.550) | 163.17 (162.31–163.87) | 5994 |
+| Python / PyPy · JSON dynamic map | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 12.020 (12.000–12.310) | 11.860 (11.850–12.140) | 118.92 (118.42–119.52) |  |
+| Ruby · JSON dynamic map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 14.710 (14.680–15.180) | 14.580 (14.580–15.080) | 45.52 (44.54–45.58) |  |
 | Go · JSON dynamic map | go version go1.26.4 linux/amd64 | 2.299 | 20.410 (19.010–26.500) | 31.260 (30.470–34.160) | 50.71 (49.65–51.86) | 2929 |
 
 #### Typed record
@@ -163,10 +168,15 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| C++ / GCC · JSON typed record | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 2.700 (2.640–2.760) | 2.670 (2.620–2.730) | 22.34 (22.34–22.59) | 71 |
 | C# · JSON typed record | dotnet SDK 11.0.100 | 2.357 | 3.800 (3.780–3.940) | 4.170 (4.140–4.270) | 93.50 (90.55–93.74) | 17 |
 | Visual Basic · JSON typed record | dotnet SDK 11.0.100 | 2.222 | 4.000 (3.930–4.110) | 4.360 (4.340–4.530) | 94.95 (94.48–95.23) | 15 |
 | JavaScript / Bun · JSON typed record | 1.0.6 |  | 4.440 (4.400–4.450) | 4.410 (4.370–4.430) | 122.09 (122.06–122.84) |  |
 | Go · JSON typed record | go version go1.26.4 linux/amd64 |  | 6.680 (6.670–6.930) | 8.610 (8.490–8.840) | 47.71 (47.40–47.94) | 2929 |
+| Dart · JSON typed record | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 11.080 (10.890–11.440) | 10.950 (10.790–11.270) | 162.47 (162.34–163.22) | 5994 |
+| Python / PyPy · JSON typed record | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 11.470 (11.440–11.550) | 11.340 (11.330–11.390) | 108.70 (108.46–111.15) |  |
+| Python / CPython · JSON typed record | Python 3.12.3 |  | 12.790 (12.760–13.030) | 12.700 (12.640–12.920) | 29.21 (28.94–29.67) |  |
+| Ruby · JSON typed record | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 19.490 (18.820–19.570) | 19.330 (18.700–19.410) | 45.54 (45.29–46.28) |  |
 
 ### Big integer arithmetic
 

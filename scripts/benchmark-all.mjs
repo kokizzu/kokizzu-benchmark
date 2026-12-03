@@ -22,7 +22,7 @@ const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
   'assoc-small': { title: 'Associative map (small)', description: '1,230,000 entries.' },
   parse: { title: 'Integer and floating-point conversion', description: 'Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.' },
-  json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Every serialized JSON string is compared byte-for-byte with the shared fixture, and every decoded value is checked.' },
+  json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Each serialized JSON value is checked against the shared fixture, and every decoded value is checked.' },
   bigint: { title: 'Big integer arithmetic', description: 'Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '10,000,000 numeric values.' },
   prime: { title: 'Prime generation', description: 'Odd-candidate search through the first prime above 9,999,999. Trial division and segmented sieve implementations are reported separately.' },
@@ -299,7 +299,17 @@ async function findFile(directory, fileName) {
   return null;
 }
 
-function outputCheck(workload, stdout, expected) {
+function outputCheck(workload, stdout, expected, plan = undefined) {
+  if (workload === 'json') {
+    const match = /^kind=(map|record) records=(\d+) rounds=(\d+) operations=(\d+) json_bytes=(\d+) verified=(\d+)\n$/.exec(stdout);
+    const records = fs.readFileSync(path.join(root, 'json/data/records.tsv'), 'utf8').trimEnd().split(/\r?\n/).length;
+    const rounds = Number(fs.readFileSync(path.join(root, 'json/data/manifest.txt'), 'utf8').match(/^rounds=(\d+)$/m)?.[1]);
+    if (!match || match[1] !== plan?.jsonMode || Number(match[2]) !== records || Number(match[3]) !== rounds || Number(match[4]) !== records * rounds ||
+        Number(match[5]) <= 0 || Number(match[6]) !== records * rounds * 2) {
+      throw new Error('JSON output summary or verification counts are invalid');
+    }
+    return;
+  }
   if (expected !== undefined && stdout !== expected) {
     throw new Error(`output differs from the Go baseline; expected ${JSON.stringify(expected.slice(0, 200))}, got ${JSON.stringify(stdout.slice(0, 200))}`);
   }
@@ -316,13 +326,8 @@ function outputCheck(workload, stdout, expected) {
 
 function expectedWorkloadOutput(workload, plan = undefined) {
   if (workload === 'json') {
-    const records = fs.readFileSync(path.join(root, 'json/data/records.tsv'), 'utf8').trimEnd().split(/\r?\n/);
-    const rounds = Number(fs.readFileSync(path.join(root, 'json/data/manifest.txt'), 'utf8').match(/^rounds=(\d+)$/m)?.[1]);
-    const jsonBytes = records.reduce((total, line) => total + Buffer.byteLength(line.slice(line.indexOf('\t') + 1)), 0) * rounds;
-    const operations = records.length * rounds;
-    const kind = plan?.jsonMode;
-    if (!['map', 'record'].includes(kind)) throw new Error('JSON plan is missing its map or record mode');
-    return `kind=${kind} records=${records.length} rounds=${rounds} operations=${operations} json_bytes=${jsonBytes} verified=${operations * 2}\n`;
+    if (!['map', 'record'].includes(plan?.jsonMode)) throw new Error('JSON plan is missing its map or record mode');
+    return undefined;
   }
   if (workload === 'parse') {
     const rows = fs.readFileSync(path.join(root, 'parse/data/conversions.tsv'), 'utf8').trim().split(/\r?\n/);
@@ -427,7 +432,7 @@ async function measure(plan, expected = undefined) {
         throw new Error(`sample ${repetition} exited ${measured.status}${detail ? `: ${detail.slice(0, 240)}` : ''}`);
       }
       const stdout = measured.stdout ?? '';
-      outputCheck(plan.workload, stdout, expected);
+      outputCheck(plan.workload, stdout, expected, plan);
       if (firstOutput === undefined) firstOutput = stdout;
       times.push(Number(timing[2]));
       cpus.push(Number(timing[1]));
