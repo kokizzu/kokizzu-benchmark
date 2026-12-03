@@ -62,6 +62,8 @@ const allowed = [
   'json/json.dart',
   'json/json.rb',
   'json/serialize.py',
+  'json/json.cr',
+  'json/json.php',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',

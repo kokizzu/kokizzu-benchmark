@@ -153,8 +153,10 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | C++ / GCC · JSON dynamic map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.472 | 2.520 (2.480–2.540) | 2.500 (2.460–2.510) | 22.34 (22.09–22.62) | 71 |
 | JavaScript / Bun · JSON dynamic map | 1.0.6 |  | 2.960 (2.790–3.180) | 2.930 (2.760–3.160) | 122.92 (121.51–123.07) |  |
+| PHP · JSON dynamic map | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 3.840 (3.840–3.850) | 3.790 (3.790–3.810) | 53.39 (52.68–53.82) |  |
 | Visual Basic · JSON dynamic map | dotnet SDK 11.0.100 | 2.348 | 6.920 (6.890–7.130) | 7.260 (7.180–7.400) | 96.16 (93.79–96.72) | 15 |
 | C# · JSON dynamic map | dotnet SDK 11.0.100 | 2.949 | 7.120 (7.080–7.160) | 7.410 (7.380–7.430) | 97.64 (97.48–98.53) | 17 |
+| Crystal · JSON dynamic map | Crystal 1.22.3 [3462c0774] (2026-11-13) | 14.494 | 8.280 (7.610–9.890) | 12.540 (10.770–13.860) | 58.68 (57.88–58.73) | 1779 |
 | Python / CPython · JSON dynamic map | Python 3.12.3 |  | 10.440 (10.380–10.490) | 10.390 (10.300–10.430) | 29.71 (29.47–30.00) |  |
 | Dart · JSON dynamic map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.732 | 11.630 (11.610–11.650) | 11.510 (11.490–11.550) | 163.17 (162.31–163.87) | 5994 |
 | Python / PyPy · JSON dynamic map | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 12.020 (12.000–12.310) | 11.860 (11.850–12.140) | 118.92 (118.42–119.52) |  |
@@ -172,6 +174,8 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | C# · JSON typed record | dotnet SDK 11.0.100 | 2.357 | 3.800 (3.780–3.940) | 4.170 (4.140–4.270) | 93.50 (90.55–93.74) | 17 |
 | Visual Basic · JSON typed record | dotnet SDK 11.0.100 | 2.222 | 4.000 (3.930–4.110) | 4.360 (4.340–4.530) | 94.95 (94.48–95.23) | 15 |
 | JavaScript / Bun · JSON typed record | 1.0.6 |  | 4.440 (4.400–4.450) | 4.410 (4.370–4.430) | 122.09 (122.06–122.84) |  |
+| PHP · JSON typed record | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 5.230 (5.120–5.460) | 5.180 (5.080–5.380) | 54.13 (53.33–54.76) |  |
+| Crystal · JSON typed record | Crystal 1.22.3 [3462c0774] (2026-11-13) |  | 6.090 (6.060–6.230) | 10.430 (10.050–10.990) | 44.47 (44.23–44.68) | 1780 |
 | Go · JSON typed record | go version go1.26.4 linux/amd64 |  | 6.680 (6.670–6.930) | 8.610 (8.490–8.840) | 47.71 (47.40–47.94) | 2929 |
 | Dart · JSON typed record | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" |  | 11.080 (10.890–11.440) | 10.950 (10.790–11.270) | 162.47 (162.34–163.22) | 5994 |
 | Python / PyPy · JSON typed record | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 11.470 (11.440–11.550) | 11.340 (11.330–11.390) | 108.70 (108.46–111.15) |  |
