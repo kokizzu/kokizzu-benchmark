@@ -327,7 +327,7 @@ const javascriptSupportPaths = [
 const workloadStagePaths = {
   assoc: ['README.md', 'benchmarks/charts/assoc.svg', 'benchmarks/charts/assoc-memory.svg'],
   'num-comb': ['README.md', 'benchmarks/charts/num-comb.svg', 'benchmarks/charts/num-comb-memory.svg'],
-  parse: ['README.md', 'benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg', 'parse/convert.cs', 'parse/convert.vb'],
+  parse: ['README.md', 'benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg', 'parse/convert.cs', 'parse/convert.vb', 'scripts/repo.mjs'],
   bigint: ['README.md', 'benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg', 'parse/bigint.cs', 'parse/bigint.vb'],
 };
 
@@ -412,9 +412,11 @@ if (operation === 'state') {
     git(['add', '-A', '--', ...pathsToStage()]);
     console.log(`Staged ${stagedPaths().length} explicit project paths.`);
   } else {
-    if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing scoped stage with pre-existing staged changes');
     const names = workloadStagePaths[scope];
     if (!names) throw new Error(`Unsupported workload staging scope: ${scope}`);
+    const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+    const unexpectedStaged = stagedBefore.filter((name) => !names.includes(name));
+    if (unexpectedStaged.length) throw new Error(`Refusing scoped stage with unrelated staged changes: ${unexpectedStaged.join(', ')}`);
     const unexpected = names.filter((name) => !allowed.includes(name));
     if (unexpected.length) throw new Error(`Workload stage paths are not allowed: ${unexpected.join(', ')}`);
     git(['add', '-A', '--', ...names]);
@@ -1063,7 +1065,16 @@ if (operation === 'state') {
   if (!names.length) throw new Error('No staged changes to commit');
   git(['diff', '--cached', '--check']);
   if (git(['diff', '--name-only', '--', ...names])) throw new Error('Staged paths still have unstaged edits');
-  git(['commit', '-m', process.argv[3] || 'Refresh comparative language benchmarks']);
+  const inferredMessage = names.includes('parse/convert.cs') || names.includes('parse/convert.vb')
+    ? 'Add C# and Visual Basic conversion benchmarks'
+    : names.includes('parse/bigint.cs') || names.includes('parse/bigint.vb')
+      ? 'Add C# and Visual Basic bigint benchmarks'
+      : names.includes('benchmarks/charts/assoc.svg')
+        ? 'Record C# associative-map benchmark results'
+        : names.includes('benchmarks/charts/num-comb.svg')
+          ? 'Record C# numeric comb-sort benchmark results'
+          : 'Refresh comparative language benchmarks';
+  git(['commit', '-m', process.argv[3] || inferredMessage]);
   console.log(`Committed ${names.length} validated project paths.`);
 } else if (operation === 'fetch') {
   verifyPrimary();
