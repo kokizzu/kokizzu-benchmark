@@ -521,9 +521,9 @@ if (operation === 'state') {
   console.log(`Staged Judy fix paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-report') {
   verifyPrimary();
-  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage benchmark report with pre-existing staged changes');
   const names = [
     'Makefile',
+    'make/repo.mk',
     'README.md',
     'assoc/object.js',
     'benchmarks/charts/assoc.svg',
@@ -538,6 +538,9 @@ if (operation === 'state') {
     'scripts/benchmark-verify.mjs',
     'scripts/repo.mjs',
   ];
+  const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = stagedBefore.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage benchmark report with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
   const unexpected = names.filter((name) => !allowed.includes(name));
   if (unexpected.length) throw new Error(`Report stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);

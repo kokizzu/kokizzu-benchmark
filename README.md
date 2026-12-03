@@ -16,7 +16,7 @@ For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
 
-Measured 2026-12-03 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process 3 times, with a 60-second limit per sample; samples that exceed it are listed as not measured. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
+Measured 2026-12-03 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process 3 times, with a 60-second limit per sample; samples that exceed it are listed under Failures. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate linear runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
 
 The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal are installed from upstream checksum-verified archives under the user account without sudo, with command links in `~/go/bin`. Goose used the local v2026.4 compiler. Goose JIT rows use `goose --jit` with TinyCC, so their measured time and peak RAM include compiler startup, compilation, and execution. Processes were capped at 32 GiB of virtual address space (256 GiB for Deno's V8 heap cage) and runs were sequential; Deno uses an 8 GiB V8 old-space limit and a checked 32 GiB peak-RSS ceiling.
 
@@ -67,11 +67,11 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Ruby · hash map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 62.090 (60.580–62.270) | 58.880 (57.550–59.250) | 2896.94 (2896.66–2897.47) |  |
 
 <details>
-<summary>Not measured (3)</summary>
+<summary>Failures (3)</summary>
 
 - JavaScript / Deno · object map: error: Uncaught (in promise) RangeError: Too many properties to enumerate
 - JavaScript / Bun · object map: previous run exceeded the 10-minute limit; not retried under the 60-second sample cap
-- JavaScript / Node.js · object map: exceeded the 60-second sample limit; not measured
+- JavaScript / Node.js · object map: exceeded the 60-second sample limit
 
 </details>
 
@@ -346,9 +346,9 @@ Odd-candidate search through the first prime above 24,999,999. Trial division an
 
 
 <details>
-<summary>Not measured (1)</summary>
+<summary>Failures (1)</summary>
 
-- Python / CPython · prime: exceeded the 60-second sample limit; not measured
+- Python / CPython · prime: exceeded the 60-second sample limit
 
 </details>
 
@@ -433,11 +433,11 @@ Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 item
 
 
 <details>
-<summary>Not measured (3)</summary>
+<summary>Failures (3)</summary>
 
-- V · bubble sort (N=200,000): exceeded the 60-second sample limit; not measured
-- V · selection sort (N=200,000): exceeded the 60-second sample limit; not measured
-- Goose · JIT · bubble sort (N=200,000): exceeded the 60-second sample limit; not measured
+- V · bubble sort (N=200,000): exceeded the 60-second sample limit
+- V · selection sort (N=200,000): exceeded the 60-second sample limit
+- Goose · JIT · bubble sort (N=200,000): exceeded the 60-second sample limit
 
 </details>
 

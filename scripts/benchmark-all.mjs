@@ -624,7 +624,7 @@ async function measure(plan, expected = undefined) {
       recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: 'pinned Go module not cached; offline mode blocked the download' });
       process.stdout.write(`  SKIPPED: pinned Go module is not cached; no download attempted\n`);
     } else if (/Command exited with non-zero status 124|ETIMEDOUT/.test(detail)) {
-      const reason = `exceeded the ${sampleTimeoutMs / 1000}-second sample limit; not measured`;
+      const reason = `exceeded the ${sampleTimeoutMs / 1000}-second sample limit`;
       recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason });
       process.stdout.write(`  SKIPPED: ${reason}\n`);
     } else {
@@ -971,11 +971,12 @@ function appendRowsTable(lines, rows) {
 function appendFailures(lines, workload) {
   const workloadFailures = [...failed.filter((item) => item.workload === workload), ...skipped.filter((item) => item.workload === workload)];
   if (workloadFailures.length) {
-    lines.push('', '<details>', `<summary>Not measured (${workloadFailures.length})</summary>`, '');
+    lines.push('', '<details>', `<summary>Failures (${workloadFailures.length})</summary>`, '');
     for (const item of workloadFailures) {
       const reason = item.reason
         .replaceAll(`file://${root}/`, 'file://<repo>/')
         .replaceAll(`${root}/`, '<repo>/')
+        .replace(/;\s*not measured$/i, '')
         .trimEnd();
       lines.push(`- ${item.implementation}: ${reason}`);
     }
@@ -1183,10 +1184,10 @@ function updateReadme(date) {
   const section = [
     '## Comparative language benchmarks',
     '',
-     `Measured ${date} on ${hostCpu}. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process ${repetitions} times, with a 60-second limit per sample; samples that exceed it are listed as not measured. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
+      `Measured ${date} on ${hostCpu}. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process ${repetitions} times, with a 60-second limit per sample; samples that exceed it are listed under Failures. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate linear runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
     '',
     `The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in \`assoc/go.mod\` through the official Go module proxy with checksum database verification, then verified offline against \`assoc/go.sum\`; subsequent Go builds ran with module downloads disabled. ${optionalToolchainNote} Goose used the local v2026.4 compiler. Goose JIT rows use \`goose --jit\` with TinyCC, so their measured time and peak RAM include compiler startup, compilation, and execution. Processes were capped at 32 GiB of virtual address space (256 GiB for Deno's V8 heap cage) and runs were sequential; Deno uses an 8 GiB V8 old-space limit and a checked 32 GiB peak-RSS ceiling.`,
-    ...(missingToolchains.length ? ['', `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Not measured” where present.`] : []),
+    ...(missingToolchains.length ? ['', `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Failures” where present.`] : []),
     '',
     ...Object.keys(workloadInfo).flatMap((workload, index) => [tableFor(workload, date), ...(index < Object.keys(workloadInfo).length - 1 ? [''] : [])]),
     '',
