@@ -283,6 +283,10 @@ function collectSources(workload) {
 function resultLabel(plan) {
   if (plan.label) return normalizeResultLabel(plan.workload, plan.label);
   const sourceStem = path.basename(plan.relativePath, path.extname(plan.relativePath));
+  if (plan.workload === 'prime') {
+    const variant = ['prime-segmented', 'prime_segmented'].includes(sourceStem) ? 'prime (segmented sieve)' : 'prime';
+    return `${plan.suffix} · ${variant}`;
+  }
   if (plan.sourcePath.endsWith('.goose')) {
     const gooseLabels = { parse: 'convert', bigint: 'bigint', 'num-comb': 'comb sort', 'str-comb': 'scomb' };
     return normalizeResultLabel(plan.workload, `Goose · ${gooseLabels[plan.workload] ?? workloadInfo[plan.workload]?.title ?? plan.workload}`);
@@ -293,6 +297,10 @@ function resultLabel(plan) {
 }
 
 function normalizeResultLabel(workload, label) {
+  if (workload === 'prime') {
+    if (label.endsWith(' · prime (trial division)')) return `${label.slice(0, -'prime (trial division)'.length)}prime`;
+    if (label.endsWith(' · Prime generation (segmented sieve)')) return `${label.slice(0, -'Prime generation (segmented sieve)'.length)}prime (segmented sieve)`;
+  }
   if (!label.startsWith('Goose')) return label;
   const replacements = {
     parse: { 'Integer and floating-point conversion': 'convert', 'integer and floating-point conversion': 'convert' },
@@ -326,6 +334,47 @@ function chartLabel(row) {
     if (label.endsWith(suffix)) return label.slice(0, -suffix.length);
   }
   return label;
+}
+
+function tableLabel(row) {
+  return chartLabel(row);
+}
+
+function restoreTableLabel(workload, label, sectionGroup) {
+  const append = (suffix) => label.endsWith(suffix) ? label : `${label}${suffix}`;
+  if (workload === 'assoc' || workload === 'assoc-small') {
+    const small = workload === 'assoc-small' ? ' (small)' : '';
+    if (label === 'Goose') return `Goose · Associative map${small}`;
+    if (label === 'Goose · JIT') return `Goose · JIT · Associative map${small}`;
+    if (workload === 'assoc-small' && label.startsWith('Goose · ')) return append(' (small)');
+    return label;
+  }
+  if (workload === 'sort') {
+    const count = sectionGroup.match(/^N=(.+)$/)?.[1];
+    return count ? append(` (N=${count})`) : label;
+  }
+  if (workload === 'json') {
+    const suffix = sectionGroup === 'Dynamic map' ? ' · JSON dynamic map' : sectionGroup === 'Typed record' ? ' · JSON typed record' : '';
+    return suffix ? append(suffix) : label;
+  }
+  if (workload === 'prime') {
+    if (sectionGroup === 'Segmented sieve') {
+      const normalized = normalizeResultLabel(workload, label);
+      return normalized.endsWith(' · prime (segmented sieve)') ? normalized : `${normalized} · prime (segmented sieve)`;
+    }
+    if (sectionGroup === 'Trial division') {
+      const normalized = normalizeResultLabel(workload, label);
+      return normalized.endsWith(' · prime') ? normalized : `${normalized} · prime`;
+    }
+    return label;
+  }
+  const suffix = {
+    parse: ' · convert',
+    bigint: ' · bigint',
+    'num-comb': ' · comb sort',
+    'str-comb': ' · scomb',
+  }[workload];
+  return suffix ? append(suffix) : label;
 }
 
 function readSortInput(sourcePath) {
@@ -864,7 +913,7 @@ function appendRowsTable(lines, rows) {
   for (const row of rows) {
     const compileTime = row.compileSeconds === null ? '' : row.compileSeconds.toFixed(3);
     const size = row.binaryKiB === null ? '' : Math.ceil(row.binaryKiB);
-    lines.push(`| ${row.label} | ${row.compiler.replaceAll('|', '\\|')} | ${compileTime} | ${formatRange(row.duration)} | ${formatRange(row.cpu)} | ${formatRange(row.memoryMiB, 2)} | ${size} |`);
+    lines.push(`| ${tableLabel(row)} | ${row.compiler.replaceAll('|', '\\|')} | ${compileTime} | ${formatRange(row.duration)} | ${formatRange(row.cpu)} | ${formatRange(row.memoryMiB, 2)} | ${size} |`);
   }
 }
 
@@ -966,7 +1015,12 @@ function readPreviousResults() {
     if (start < 0) continue;
     const next = readme.indexOf('\n### ', start + heading.length);
     const section = readme.slice(start, next < 0 ? readme.length : next);
+    let sectionGroup = '';
     for (const line of section.split(/\r?\n/)) {
+      if (line.startsWith('#### ')) {
+        sectionGroup = line.slice('#### '.length).trim();
+        continue;
+      }
       if (!line.startsWith('| ') || line.startsWith('| Implementation') || line.startsWith('| ---')) continue;
       const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
       if (cells.length !== 6 && cells.length !== 7) continue;
@@ -982,7 +1036,7 @@ function readPreviousResults() {
       if (!duration || !cpu || !memoryMiB) continue;
       const binary = cells[5 + offset].match(/^([\d.]+)/);
       const result = {
-        workload, label: normalizeResultLabel(workload, cells[0]), compiler: cells[1], compileSeconds: Number.isFinite(compileSeconds) ? compileSeconds : null,
+        workload, label: normalizeResultLabel(workload, restoreTableLabel(workload, cells[0], sectionGroup)), compiler: cells[1], compileSeconds: Number.isFinite(compileSeconds) ? compileSeconds : null,
         duration, cpu, memoryMiB,
         binaryKiB: binary ? Math.ceil(Number(binary[1])) : null,
         source: 'README benchmark result',
