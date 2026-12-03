@@ -1,0 +1,6 @@
+algorithm=gotro S.XXH3 / github.com/zeebo/xxh3 v1.1.0 HashString(decimal(previous))
+start=1
+records=10000
+rounds=100
+fields=bool,int32,float32,float64,int64,string,null,object,arrays
+sha256_records=7c0b3e6ce7b0a095b633fa4f792cf204886a696afb019a17cd44e191a4d1643d

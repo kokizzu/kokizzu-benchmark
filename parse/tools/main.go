@@ -19,6 +19,11 @@ const (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "json" {
+		generateJSONInputs()
+		return
+	}
+
 	root := filepath.Clean("..")
 	dataDir := filepath.Join(root, "data")
 	if err := os.MkdirAll(dataDir, 0o755); err != nil {

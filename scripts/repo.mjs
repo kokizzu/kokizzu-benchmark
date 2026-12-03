@@ -9,6 +9,7 @@ const allowed = [
   'Makefile',
   'README.md',
   'make/benchmark-parse.mk',
+  'make/benchmark-json.mk',
   'make/benchmark.mk',
   'make/benchmark-utilities.mk',
   'make/goose.mk',
@@ -51,9 +52,13 @@ const allowed = [
   'parse/data/bigint.tsv',
   'parse/data/conversions.tsv',
   'parse/data/manifest.txt',
+  'json/data/manifest.txt',
+  'json/data/records.tsv',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',
+  'parse/tools/json_inputs.go',
+  'scripts/json-inputs.mjs',
   'assoc/assoc.goose',
   'assoc/assoc-hat-trie.goose',
   'assoc/assoc-cedar-trie.goose',
@@ -338,6 +343,24 @@ if (operation === 'state') {
   verifyPrimary();
   git(['add', '-A', '--', ...pathsToStage()]);
   console.log(`Staged ${stagedPaths().length} explicit project paths.`);
+} else if (operation === 'stage-json-fixtures') {
+  verifyPrimary();
+  const names = ['Makefile', 'make/benchmark-json.mk', 'make/repo.mk', 'parse/tools/main.go', 'parse/tools/json_inputs.go', 'scripts/json-inputs.mjs', 'json/data/manifest.txt', 'json/data/records.tsv', 'scripts/repo.mjs'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage JSON fixtures with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`JSON fixture stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged JSON fixture paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-json') {
+  verifyPrimary();
+  const names = allowed.filter((name) => name.startsWith('json/') || ['Makefile', 'README.md', 'make/benchmark-json.mk', 'make/repo.mk', 'parse/tools/main.go', 'parse/tools/json_inputs.go', 'scripts/benchmark-all.mjs', 'scripts/benchmark-verify.mjs', 'scripts/json-inputs.mjs', 'scripts/repo.mjs'].includes(name));
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage JSON benchmark with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged JSON benchmark paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-parse') {
   verifyPrimary();
   if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage parse benchmarks with pre-existing staged changes');
@@ -801,7 +824,11 @@ if (operation === 'state') {
   const unstaged = git(['diff', '--name-only', '--', ...names]);
   if (unstaged) throw new Error(`Staged paths still have unstaged edits: ${unstaged}`);
   console.log(git(['diff', '--cached', '--stat']));
-  console.log(git(['diff', '--cached', '--']));
+  const reviewPaths = names.filter((name) => name !== 'json/data/records.tsv');
+  if (reviewPaths.length) console.log(git(['diff', '--cached', '--', ...reviewPaths]));
+  if (names.includes('json/data/records.tsv')) {
+    console.log('Omitted json/data/records.tsv from the printed diff; make json-inputs verifies its 10,000 rows and SHA-256.');
+  }
   console.log(`staged paths (${names.length}):\n${names.join('\n')}`);
 } else if (operation === 'review-worktree') {
   verifyPrimary();
