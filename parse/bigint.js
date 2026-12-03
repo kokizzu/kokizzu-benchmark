@@ -1,8 +1,8 @@
-const fs = require('node:fs');
+import { readFileSync } from 'node:fs';
 const COUNT = 1000;
 const BATCHES = 16;
 const MOD = 1000000007n;
-const rows = fs.readFileSync('data/bigint.tsv', 'utf8').trim().split(/\r?\n/);
+const rows = readFileSync('data/bigint.tsv', 'utf8').trim().split(/\r?\n/);
 if (rows.length !== COUNT) throw new Error('wrong bigint input size');
 const pairs = rows.map((line) => {
   const fields = line.split('\t');

@@ -14,7 +14,7 @@ const limitCommand = '/usr/bin/prlimit';
 const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
 const versionCommands = {
   gcc: ['--version'], 'g++': ['--version'], go: ['version'], javac: ['-version'], java: ['--version'],
-  bun: ['--version'], node: ['--version'], pypy: ['--version'], python3: ['--version'], luajit: ['-v'], ruby: ['--version'],
+  bun: ['--version'], node: ['--version'], deno: ['--version'], pypy: ['--version'], python3: ['--version'], luajit: ['-v'], ruby: ['--version'],
   php: ['--version'], julia: ['--version'], v: ['-version'], nim: ['--version'], crystal: ['--version'],
   dart: ['--version'], tcc: ['--version'], rustc: ['--version'], cargo: ['--version'], dotnet: ['--version'], zig: ['version'],
 };
@@ -107,7 +107,7 @@ function installVersions() {
 }
 
 function commandResult(command, args, cwd, extra = {}) {
-  const result = spawnSync(limitCommand, [`--as=${addressSpaceLimitBytes}`, '--', command, ...args], {
+  const result = spawnSync(limitCommand, [`--as=${addressSpaceLimitBytes}`, '--core=0', '--', command, ...args], {
     cwd,
     env: offlineEnv,
     encoding: 'utf8',
@@ -205,8 +205,18 @@ function buildPlans(workload, sourcePath, relativePath) {
     if (!mainClass) return [{ workload, relativePath, display, unavailable: 'no Java main class found' }];
     add({ suffix: 'Java', command: 'javac', compileArgs: ['-d', classDir, sourcePath], runCommand: 'java', runArgs: ['-Xms64m', '-Xmx16g', '-cp', classDir, mainClass], classDir, cwd: directory });
   } else if (extension === '.js') {
-    const runtime = installed.get('bun') ? 'bun' : 'node';
-    add({ suffix: `JavaScript / ${runtime === 'bun' ? 'Bun' : 'Node.js'}`, command: runtime, runCommand: runtime, runArgs: [sourcePath], cwd: directory });
+    const runtimes = [
+      { command: 'bun', suffix: 'JavaScript / Bun', runArgs: [sourcePath] },
+      { command: 'node', suffix: 'JavaScript / Node.js', runArgs: [sourcePath] },
+      {
+        command: 'deno', suffix: 'JavaScript / Deno',
+        runArgs: ['run', '--quiet', '--v8-flags=--max-old-space-size=8192', `--allow-read=${path.resolve(directory)}`, sourcePath],
+        addressSpaceLimitBytes: 256 * 1024 ** 3,
+      },
+    ];
+    for (const runtime of runtimes) {
+      if (installed.get(runtime.command)) add({ suffix: runtime.suffix, command: runtime.command, runCommand: runtime.command, runArgs: runtime.runArgs, cwd: directory, addressSpaceLimitBytes: runtime.addressSpaceLimitBytes });
+    }
   } else if (extension === '.lua') {
     add({ suffix: 'Lua / LuaJIT', command: 'luajit', runCommand: 'luajit', runArgs: [sourcePath], cwd: directory });
   } else if (extension === '.py') {
@@ -488,7 +498,8 @@ async function measure(plan, expected = undefined) {
     recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: safetyReason });
     return null;
   }
-  process.stdout.write(`Running ${plan.workload}: ${resultLabel(plan)}\n`);
+    const addressSpaceGiB = (plan.addressSpaceLimitBytes ?? addressSpaceLimitBytes) / 1024 ** 3;
+    process.stdout.write(`Running ${plan.workload}: ${resultLabel(plan)} (address-space limit ${addressSpaceGiB} GiB)\n`);
   try {
     if (plan.classDir) fs.mkdirSync(plan.classDir, { recursive: true });
     let compileSeconds = null;
@@ -528,7 +539,7 @@ async function measure(plan, expected = undefined) {
     let firstOutput;
     for (let repetition = 1; repetition <= repetitions; repetition += 1) {
       const measured = spawnSync(limitCommand, [
-        `--as=${addressSpaceLimitBytes}`, '--',
+        `--as=${plan.addressSpaceLimitBytes ?? addressSpaceLimitBytes}`, '--core=0', '--',
         '/usr/bin/time', '-f', 'CPU: %Us\tReal: %es\tRAM: %MKB',
         '/usr/bin/timeout', '--signal=TERM', '--kill-after=5s', `${sampleTimeoutMs / 1000}s`,
         plan.runCommand, ...plan.runArgs,
@@ -548,10 +559,12 @@ async function measure(plan, expected = undefined) {
       }
       const stdout = measured.stdout ?? '';
       outputCheck(plan.workload, stdout, expected, plan);
+      const peakMemoryMiB = Number(timing[3]) / 1024;
+      if (peakMemoryMiB > 32 * 1024) throw new Error(`peak RSS ${peakMemoryMiB.toFixed(2)} MiB exceeded the 32 GiB memory ceiling`);
       if (firstOutput === undefined) firstOutput = stdout;
       times.push(Number(timing[2]));
       cpus.push(Number(timing[1]));
-      memories.push(Number(timing[3]) / 1024);
+      memories.push(peakMemoryMiB);
     }
     const duration = summarize(times);
     if (duration.median < 0.005) {
@@ -1128,7 +1141,7 @@ function updateReadme(date) {
     '',
      `Measured ${date} on ${hostCpu}. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process ${repetitions} times, with a 60-second limit per sample; samples that exceed it are listed as not measured. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate logarithmic runtime and median peak-RSS charts. \`/usr/bin/time\` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.`,
     '',
-     `The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in \`assoc/go.mod\` through the official Go module proxy with checksum database verification, then verified offline against \`assoc/go.sum\`; subsequent Go builds ran with module downloads disabled. ${optionalToolchainNote} Goose used the local v2026.4 compiler. Goose JIT rows use \`goose --jit\` with TinyCC, so their measured time and peak RAM include compiler startup, compilation, and execution. Every compile and benchmark process was capped at 32 GiB of virtual address space; runs were sequential.`,
+    `The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in \`assoc/go.mod\` through the official Go module proxy with checksum database verification, then verified offline against \`assoc/go.sum\`; subsequent Go builds ran with module downloads disabled. ${optionalToolchainNote} Goose used the local v2026.4 compiler. Goose JIT rows use \`goose --jit\` with TinyCC, so their measured time and peak RAM include compiler startup, compilation, and execution. Processes were capped at 32 GiB of virtual address space (256 GiB for Deno's V8 heap cage) and runs were sequential; Deno uses an 8 GiB V8 old-space limit and a checked 32 GiB peak-RSS ceiling.`,
     ...(missingToolchains.length ? ['', `Toolchains unavailable on this machine: ${missingToolchains.join(', ')}. Their checked-in source variants are listed under “Not measured” where present.`] : []),
     '',
     ...Object.keys(workloadInfo).flatMap((workload, index) => [tableFor(workload, date), ...(index < Object.keys(workloadInfo).length - 1 ? [''] : [])]),
@@ -1150,8 +1163,8 @@ async function main() {
   installVersions();
   const mode = process.argv[2] ?? 'all';
   const requestedWorkload = process.argv[3] ?? '';
-  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh', 'workload-refresh-variant'];
-  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-zig WORKLOAD=<workload> | make benchmark-render');
+  const selectiveModes = ['v', 'v-refresh', 'toolchains', 'zig', 'javascript', 'goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'timsort', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant', 'workload', 'workload-refresh', 'workload-refresh-variant'];
+  if (!['all', 'goose', 'prime', 'prime-missing', 'assoc', ...selectiveModes, 'render'].includes(mode)) throw new Error('Usage: make benchmark-all | make benchmark-goose-jit WORKLOAD=<workload> | make benchmark-javascript-<workload> | make benchmark-parse | make benchmark-bigint | make benchmark-v WORKLOAD=<workload> | make benchmark-zig WORKLOAD=<workload> | make benchmark-render');
   if (selectiveModes.includes(mode) && !requestedWorkload) throw new Error(`${mode} requires WORKLOAD=<one workload>; run one workload at a time`);
   if (requestedWorkload && !Object.hasOwn(workloadInfo, requestedWorkload)) throw new Error(`unknown workload: ${requestedWorkload}`);
   if (mode === 'goose-hat-trie' && !['assoc', 'assoc-small'].includes(requestedWorkload)) throw new Error('Goose HAT-trie supports WORKLOAD=assoc or WORKLOAD=assoc-small');
@@ -1201,6 +1214,8 @@ async function main() {
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && plan.command === 'zig' && !alreadyRecorded(plan))
   : mode === 'v' || mode === 'v-refresh' || mode === 'toolchains'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'v' || mode === 'v-refresh' ? plan.command === 'v' : requestedToolchains.has(plan.command)) && (mode === 'v-refresh' || !alreadyRecorded(plan)))
+  : mode === 'javascript'
+    ? mainPlans().filter((plan) => plan.workload === requestedWorkload && ['node', 'deno'].includes(plan.command) && !alreadyRecorded(plan))
   : mode === 'workload' || mode === 'workload-refresh'
     ? mainPlans().filter((plan) => plan.workload === requestedWorkload && (mode === 'workload-refresh' || !alreadyRecorded(plan)))
   : mode === 'workload-refresh-variant'
@@ -1315,7 +1330,7 @@ async function main() {
   }
   process.stdout.write(mode === 'render'
     ? 'Rendering tables and charts from existing measurements; no implementations will run.\n'
-    : `Starting ${allPlans.length} local implementation plans${scopedWorkload ? ` for ${scopedWorkload}` : ''}; ${repetitions} timed runs each; 32 GiB address-space ceiling per process. Go module downloads are disabled.\n`);
+    : `Starting ${allPlans.length} local implementation plans${scopedWorkload ? ` for ${scopedWorkload}` : ''}; ${repetitions} timed runs each; 32 GiB memory ceiling (Deno V8 old space capped at 8 GiB). Go module downloads are disabled.\n`);
   if (!goosePath && ['goose-jit', 'goose-hat-trie', 'goose-cedar-trie', 'goose-swiss', 'goose-haxmap', 'goose-judy', 'goose-assoc-small', 'goose-sort', 'goose-prime', 'prime-variants'].includes(mode) ||
       (!goosePath && mode === 'timsort' && (!requestedVariant || requestedVariant === 'goose'))) {
     throw new Error('The verified Goose v2026.4 compiler is required for this requested benchmark');
@@ -1343,7 +1358,7 @@ async function main() {
     const expected = needsAssocBaseline ? baselineOutput.get(plan.workload) : expectedWorkloadOutput(plan.workload, plan);
     await measure(plan, expected);
   }
-  if (selectiveModes.includes(mode) && !['v-refresh', 'goose-jit', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant'].includes(mode)) {
+  if (selectiveModes.includes(mode) && !['v-refresh', 'javascript', 'goose-jit', 'goose-prime', 'prime-variants', 'repair-workload', 'repair-variant'].includes(mode)) {
     const knownPlans = mainPlans();
     if (goosePath) knownPlans.push(...goosePlans(goosePath));
     compileMissingForWorkload(requestedWorkload, knownPlans);

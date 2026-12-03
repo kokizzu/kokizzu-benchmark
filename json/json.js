@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { Buffer } from 'node:buffer';
 
 const recordCount = 10_000;
 const rounds = 100;
-const mode = process.argv[2];
+const mode = globalThis.Deno?.args?.[0] ?? process.argv[2];
 if (mode !== 'map' && mode !== 'record') throw new Error('expected map or record mode');
 
 class NestedRecord {

@@ -13,7 +13,8 @@ for (let candidate = 5; candidate * candidate <= ceiling; candidate += 2) {
 const composite = new Uint8Array(segmentOdds);
 let segmentLow = 3;
 let primeCount = 0;
-while (true) {
+let finished = false;
+while (!finished) {
   const segmentHigh = Math.min(segmentLow + (segmentOdds - 1) * 2, ceiling);
   const candidateCount = (segmentHigh - segmentLow) / 2 + 1;
   composite.fill(0, 0, candidateCount);
@@ -30,8 +31,9 @@ while (true) {
       const prime = segmentLow + index * 2;
       primeCount++;
       if (primeCount % 100000 === 0) console.log(prime);
-      if (prime > target) process.exit(0);
+      if (prime > target) { finished = true; break; }
     }
   }
+  if (finished) break;
   segmentLow = segmentHigh + 2;
 }

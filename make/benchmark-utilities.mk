@@ -16,6 +16,31 @@ benchmark-dotnet-verify:
 benchmark-render:
 	bun scripts/benchmark-all.mjs render $(WORKLOAD)
 
+.PHONY: benchmark-javascript-assoc benchmark-javascript-assoc-small benchmark-javascript-bigint benchmark-javascript-json benchmark-javascript-num-comb benchmark-javascript-parse benchmark-javascript-prime benchmark-javascript-str-comb
+benchmark-javascript-assoc:
+	bun scripts/benchmark-all.mjs javascript assoc
+
+benchmark-javascript-assoc-small:
+	bun scripts/benchmark-all.mjs javascript assoc-small
+
+benchmark-javascript-bigint:
+	bun scripts/benchmark-all.mjs javascript bigint
+
+benchmark-javascript-json:
+	bun scripts/benchmark-all.mjs javascript json
+
+benchmark-javascript-num-comb:
+	bun scripts/benchmark-all.mjs javascript num-comb
+
+benchmark-javascript-parse:
+	bun scripts/benchmark-all.mjs javascript parse
+
+benchmark-javascript-prime:
+	bun scripts/benchmark-all.mjs javascript prime
+
+benchmark-javascript-str-comb:
+	bun scripts/benchmark-all.mjs javascript str-comb
+
 .PHONY: benchmark-render-prime
 benchmark-render-prime:
 	bun scripts/benchmark-all.mjs render prime

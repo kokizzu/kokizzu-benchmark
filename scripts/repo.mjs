@@ -866,6 +866,40 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Chart label stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged chart label paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-javascript-support') {
+  verifyPrimary();
+  const names = [
+    'make/benchmark-utilities.mk', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
+    'parse/convert.js', 'parse/bigint.js', 'prime/prime.js', 'prime/prime-segmented.js', 'json/json.js',
+    'README.md', 'benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg',
+  ];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage JavaScript runtime support with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`JavaScript runtime stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged JavaScript runtime paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-javascript-results') {
+  verifyPrimary();
+  if (git(['diff', '--cached', '--name-only'])) throw new Error('Refusing to stage JavaScript results with pre-existing staged changes');
+  const workload = process.argv[3] ?? '';
+  const chartNames = {
+    assoc: ['benchmarks/charts/assoc.svg', 'benchmarks/charts/assoc-memory.svg'],
+    'assoc-small': ['benchmarks/charts/assoc-small.svg', 'benchmarks/charts/assoc-small-memory.svg'],
+    bigint: ['benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg'],
+    json: ['benchmarks/charts/json-map.svg', 'benchmarks/charts/json-map-memory.svg', 'benchmarks/charts/json-record.svg', 'benchmarks/charts/json-record-memory.svg'],
+    'num-comb': ['benchmarks/charts/num-comb.svg', 'benchmarks/charts/num-comb-memory.svg'],
+    parse: ['benchmarks/charts/parse.svg', 'benchmarks/charts/parse-memory.svg'],
+    prime: ['benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg'],
+    'str-comb': ['benchmarks/charts/str-comb.svg', 'benchmarks/charts/str-comb-memory.svg'],
+  };
+  if (!Object.hasOwn(chartNames, workload)) throw new Error(`unsupported JavaScript benchmark workload: ${workload}`);
+  const names = ['README.md', ...chartNames[workload]];
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`JavaScript result paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Node.js and Deno ${workload} result paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'plan-goose-moves') {
   await planGooseMoves();
 } else if (operation === 'move-goose') {

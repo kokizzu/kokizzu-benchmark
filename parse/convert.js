@@ -32,4 +32,4 @@ for (let i = 0; i < rows.length; i++) {
   sumf32 += Math.floor(pf32 * 100000 + 0.5); sumf64 += Math.floor(pf64 * 100000 + 0.5);
 }
 }
-process.stdout.write(`i32_chars=${chars32} i32_sum=${sum32} i64_chars=${chars64} i64_sum=${sum64} f32_chars=${charsf32} f32_scaled_sum=${sumf32} f64_chars=${charsf64} f64_scaled_sum=${sumf64}\n`);
+console.log(`i32_chars=${chars32} i32_sum=${sum32} i64_chars=${chars64} i64_sum=${sum64} f32_chars=${charsf32} f32_scaled_sum=${sumf32} f64_chars=${charsf64} f64_scaled_sum=${sumf64}`);
