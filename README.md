@@ -97,7 +97,9 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Goose · JIT · Swiss table | Goose v2026.4 --jit (TinyCC) |  | 1.310 (1.300–1.330) | 1.220 (1.190–1.220) | 150.21 (148.96–150.62) |  |
 | Go · built-in map | go version go1.26.4 linux/amd64 | 1.529 | 1.340 (1.270–1.390) | 1.640 (1.540–1.880) | 193.93 (191.51–197.45) | 2349 |
 | Goose · Cedar trie | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.282 | 1.480 (1.450–1.740) | 1.270 (1.240–1.490) | 344.83 (343.33–345.83) | 82 |
+| JavaScript / Deno · object map | deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) |  | 1.720 (1.710–1.740) | 1.560 (1.550–1.580) | 276.86 (276.17–278.91) |  |
 | Goose · JIT · HAT-trie | Goose v2026.4 --jit (TinyCC) |  | 1.940 (1.940–1.970) | 1.890 (1.880–1.920) | 66.25 (65.64–66.27) |  |
+| JavaScript / Node.js · object map | v24.18.0 |  | 1.940 (1.900–2.070) | 1.780 (1.750–1.870) | 311.56 (311.37–312.07) |  |
 | C / GCC · uthash | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.120 | 1.980 (1.920–2.060) | 1.800 (1.720–1.870) | 280.38 (280.29–280.64) | 17 |
 | Julia · dict | julia version 1.13.4 |  | 2.000 (1.990–2.060) | 2.910 (2.890–2.940) | 495.35 (493.98–497.08) |  |
 | Goose · haxmap | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.217 | 2.170 (2.160–2.340) | 2.090 (2.070–2.240) | 103.08 (102.08–103.08) | 82 |
