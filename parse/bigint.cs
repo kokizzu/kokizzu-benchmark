@@ -5,8 +5,9 @@ using System.Numerics;
 
 internal static class BigIntegerBench
 {
-    private const int Count = 1_000;
-    private const int Batches = 16;
+    private const int Count = 496;
+    private static readonly int[] Widths = { 128, 256, 512, 1024, 2048 };
+    private static readonly int[] PairCounts = { 256, 128, 64, 32, 16 };
     private static readonly BigInteger Modulus = new(1_000_000_007);
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
@@ -25,21 +26,23 @@ internal static class BigIntegerBench
             if (right[i].IsZero) throw new InvalidDataException("division by zero input");
         }
 
-        var sums = new BigInteger[4];
-        for (var batch = 0; batch < Batches; batch++)
+        var sums = new BigInteger[5, 4];
+        var offset = 0;
+        for (var group = 0; group < Widths.Length; group++)
         {
-            Array.Clear(sums);
-            for (var i = 0; i < Count; i++)
+            for (var i = offset; i < offset + PairCounts[group]; i++)
             {
-                sums[0] = (sums[0] + (left[i] + right[i]) % Modulus) % Modulus;
-                sums[1] = (sums[1] + (left[i] * right[i]) % Modulus) % Modulus;
-                sums[2] = (sums[2] + (left[i] / right[i]) % Modulus) % Modulus;
-                sums[3] = (sums[3] + (left[i] % right[i]) % Modulus) % Modulus;
+                sums[group, 0] = (sums[group, 0] + (left[i] + right[i]) % Modulus) % Modulus;
+                sums[group, 1] = (sums[group, 1] + (left[i] * right[i]) % Modulus) % Modulus;
+                sums[group, 2] = (sums[group, 2] + (left[i] / right[i]) % Modulus) % Modulus;
+                sums[group, 3] = (sums[group, 3] + (left[i] % right[i]) % Modulus) % Modulus;
             }
+            offset += PairCounts[group];
         }
 
-        Console.WriteLine(FormattableString.Invariant(
-            $"add={sums[0]} mul={sums[1]} div={sums[2]} rem={sums[3]}"));
+        for (var group = 0; group < Widths.Length; group++)
+            Console.WriteLine(FormattableString.Invariant(
+                $"bits={Widths[group]} add={sums[group, 0]} mul={sums[group, 1]} div={sums[group, 2]} rem={sums[group, 3]}"));
         return 0;
     }
 }

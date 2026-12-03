@@ -541,7 +541,7 @@ if (operation === 'state') {
     'make/repo.mk',
     'make/benchmark-parse.mk',
     'scripts/benchmark-verify.mjs',
-    'parse/bigint.c', 'parse/bigint.cpp', 'parse/bigint.cr', 'parse/bigint.dart',
+    'parse/bigint.c', 'parse/bigint.cpp', 'parse/bigint.cr', 'parse/bigint.cs', 'parse/bigint.dart',
     'parse/bigint.go', 'parse/bigint.goose', 'parse/bigint.java', 'parse/bigint.jl',
     'parse/bigint.js', 'parse/bigint.lua', 'parse/bigint.nim', 'parse/bigint.php',
     'parse/bigint.py', 'parse/bigint.rb', 'parse/bigint.rs', 'parse/bigint.v',
