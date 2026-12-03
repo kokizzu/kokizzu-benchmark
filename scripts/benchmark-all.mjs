@@ -1254,11 +1254,15 @@ async function main() {
     compileMissingForWorkload(requestedWorkload, knownPlans);
   }
   deduplicateSharedCompileMeasurements(mainPlans());
-  generateCharts(date, selectiveModes.includes(mode) || mode === 'render' ? requestedWorkload || null : null);
-  if (mode !== 'render' || !requestedWorkload) updateReadme(date);
+  const shouldUpdateReport = mode === 'render' || measuredThisRun.length > 0 || failed.length > 0 || currentSkips.length > 0 ||
+    Boolean(priorForMode && results.length !== priorForMode.results.length);
+  if (shouldUpdateReport) {
+    generateCharts(date, selectiveModes.includes(mode) || mode === 'render' ? requestedWorkload || null : null);
+    if (mode !== 'render' || !requestedWorkload) updateReadme(date);
+  }
   const reportSummary = mode === 'render' && requestedWorkload
     ? `${requestedWorkload} charts regenerated from saved measurements; README left unchanged`
-    : 'README and per-workload SVG charts updated';
+    : shouldUpdateReport ? 'README and per-workload SVG charts updated' : 'no new work; existing README and charts retained';
   const skippedThisRun = currentSkips;
   process.stdout.write(`\nMeasured ${measuredThisRun.length} implementations in this run; failed ${failed.length}; skipped this run ${skippedThisRun.length}; ${results.length} measured rows retained in the README. ${reportSummary}.\n`);
   if (failed.length) {
