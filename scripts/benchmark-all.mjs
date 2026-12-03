@@ -181,6 +181,13 @@ function buildPlans(workload, sourcePath, relativePath) {
       } else {
         return [{ workload, relativePath, display, unavailable: 'system json-glib development files are not installed; offline mode prevented adding a dependency' }];
       }
+    } else if (workload === 'bigint') {
+      const sourceDir = path.join(root, 'parse', 'deps', 'dandclark-bigint');
+      const librarySource = path.join(sourceDir, 'BigInt.c');
+      const tccLibrarySource = path.join(sourceDir, 'BigInt_tcc.c');
+      const libraryRevision = 'dandclark/BigInt a8211dd';
+      add({ suffix: 'C / GCC', compilerLabel: `${installed.get('gcc')} · ${libraryRevision}`, command: 'gcc', compileArgs: ['-O2', sourcePath, librarySource, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+      add({ suffix: 'C / TCC', compilerLabel: `${installed.get('tcc')} · ${libraryRevision} compatibility wrapper`, command: 'tcc', compileArgs: [sourcePath, tccLibrarySource, '-o', `${artifact}-tcc`], runCommand: `${artifact}-tcc`, runArgs: [], binary: `${artifact}-tcc`, cwd: directory });
     } else {
       add({ suffix: 'C / GCC', command: 'gcc', compileArgs: ['-O2', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
       add({ suffix: 'C / TCC', command: 'tcc', compileArgs: [sourcePath, '-o', `${artifact}-tcc`], runCommand: `${artifact}-tcc`, runArgs: [], binary: `${artifact}-tcc`, cwd: directory });
@@ -231,7 +238,38 @@ function buildPlans(workload, sourcePath, relativePath) {
       if (installed.get(runtime.command)) add({ suffix: runtime.suffix, command: runtime.command, runCommand: runtime.command, runArgs: runtime.runArgs, cwd: directory, addressSpaceLimitBytes: runtime.addressSpaceLimitBytes });
     }
   } else if (extension === '.lua') {
-    add({ suffix: 'Lua / LuaJIT', command: 'luajit', runCommand: 'luajit', runArgs: [sourcePath], cwd: directory });
+    if (workload === 'bigint') {
+      const luajitPkgConfig = spawnSync('pkg-config', ['--cflags', '--libs', 'luajit'], { encoding: 'utf8', timeout: 5000, env: offlineEnv });
+      const sourceDir = path.join(root, 'parse', 'deps', 'lua-bigint');
+      const moduleFile = path.join(tmpRoot, 'bigint.so');
+      const compilerLabel = `${installed.get('luajit') ?? 'LuaJIT unavailable'} · lua-bigint 0632e56 · ${installed.get('g++') ?? 'g++ unavailable'}`;
+      if (luajitPkgConfig.status !== 0 || luajitPkgConfig.error || !luajitPkgConfig.stdout.trim()) {
+        add({ suffix: 'Lua / LuaJIT', compilerLabel, command: 'g++', unavailableReason: 'LuaJIT development headers and pkg-config metadata are not installed' });
+      } else {
+        const luajitFlags = luajitPkgConfig.stdout.trim().split(/\s+/).filter(Boolean);
+        add({
+          suffix: 'Lua / LuaJIT',
+          compilerLabel,
+          command: 'g++',
+          requiredCommands: ['luajit'],
+          compileArgs: [
+            '-O2', '-std=c++11', '-fPIC', '-shared',
+            '-x', 'c', path.join(sourceDir, 'mainlib.c'),
+            '-x', 'c++', path.join(sourceDir, 'BigInt.cpp'), path.join(sourceDir, 'bigint-glue.cpp'),
+            '-o', moduleFile,
+            ...luajitFlags,
+          ],
+          compileCacheKey: 'bigint:luajit:lua-bigint:0632e56a',
+          runCommand: 'luajit',
+          runArgs: [sourcePath],
+          runEnv: { LUA_CPATH: `${path.join(tmpRoot, '?.so')};;` },
+          binary: moduleFile,
+          cwd: directory,
+        });
+      }
+    } else {
+      add({ suffix: 'Lua / LuaJIT', command: 'luajit', runCommand: 'luajit', runArgs: [sourcePath], cwd: directory });
+    }
   } else if (extension === '.py') {
     add({ suffix: 'Python / PyPy', command: 'pypy', runCommand: 'pypy', runArgs: [sourcePath], cwd: directory });
     add({ suffix: 'Python / CPython', command: 'python3', runCommand: 'python3', runArgs: [sourcePath], cwd: directory });
@@ -552,8 +590,14 @@ function expectedWorkloadOutput(workload, plan = undefined) {
 
 async function measure(plan, expected = undefined) {
   const compilerVersion = plan.compilerLabel ?? installed.get(plan.command);
-  if (!compilerVersion) {
-    recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: plan.command === 'dotnet' ? '.NET 11 SDK is not installed' : `${plan.command} is not installed` });
+  if (plan.unavailableReason) {
+    recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: plan.unavailableReason });
+    return null;
+  }
+  const missingCommand = [plan.command, ...(plan.requiredCommands ?? [])].find((command) => !installed.get(command));
+  if (!compilerVersion || missingCommand) {
+    const unavailable = missingCommand ?? plan.command;
+    recordSkip({ workload: plan.workload, implementation: resultLabel(plan), reason: unavailable === 'dotnet' ? '.NET 11 SDK is not installed' : `${unavailable} is not installed` });
     return null;
   }
   const safetyReason = plan.sourcePath ? safeSource(plan.sourcePath) : null;
@@ -590,7 +634,7 @@ async function measure(plan, expected = undefined) {
       const cachedCompile = plan.compileCacheKey && compiledArtifacts.has(plan.compileCacheKey);
       if (!cachedCompile) {
         const compileStarted = performance.now();
-        commandResult(plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
+        commandResult(plan.compileCommand ?? plan.command, plan.compileArgs, plan.cwd, plan.compileEnv ? { env: { ...offlineEnv, ...plan.compileEnv } } : {});
         compileSeconds = (performance.now() - compileStarted) / 1000;
         if (plan.compileCacheKey) compiledArtifacts.add(plan.compileCacheKey);
       }

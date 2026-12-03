@@ -241,16 +241,16 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Zig | 0.17.1 | 18.602 | 5.250 (5.240–5.380) | 0.720 (0.700–0.730) | 5.59 (5.34–5.59) | 3880 |
 | Rust | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.330 | 5.460 (5.080–5.510) | 5.440 (5.060–5.490) | 1.89 (1.82–1.89) | 3822 |
 | Nim | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.178 | 12.800 (12.760–13.050) | 12.700 (12.670–12.980) | 1.82 (1.56–1.82) | 111 |
-| C / GCC | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.148 | 17.610 (17.590–17.690) | 17.500 (17.460–17.530) | 2.61 (2.55–2.61) | 21 |
+| Lua / LuaJIT | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ · lua-bigint 0632e56 · g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.732 | 16.280 (15.440–16.640) | 16.120 (15.300–16.550) | 5.12 (4.90–5.36) | 70 |
 | C++ / GCC | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.193 | 17.810 (17.480–17.950) | 17.680 (17.370–17.880) | 2.60 (2.60–2.60) | 17 |
 | V | V 0.5.2 ca8db7c | 0.737 | 21.190 (21.160–21.310) | 21.020 (21.010–21.190) | 4.77 (4.77–4.98) | 1005 |
-| C / TCC | tcc version 0.9.27 (x86_64 Linux) | 0.009 | 52.230 (51.780–52.570) | 51.700 (51.550–52.270) | 2.60 (2.60–2.60) | 11 |
 
 <details>
-<summary>Failures (2)</summary>
+<summary>Failures (3)</summary>
 
-- Lua / LuaJIT · bigint: exceeded the 60-second sample limit
 - PHP · bigint: exceeded the 60-second sample limit
+- C / GCC · bigint: exceeded the 60-second sample limit
+- C / TCC · bigint: exceeded the 60-second sample limit
 
 </details>
 

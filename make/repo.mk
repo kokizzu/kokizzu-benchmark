@@ -153,6 +153,10 @@ repo-commit:
 repo-commit-bigint:
 	node scripts/repo.mjs commit "Optimize Goose BigInt arithmetic"
 
+.PHONY: repo-commit-bigint-libs
+repo-commit-bigint-libs:
+	node scripts/repo.mjs commit "Use upstream BigInt libraries for C and LuaJIT"
+
 repo-commit-num-comb:
 	node scripts/repo.mjs commit "Double numeric comb-sort input to 20 million"
 
