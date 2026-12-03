@@ -64,6 +64,7 @@ const allowed = [
   'json/serialize.py',
   'json/json.cr',
   'json/json.php',
+  'json/json.nim',
   'parse/tools/go.mod',
   'parse/tools/go.sum',
   'parse/tools/main.go',
