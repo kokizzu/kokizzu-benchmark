@@ -151,6 +151,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Rust · JSON dynamic map | cargo 1.93.1 (083ac5135 2025-12-15) | 4.626 | 2.220 (2.200–2.300) | 2.190 (2.180–2.280) | 30.63 (30.13–31.16) | 632 |
 | C++ / GCC · JSON dynamic map | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 1.472 | 2.520 (2.480–2.540) | 2.500 (2.460–2.510) | 22.34 (22.09–22.62) | 71 |
 | JavaScript / Bun · JSON dynamic map | 1.0.6 |  | 2.960 (2.790–3.180) | 2.930 (2.760–3.160) | 122.92 (121.51–123.07) |  |
 | PHP · JSON dynamic map | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 3.840 (3.840–3.850) | 3.790 (3.790–3.810) | 53.39 (52.68–53.82) |  |
@@ -173,6 +174,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Rust · JSON typed record | cargo 1.93.1 (083ac5135 2025-12-15) |  | 1.520 (1.510–1.640) | 1.500 (1.480–1.610) | 30.66 (30.66–30.85) | 632 |
 | C++ / GCC · JSON typed record | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 2.700 (2.640–2.760) | 2.670 (2.620–2.730) | 22.34 (22.34–22.59) | 71 |
 | Zig · JSON typed record | 0.17.1 |  | 2.850 (2.790–2.850) | 2.290 (2.250–2.290) | 165.38 (163.94–165.57) | 4372 |
 | C# · JSON typed record | dotnet SDK 11.0.100 | 2.357 | 3.800 (3.780–3.940) | 4.170 (4.140–4.270) | 93.50 (90.55–93.74) | 17 |

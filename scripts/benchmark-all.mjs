@@ -16,7 +16,7 @@ const versionCommands = {
   gcc: ['--version'], 'g++': ['--version'], go: ['version'], javac: ['-version'], java: ['--version'],
   bun: ['--version'], node: ['--version'], pypy: ['--version'], python3: ['--version'], luajit: ['-v'], ruby: ['--version'],
   php: ['--version'], julia: ['--version'], v: ['-version'], nim: ['--version'], crystal: ['--version'],
-  dart: ['--version'], tcc: ['--version'], rustc: ['--version'], dotnet: ['--version'], zig: ['version'],
+  dart: ['--version'], tcc: ['--version'], rustc: ['--version'], cargo: ['--version'], dotnet: ['--version'], zig: ['version'],
 };
 const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
@@ -210,7 +210,13 @@ function buildPlans(workload, sourcePath, relativePath) {
   } else if (extension === '.dart') {
     add({ suffix: 'Dart', command: 'dart', compileArgs: ['compile', 'exe', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   } else if (extension === '.rs') {
-    add({ suffix: 'Rust', command: 'rustc', compileArgs: ['-O', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+    if (workload === 'json' && fs.existsSync(path.join(directory, 'Cargo.toml'))) {
+      const targetDir = `${artifact}-target`;
+      const rustBinary = path.join(targetDir, 'release', 'json_bench');
+      add({ suffix: 'Rust', command: 'cargo', compileArgs: ['build', '--offline', '--release', '--manifest-path', path.join(directory, 'Cargo.toml'), '--target-dir', targetDir], compileEnv: { CARGO_NET_OFFLINE: 'true' }, compileCacheKey: 'json:rust', runCommand: rustBinary, runArgs: [], binary: rustBinary, cwd: directory });
+    } else {
+      add({ suffix: 'Rust', command: 'rustc', compileArgs: ['-O', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+    }
   } else if (extension === '.zig') {
     add({ suffix: 'Zig', command: 'zig', compileArgs: ['build-exe', '-Ofast', '-lc', sourcePath, `-femit-bin=${artifact}`], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   }
