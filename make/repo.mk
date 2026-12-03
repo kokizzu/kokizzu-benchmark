@@ -2,6 +2,7 @@
 
 .PHONY: repo-stage-zig-bootstrap repo-commit-zig-bootstrap repo-stage-zig-num-comb repo-commit-zig-num-comb repo-stage-zig-assoc repo-commit-zig-assoc repo-stage-zig-assoc-small repo-commit-zig-assoc-small repo-stage-zig-prime repo-commit-zig-prime repo-stage-zig-parse repo-commit-zig-parse repo-stage-zig-bigint repo-commit-zig-bigint repo-stage-zig-sort repo-commit-zig-sort repo-stage-zig-str-comb repo-commit-zig-str-comb
 .PHONY: repo-stage-benchmark-assoc repo-stage-benchmark-num-comb repo-stage-benchmark-parse repo-stage-benchmark-bigint
+.PHONY: repo-commit-num-comb
 .PHONY: repo-stage-sort-csharp repo-commit-sort-csharp
 
 repo-state:
@@ -150,6 +151,9 @@ repo-commit:
 
 repo-commit-bigint:
 	node scripts/repo.mjs commit "Add cross-language BigInt benchmark"
+
+repo-commit-num-comb:
+	node scripts/repo.mjs commit "Double numeric comb-sort input to 20 million"
 
 repo-commit-hat-trie:
 	node scripts/repo.mjs commit "Optimize Goose HAT-trie buckets"

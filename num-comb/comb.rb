@@ -22,7 +22,7 @@ def combSort a
         end
     end while gap > 1 or swapped
 end
-N = 10000000;
+N = 20000000;
 arr = (1..N).to_a.reverse!
 combSort arr
 (1...N).each do |z|

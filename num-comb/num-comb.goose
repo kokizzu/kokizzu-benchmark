@@ -1,6 +1,6 @@
 import std;
 
-const N = 10000000;
+const N = 20000000;
 
 fn new_gap(gap: i64) -> i64 {
     let next = gap * 10 / 13;

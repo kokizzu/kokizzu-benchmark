@@ -25,7 +25,7 @@ function combSort(&$a) {
         }
     } while($gap > 1 || $swapped);
 }
-const N = 10000000;
+const N = 20000000;
 $arr = range(N,0);
 combSort($arr);
 for($z=1;$z<N;++$z) if($arr[$z]<$arr[$z-1]) echo "!";

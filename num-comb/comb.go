@@ -33,7 +33,7 @@ func combSort(a []float64) {
 	}
 }
 
-const N = 10000000
+const N = 20000000
 
 func main() {
 	arr := make([]float64, N, N)

@@ -24,7 +24,7 @@ public class comb {
             }
         } while(gap > 1 || swapped);
     }
-    public static final int N = 10000000;
+    public static final int N = 20000000;
     public static void main(String[] args) {
         double[] arr = new double[N];
         for(int z=0;z<N;++z) arr[z] = N-z;    

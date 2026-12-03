@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const N: usize = 10_000_000;
+const N: usize = 20_000_000;
 
 extern "c" fn malloc(size: usize) ?*anyopaque;
 extern "c" fn free(pointer: ?*anyopaque) void;

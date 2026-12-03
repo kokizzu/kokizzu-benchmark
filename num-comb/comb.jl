@@ -21,7 +21,7 @@ function combSort!(a, len)
         if gap <= 1 && !swapped; break end
     end
 end
-const N = 10_000_000
+const N = 20_000_000
 function main()
     arr = [ N-i+1 for i in 1:N ]
     combSort!(arr, N)

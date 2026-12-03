@@ -25,7 +25,7 @@ function combSort(a){
         }
     } while(gap > 1 || swapped);
 }
-var N = 10000000;
+var N = 20000000;
 var arr = new Float64Array(N); // comb2.js: new Array(N);
 for(var z=0;z<N;++z) arr[z] = N-z;    
 combSort(arr);

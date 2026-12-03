@@ -25,7 +25,7 @@ const workloadInfo = {
   parse: { title: 'Integer and floating-point conversion', description: 'Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.' },
   json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Each serialized JSON value is checked against the shared fixture, and every decoded value is checked.' },
   bigint: { title: 'Big integer arithmetic', description: 'Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
-  'num-comb': { title: 'Numeric comb sort', description: '10,000,000 numeric values.' },
+  'num-comb': { title: 'Numeric comb sort', description: '20,000,000 numeric values.' },
   prime: { title: 'Prime generation', description: `Odd-candidate search through the first prime above ${PRIME_TARGET.toLocaleString('en-US')}. Trial division and segmented sieve implementations are reported separately.` },
   sort: { title: 'Sorting algorithms', description: 'Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.' },
   'str-comb': { title: 'String comb sort', description: '10,000,000 decimal strings.' },

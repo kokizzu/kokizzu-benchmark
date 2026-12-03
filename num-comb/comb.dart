@@ -25,7 +25,7 @@ void combSort(a){
         }
     } while(gap > 1 || swapped);
 }
-const N = 10000000;
+const N = 20000000;
 void main() {    
     var arr = new List.filled(N, 0);
     for(var z=0;z<N;++z) arr[z] = N-z;    

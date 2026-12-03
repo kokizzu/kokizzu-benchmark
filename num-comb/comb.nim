@@ -21,7 +21,7 @@ proc combSort(a : var seq[int], len : int) =
                 
 
 
-const N = 10000000
+const N = 20000000
 
 var arr = newSeq[int](N)
 

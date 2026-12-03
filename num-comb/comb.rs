@@ -25,7 +25,7 @@ fn comb_sort(a: &mut [f64]) {
         if !(gap > 1 || swapped) { break }
     }
 }
-const N : usize = 10000000;
+const N : usize = 20000000;
 fn main() {
     let mut arr: Vec<f64> = std::iter::repeat(0.0).take(N).collect();
     for z in 0..(N) { arr[z] = (N - z) as f64; }

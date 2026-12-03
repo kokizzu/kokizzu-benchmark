@@ -20,7 +20,7 @@ combSort = function(a, len)
         end
     until gap <= 1 and not swapped
 end
-N = 10000000
+N = 20000000
 arr = {}
 for z=0, N-1 do arr[z] = N-z end
 combSort(arr,N)

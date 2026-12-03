@@ -12,6 +12,10 @@ benchmark-missing-assoc:
 benchmark-missing-num-comb:
 	bun scripts/benchmark-all.mjs workload-missing num-comb
 
+.PHONY: benchmark-refresh-num-comb
+benchmark-refresh-num-comb:
+	bun scripts/benchmark-all.mjs workload-refresh num-comb
+
 benchmark-missing-parse:
 	bun scripts/benchmark-all.mjs workload-missing parse
 

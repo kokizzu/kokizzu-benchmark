@@ -20,7 +20,7 @@ def combSort(a, len):
                 a[i+gap] = temp
         if not(gap > 1 or swapped):
             break
-N = 10000000;
+N = 20000000;
 # comb2.py: from array import array
 arr = [N-z for z in range(0,N)] # comb2.py: array('d',(N-z for z in range(0,N)))
 combSort(arr,N)

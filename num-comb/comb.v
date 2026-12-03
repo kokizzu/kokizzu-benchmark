@@ -31,7 +31,7 @@ fn comb_sort(mut a []f64) {
 }
 
 const (
-	n = 10000000
+	n = 20000000
 )
 
 fn main() {

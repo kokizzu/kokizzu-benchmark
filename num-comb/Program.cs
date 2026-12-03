@@ -24,7 +24,7 @@ class Comb {
             }
         } while(gap > 1 || swapped);
     }
-    static int N = 10000000;
+    static int N = 20000000;
     static void Main() {
         double[] arr = new double[N];
         for(int z=0;z<N;++z) arr[z] = N-z;    
