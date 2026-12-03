@@ -144,6 +144,7 @@ const allowed = [
   'sort/timsort.go',
   'sort/timsort.rs',
   'str-comb/str-comb.goose',
+  'str-comb/scomb.zig',
   'scripts/wsbench-goose.mjs',
   'wsbench/README.md',
   'wsbench/goose-ws-server.goose',
@@ -619,6 +620,16 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Zig sorting stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged Zig sorting paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-zig-str-comb') {
+  verifyPrimary();
+  const names = ['README.md', 'make/repo.mk', 'scripts/benchmark-all.mjs', 'scripts/repo.mjs', 'str-comb/scomb.zig', 'benchmarks/charts/str-comb.svg', 'benchmarks/charts/str-comb-memory.svg'];
+  const staged = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = staged.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage Zig string comb changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Zig string comb stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged Zig string comb paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-goose-cedar') {
   verifyPrimary();
   const names = [
