@@ -4,7 +4,7 @@
 #include <vector>
 
 int main() {
-    constexpr int target = 9999999;
+    constexpr int target = 24999999;
     constexpr int segmentOdds = 32768;
     constexpr int ceiling = target + segmentOdds * 2;
     std::vector<int> basePrimes{3};

@@ -2,7 +2,7 @@ import java.util.ArrayList;
 
 class PrimeSegmented {
     public static void main(String[] args) {
-        final int target = 9999999;
+        final int target = 24999999;
         final int segmentOdds = 32768;
         final int ceiling = target + segmentOdds * 2;
         ArrayList<Integer> basePrimes = new ArrayList<>();

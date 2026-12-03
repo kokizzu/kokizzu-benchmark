@@ -1,4 +1,4 @@
-const target = 9999999
+const target = 24999999
 const segmentOdds = 32768
 const ceiling = target + segmentOdds * 2
 

@@ -1,4 +1,4 @@
-const target = 9_999_999
+const target = 24_999_999
 const segment_odds = 32_768
 const ceiling = target + segment_odds * 2
 

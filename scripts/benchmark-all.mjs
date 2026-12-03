@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { implementationColor } from './benchmark-colors.mjs';
+import { PRIME_TARGET } from './prime-workload-config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const repetitions = 3;
@@ -25,7 +26,7 @@ const workloadInfo = {
   json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Each serialized JSON value is checked against the shared fixture, and every decoded value is checked.' },
   bigint: { title: 'Big integer arithmetic', description: 'Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '10,000,000 numeric values.' },
-  prime: { title: 'Prime generation', description: 'Odd-candidate search through the first prime above 9,999,999. Trial division and segmented sieve implementations are reported separately.' },
+  prime: { title: 'Prime generation', description: `Odd-candidate search through the first prime above ${PRIME_TARGET.toLocaleString('en-US')}. Trial division and segmented sieve implementations are reported separately.` },
   sort: { title: 'Sorting algorithms', description: 'Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.' },
   'str-comb': { title: 'String comb sort', description: '10,000,000 decimal strings.' },
 };
@@ -447,13 +448,35 @@ function outputCheck(workload, stdout, expected, plan = undefined) {
   if (['num-comb', 'sort', 'str-comb'].includes(workload) && stdout.includes('!')) throw new Error('program reported an unsorted result');
   if (workload === 'prime') {
     const checkpoints = stdout.trim().split(/\r?\n/);
-    const expected = ['1299721', '2750161', '4256249', '5800139', '7368791', '8960467'];
-    if (checkpoints.length !== 6 || !checkpoints.every((line) => /^\d+$/.test(line)) ||
+    const expected = expectedPrimeCheckpoints;
+    if (checkpoints.length !== expected.length || !checkpoints.every((line) => /^\d+$/.test(line)) ||
         checkpoints.some((line, index) => line !== expected[index])) {
-      throw new Error('prime workload must emit the six exact expected checkpoint primes');
+      throw new Error(`prime workload must emit the exact expected checkpoint primes through ${PRIME_TARGET}`);
     }
   }
 }
+
+function calculatePrimeCheckpoints(target) {
+  let limit = target + 4096;
+  while (true) {
+    const composite = new Uint8Array(limit + 1);
+    for (let candidate = 3; candidate * candidate <= limit; candidate += 2) {
+      if (composite[candidate]) continue;
+      for (let multiple = candidate * candidate; multiple <= limit; multiple += candidate * 2) composite[multiple] = 1;
+    }
+    const checkpoints = [];
+    let oddPrimeCount = 0;
+    for (let candidate = 3; candidate <= limit; candidate += 2) {
+      if (composite[candidate]) continue;
+      oddPrimeCount += 1;
+      if (oddPrimeCount % 100_000 === 0) checkpoints.push(String(candidate));
+      if (candidate > target) return checkpoints;
+    }
+    limit *= 2;
+  }
+}
+
+const expectedPrimeCheckpoints = calculatePrimeCheckpoints(PRIME_TARGET);
 
 function expectedWorkloadOutput(workload, plan = undefined) {
   if (workload === 'json') {
@@ -1273,6 +1296,8 @@ async function main() {
        : mode === 'timsort' && (!requestedVariant || requestedVariant === 'goose') ? gooseBenchmarks.filter((plan) => plan.workload === 'sort' && plan.relativePath === 'sort/sort.goose:timsort') : [];
   const selectedGooseJit = mode === 'all' || mode === 'goose'
        ? gooseJitBenchmarks.filter((plan) => mode === 'all' || !alreadyRecorded(plan))
+    : mode === 'prime'
+      ? gooseJitBenchmarks.filter((plan) => plan.workload === 'prime')
     : mode === 'goose-jit'
       ? gooseJitBenchmarks.filter((plan) => plan.workload === requestedWorkload && !alreadyRecorded(plan))
       : mode === 'workload' || mode === 'workload-refresh'

@@ -3,7 +3,7 @@ Imports System.Collections.Generic
 
 Module Program
     Sub Main()
-        Const target As Integer = 9999999
+        Const target As Integer = 24999999
         Dim primes As New List(Of Integer) From {3}
         Dim candidate As Integer = 3
         While True

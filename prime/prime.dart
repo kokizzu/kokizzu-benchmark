@@ -15,7 +15,7 @@ void main() {
 		if(prime) {
 			res.add(last);
 			if(res.length%100000 == 0) print(last);
-			if(last > 9999999) break;
+			if(last > 24999999) break;
 		}
 	}	
 }

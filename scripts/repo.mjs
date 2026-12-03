@@ -155,6 +155,16 @@ const allowed = [
   'prime/prime.php',
   'prime/prime.v',
   'prime/prime.cr',
+  'prime/prime.cpp',
+  'prime/prime.dart',
+  'prime/prime.go',
+  'prime/prime.java',
+  'prime/prime.jl',
+  'prime/prime.lua',
+  'prime/prime.nim',
+  'prime/prime.py',
+  'prime/prime.rb',
+  'prime/prime.rs',
   'ser-deser/README.md',
   'ser-deser/go.sum',
   'scripts/benchmark-all.mjs',
@@ -162,6 +172,8 @@ const allowed = [
   'scripts/parse-inputs.mjs',
   'scripts/benchmark-colors.mjs',
   'scripts/benchmark-audit.mjs',
+  'scripts/prime-workload-config.mjs',
+  'scripts/resize-prime-workload.mjs',
   'scripts/benchmark-dependencies.mjs',
   'scripts/benchmark-checkpoint.mjs',
   'scripts/benchmark-goose-check.mjs',
@@ -592,6 +604,33 @@ if (operation === 'state') {
   if (unexpected.length) throw new Error(`Prime algorithm stage paths are not allowed: ${unexpected.join(', ')}`);
   git(['add', '-A', '--', ...names]);
   console.log(`Staged prime algorithm paths: ${stagedPaths().join(', ')}`);
+} else if (operation === 'stage-prime-size') {
+  verifyPrimary();
+  const names = [
+    'make/benchmark-utilities.mk', 'make/repo.mk', 'README.md',
+    'prime/prime-division.goose', 'prime/prime-division.zig',
+    'prime/prime-segmented.cpp', 'prime/prime-segmented.cr', 'prime/prime-segmented.cs',
+    'prime/prime-segmented.dart', 'prime/prime-segmented.go', 'prime/prime-segmented.java',
+    'prime/prime-segmented.jl', 'prime/prime-segmented.js', 'prime/prime-segmented.lua',
+    'prime/prime-segmented.php', 'prime/prime-segmented.py', 'prime/prime-segmented.rb',
+    'prime/prime-segmented.rs', 'prime/prime-segmented.v', 'prime/prime-segmented.vb',
+    'prime/prime-segmented.zig', 'prime/prime.cpp', 'prime/prime.cr', 'prime/prime.cs',
+    'prime/prime.dart', 'prime/prime.go', 'prime/prime.goose', 'prime/prime.java',
+    'prime/prime.jl', 'prime/prime.js', 'prime/prime.lua', 'prime/prime.nim',
+    'prime/prime.php', 'prime/prime.py', 'prime/prime.rb', 'prime/prime.rs',
+    'prime/prime.v', 'prime/prime.vb', 'prime/prime_segmented.nim',
+    'benchmarks/charts/prime.svg', 'benchmarks/charts/prime-memory.svg',
+    'benchmarks/charts/prime-segmented.svg', 'benchmarks/charts/prime-segmented-memory.svg',
+    'scripts/benchmark-all.mjs', 'scripts/prime-workload-config.mjs',
+    'scripts/resize-prime-workload.mjs', 'scripts/repo.mjs',
+  ];
+  const stagedBefore = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean);
+  const unexpectedStaged = stagedBefore.filter((name) => !names.includes(name));
+  if (unexpectedStaged.length) throw new Error(`Refusing to stage prime size changes with unrelated staged paths: ${unexpectedStaged.join(', ')}`);
+  const unexpected = names.filter((name) => !allowed.includes(name));
+  if (unexpected.length) throw new Error(`Prime size stage paths are not allowed: ${unexpected.join(', ')}`);
+  git(['add', '-A', '--', ...names]);
+  console.log(`Staged prime size paths: ${stagedPaths().join(', ')}`);
 } else if (operation === 'stage-v-prime') {
   verifyPrimary();
   const names = [

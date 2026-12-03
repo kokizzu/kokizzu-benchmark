@@ -4,6 +4,18 @@ benchmark-verify:
 benchmark-prime:
 	bun scripts/benchmark-all.mjs prime
 
+.PHONY: benchmark-prime-size-plan benchmark-prime-size-apply benchmark-prime-size-verify
+NEW_PRIME_TARGET ?= 24999999
+
+benchmark-prime-size-plan:
+	bun scripts/resize-prime-workload.mjs plan $(NEW_PRIME_TARGET)
+
+benchmark-prime-size-apply:
+	bun scripts/resize-prime-workload.mjs apply $(NEW_PRIME_TARGET)
+
+benchmark-prime-size-verify:
+	bun scripts/resize-prime-workload.mjs verify $(NEW_PRIME_TARGET)
+
 benchmark-prime-missing:
 	bun scripts/benchmark-all.mjs prime-missing
 

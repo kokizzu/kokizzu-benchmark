@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const target: usize = 9_999_999;
+const target: usize = 24_999_999;
 const segment_odds: usize = 32_768;
 const ceiling = target + segment_odds * 2;
 

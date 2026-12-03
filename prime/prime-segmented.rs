@@ -1,5 +1,5 @@
 fn main() {
-    const TARGET: usize = 9_999_999;
+    const TARGET: usize = 24_999_999;
     const SEGMENT_ODDS: usize = 32_768;
     const CEILING: usize = TARGET + SEGMENT_ODDS * 2;
     let mut base_primes = vec![3usize];

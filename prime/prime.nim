@@ -12,4 +12,4 @@ while true:
   if prime:
     add(res,last)
     if len(res) mod 100000 == 0: echo last
-    if last > 9999999: break
+    if last > 24999999: break

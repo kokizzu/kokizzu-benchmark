@@ -14,6 +14,6 @@ while true do
   if prime then
     res[#res+1] = last 
     if #res % 100000 == 0 then print(last) end
-    if last > 9999999 then break end
+    if last > 24999999 then break end
   end
 end

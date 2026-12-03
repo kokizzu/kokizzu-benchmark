@@ -14,7 +14,7 @@ function main()
         if prime
             push!(res, last)
             if length(res) % 100_000 == 0; println(last) end
-            if last > 9_999_999; break end
+            if last > 24_999_999; break end
         end
     end
 end

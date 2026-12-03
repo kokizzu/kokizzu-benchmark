@@ -14,7 +14,7 @@ fn main() {
         if is_prime {
             primes.push(candidate);
             if primes.len % 100000 == 0 { print(candidate); }
-            if candidate > 9999999 { break; }
+            if candidate > 24999999 { break; }
         }
     }
 }

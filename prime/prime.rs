@@ -18,7 +18,7 @@ fn main() {
       if res.len() % 100000 == 0 {
         println!("{}",last);
       }
-      if last > 9999999 {
+      if last > 24999999 {
         break;
       }
     } 

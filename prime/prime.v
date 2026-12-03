@@ -1,5 +1,5 @@
 fn main() {
-	mut primes := []int{cap: 700_000}
+	mut primes := []int{cap: 2_000_000}
 	primes << 3
 	mut last := 3
 	for {
@@ -19,7 +19,7 @@ fn main() {
 			if primes.len % 100_000 == 0 {
 				println(last)
 			}
-			if last > 9_999_999 {
+			if last > 24_999_999 {
 				break
 			}
 		}

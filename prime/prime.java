@@ -17,7 +17,7 @@ class prime {
 			if(prime) {
 				res.add(last);
 				if(res.size()%100000 == 0) System.out.println(last);
-				if(last>9999999) break;
+				if(last>24999999) break;
 			}
 		}
 	}

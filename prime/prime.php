@@ -16,7 +16,7 @@ function main() {
 		if($prime) {
 			$res[] = $last;
 			if(sizeof($res)%100000 == 0) echo $last."\n";
-			if($last > 9999999) break;
+			if($last > 24999999) break;
 		}
 	}
 }

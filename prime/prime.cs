@@ -5,7 +5,7 @@ internal static class Program
 {
     private static int Main()
     {
-        const int target = 9_999_999;
+        const int target = 24_999_999;
         var primes = new List<int> { 3 };
         var candidate = 3;
         while (true)

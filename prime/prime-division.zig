@@ -1,7 +1,7 @@
 const std = @import("std");
 
-const target: u64 = 9_999_999;
-const prime_capacity: usize = 700_000;
+const target: u64 = 24_999_999;
+const prime_capacity: usize = 2_000_000;
 
 extern "c" fn printf(format: [*:0]const u8, ...) c_int;
 

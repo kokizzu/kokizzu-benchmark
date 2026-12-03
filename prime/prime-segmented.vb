@@ -3,7 +3,7 @@ Imports System.Collections.Generic
 
 Module Program
     Sub Main()
-        Const target As Integer = 9999999
+        Const target As Integer = 24999999
         Const segmentOdds As Integer = 32768
         Const ceiling As Integer = target + segmentOdds * 2
         Dim basePrimes As New List(Of Integer) From {3}

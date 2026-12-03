@@ -1,5 +1,5 @@
 <?php
-$target = 9999999;
+$target = 24999999;
 $segmentOdds = 32768;
 $ceiling = $target + $segmentOdds * 2;
 $basePrimes = [3];

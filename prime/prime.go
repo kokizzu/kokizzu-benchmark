@@ -22,7 +22,7 @@ func main() {
 			if len(res)%100000 == 0 {
 				fmt.Println(last)
 			}
-			if last > 9999999 {
+			if last > 24999999 {
 				break
 			}
 		}

@@ -14,6 +14,6 @@ while(true) {
 	if(prime) {
 		res.push(last);
 		if(res.length%100000 == 0) console.log(last);
-		if(last > 9999999) break;
+		if(last > 24999999) break;
 	}
 }

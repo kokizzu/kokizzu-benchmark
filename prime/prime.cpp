@@ -18,7 +18,7 @@ int main() {
 		if(prime) {
 			res.push_back(last);
 			if(res.size() % 100000 == 0) cout << last << endl;
-			if(last>9999999) break;
+			if(last>24999999) break;
 		}
 	}
 }

@@ -11,4 +11,4 @@ while(True):
 	if prime:
 		res.append(last)
 		if len(res)%100000 == 0: print(last)
-		if last > 9999999: break
+		if last > 24999999: break

@@ -1,4 +1,4 @@
-target = 9_999_999
+target = 24_999_999
 segment_odds = 32_768
 ceiling = target + segment_odds * 2
 base_primes = [3]

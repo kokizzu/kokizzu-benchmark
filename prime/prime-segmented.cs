@@ -5,7 +5,7 @@ internal static class Program
 {
     private static int Main()
     {
-        const int target = 9_999_999;
+        const int target = 24_999_999;
         const int segmentOdds = 32_768;
         const int ceiling = target + segmentOdds * 2;
         var basePrimes = new List<int> { 3 };
