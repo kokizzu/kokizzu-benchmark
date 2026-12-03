@@ -82,6 +82,7 @@ The benchmark programs and pinned source dependencies were taken from this check
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Goose · Judy array (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.175 | 0.420 (0.390–0.440) | 0.360 (0.320–0.360) | 110.58 (110.08–110.83) | 78 |
+| Zig · hash map | 0.17.1 | 12.407 | 0.730 (0.720–0.730) | 0.660 (0.660–0.660) | 113.05 (112.55–113.11) | 3717 |
 | Goose · Associative map (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.333 | 0.810 (0.790–0.830) | 0.740 (0.730–0.750) | 125.58 (125.08–125.62) | 82 |
 | Goose · JIT · Judy array (small) | Goose v2026.4 --jit (TinyCC) |  | 0.920 (0.910–0.920) | 0.840 (0.830–0.840) | 123.03 (121.90–123.95) |  |
 | Goose · HAT-trie (small) | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.310 | 1.050 (0.990–1.060) | 1.000 (0.950–1.020) | 54.08 (53.08–54.58) | 82 |
