@@ -161,6 +161,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Dart · JSON dynamic map | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.732 | 11.630 (11.610–11.650) | 11.510 (11.490–11.550) | 163.17 (162.31–163.87) | 5994 |
 | Python / PyPy · JSON dynamic map | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 12.020 (12.000–12.310) | 11.860 (11.850–12.140) | 118.92 (118.42–119.52) |  |
 | Nim · JSON dynamic map | Nim Compiler Version 2.4.2 [Linux: amd64] | 2.063 | 13.500 (13.330–14.120) | 13.350 (13.170–13.970) | 95.84 (95.84–96.59) | 235 |
+| Zig · JSON dynamic map | 0.17.1 | 16.945 | 13.810 (13.700–14.050) | 7.030 (6.950–7.050) | 280.97 (280.94–280.97) | 4372 |
 | Ruby · JSON dynamic map | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 14.710 (14.680–15.180) | 14.580 (14.580–15.080) | 45.52 (44.54–45.58) |  |
 | Go · JSON dynamic map | go version go1.26.4 linux/amd64 | 2.299 | 20.410 (19.010–26.500) | 31.260 (30.470–34.160) | 50.71 (49.65–51.86) | 2929 |
 | V · JSON dynamic map | V 0.5.2 ca8db7c | 25.790 | 21.530 (21.090–21.770) | 21.320 (20.880–21.510) | 122.66 (121.86–122.66) | 1749 |
@@ -173,6 +174,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | C++ / GCC · JSON typed record | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |  | 2.700 (2.640–2.760) | 2.670 (2.620–2.730) | 22.34 (22.34–22.59) | 71 |
+| Zig · JSON typed record | 0.17.1 |  | 2.850 (2.790–2.850) | 2.290 (2.250–2.290) | 165.38 (163.94–165.57) | 4372 |
 | C# · JSON typed record | dotnet SDK 11.0.100 | 2.357 | 3.800 (3.780–3.940) | 4.170 (4.140–4.270) | 93.50 (90.55–93.74) | 17 |
 | Visual Basic · JSON typed record | dotnet SDK 11.0.100 | 2.222 | 4.000 (3.930–4.110) | 4.360 (4.340–4.530) | 94.95 (94.48–95.23) | 15 |
 | JavaScript / Bun · JSON typed record | 1.0.6 |  | 4.440 (4.400–4.450) | 4.410 (4.370–4.430) | 122.09 (122.06–122.84) |  |
