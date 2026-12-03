@@ -16,6 +16,10 @@ benchmark-missing-num-comb:
 benchmark-refresh-num-comb:
 	bun scripts/benchmark-all.mjs workload-refresh num-comb
 
+.PHONY: benchmark-refresh-goose-num-comb
+benchmark-refresh-goose-num-comb:
+	bun scripts/benchmark-all.mjs workload-refresh-variant num-comb "Goose · comb sort"
+
 benchmark-missing-parse:
 	bun scripts/benchmark-all.mjs workload-missing parse
 
