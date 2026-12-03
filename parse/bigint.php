@@ -1,6 +1,7 @@
 <?php
-const COUNT = 1000;
-const BATCHES = 16;
+const COUNT = 496;
+const WIDTHS = [128, 256, 512, 1024, 2048];
+const PAIR_COUNTS = [256, 128, 64, 32, 16];
 const BASE = 1000000000;
 const MODULUS = 1000000007;
 
@@ -113,10 +114,11 @@ foreach ($rows as $line) {
     if (count($fields) !== 2) throw new RuntimeException('bad bigint row');
     $pairs[] = [big_parse($fields[0]), big_parse($fields[1])];
 }
-$sums = [0, 0, 0, 0];
-for ($batch = 0; $batch < BATCHES; $batch++) {
+$offset = 0;
+foreach (PAIR_COUNTS as $group => $pairCount) {
     $sums = [0, 0, 0, 0];
-    foreach ($pairs as [$a, $b]) {
+    for ($i = $offset; $i < $offset + $pairCount; $i++) {
+        [$a, $b] = $pairs[$i];
         $product = big_mul($a, $b);
         [$quotient, $remainder] = big_divmod($a, $b);
         $sums[0] = ($sums[0] + big_mod(big_add($a, $b))) % MODULUS;
@@ -124,5 +126,6 @@ for ($batch = 0; $batch < BATCHES; $batch++) {
         $sums[2] = ($sums[2] + big_mod($quotient)) % MODULUS;
         $sums[3] = ($sums[3] + big_mod($remainder)) % MODULUS;
     }
+    echo 'bits=' . WIDTHS[$group] . ' add=' . $sums[0] . ' mul=' . $sums[1] . ' div=' . $sums[2] . ' rem=' . $sums[3] . "\n";
+    $offset += $pairCount;
 }
-echo 'add=' . $sums[0] . ' mul=' . $sums[1] . ' div=' . $sums[2] . ' rem=' . $sums[3] . "\n";

@@ -1,9 +1,9 @@
 import os;
 import std;
 
-const COUNT = 1000;
-const BATCHES = 16;
-const LIMBS = 10;
+const COUNT = 496;
+const GROUPS = 5;
+const LIMBS = 160;
 const BASE: i64 = 1000000000;
 const MODULUS: i64 = 1000000007;
 
@@ -163,25 +163,31 @@ fn main() {
         if position < input.len { position += 1; }
     }
 
-    var sums: i64[4] = [0, 0, 0, 0];
+    var sums: i64[>..] = [];
+    sums.resize(GROUPS * 4, 0);
     var added: i64[>..] = []; added.resize(LIMBS, 0);
     var product: i64[>..] = []; product.resize(LIMBS, 0);
     var quotient: i64[>..] = []; quotient.resize(LIMBS, 0);
     var remainder: i64[>..] = []; remainder.resize(LIMBS, 0);
-    for batch in BATCHES {
-        sums[0] = 0; sums[1] = 0; sums[2] = 0; sums[3] = 0;
-        for pair in COUNT {
-            let offset = pair * LIMBS;
+    var pair_offset = 0;
+    for group in GROUPS {
+        let pair_count = if group == 0 { 256 } else if group == 1 { 128 } else if group == 2 { 64 } else if group == 3 { 32 } else { 16 };
+        let width = if group == 0 { 128 } else if group == 1 { 256 } else if group == 2 { 512 } else if group == 3 { 1024 } else { 2048 };
+        let sum_offset = group * 4;
+        sums[sum_offset] = 0; sums[sum_offset + 1] = 0; sums[sum_offset + 2] = 0; sums[sum_offset + 3] = 0;
+        for pair in pair_count {
+            let offset = (pair_offset + pair) * LIMBS;
             clear_big(added, 0);
             add_big(left, offset, right, offset, added, 0);
             mul_big(left, offset, right, offset, product, 0);
             var bits: i64[>..] = [];
             div_mod_big(left, offset, right, offset, quotient, 0, remainder, 0, bits);
-            sums[0] = (sums[0] + mod_big(added, 0)) % MODULUS;
-            sums[1] = (sums[1] + mod_big(product, 0)) % MODULUS;
-            sums[2] = (sums[2] + mod_big(quotient, 0)) % MODULUS;
-            sums[3] = (sums[3] + mod_big(remainder, 0)) % MODULUS;
+            sums[sum_offset] = (sums[sum_offset] + mod_big(added, 0)) % MODULUS;
+            sums[sum_offset + 1] = (sums[sum_offset + 1] + mod_big(product, 0)) % MODULUS;
+            sums[sum_offset + 2] = (sums[sum_offset + 2] + mod_big(quotient, 0)) % MODULUS;
+            sums[sum_offset + 3] = (sums[sum_offset + 3] + mod_big(remainder, 0)) % MODULUS;
         }
+        print("bits=", width, " add=", sums[sum_offset], " mul=", sums[sum_offset + 1], " div=", sums[sum_offset + 2], " rem=", sums[sum_offset + 3]);
+        pair_offset += pair_count;
     }
-    print("add=", sums[0], " mul=", sums[1], " div=", sums[2], " rem=", sums[3]);
 }

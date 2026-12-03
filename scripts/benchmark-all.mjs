@@ -24,12 +24,19 @@ const workloadInfo = {
   'assoc-small': { title: 'Associative map (small)', description: '1,230,000 entries.' },
   parse: { title: 'Integer and floating-point conversion', description: 'Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit and 64-bit integers and float32/float64 values to decimal strings, counts characters, parses the strings back, and verifies sums. Inputs use gotro XXH3-derived shared data.' },
   json: { title: 'JSON serialization and deserialization', description: '10,000 deterministic nested records per round, repeated 100 rounds. Dynamic built-in maps (where available) and typed records are reported separately. Each serialized JSON value is checked against the shared fixture, and every decoded value is checked.' },
-  bigint: { title: 'Big integer arithmetic', description: 'Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
+  bigint: { title: 'Big integer arithmetic', description: '496 deterministic operand pairs: 256 × 128-bit, 128 × 256-bit, 64 × 512-bit, 32 × 1,024-bit, and 16 × 2,048-bit. Per-width checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.' },
   'num-comb': { title: 'Numeric comb sort', description: '20,000,000 numeric values.' },
   prime: { title: 'Prime generation', description: `Odd-candidate search through the first prime above ${PRIME_TARGET.toLocaleString('en-US')}. Trial division and segmented sieve implementations are reported separately.` },
   sort: { title: 'Sorting algorithms', description: 'Quadratic algorithms use 200,000 items; the other algorithms use 10,000,000 items. Results and charts are split by input size.' },
   'str-comb': { title: 'String comb sort', description: '10,000,000 decimal strings.' },
 };
+const bigintGroups = [
+  { bits: 128, pairs: 256 },
+  { bits: 256, pairs: 128 },
+  { bits: 512, pairs: 64 },
+  { bits: 1024, pairs: 32 },
+  { bits: 2048, pairs: 16 },
+];
 const sortGroups = [
   { token: 'N=200,000', heading: '#### N=200,000', title: 'Sorting algorithms · 200,000 items', chart: 'sort-200k' },
   { token: 'N=10,000,000', heading: '#### N=10,000,000', title: 'Sorting algorithms · 10,000,000 items', chart: 'sort' },
@@ -503,15 +510,30 @@ function expectedWorkloadOutput(workload, plan = undefined) {
   }
   if (workload === 'bigint') {
     const rows = fs.readFileSync(path.join(root, 'parse/data/bigint.tsv'), 'utf8').trim().split(/\r?\n/);
-    const sums = [0n, 0n, 0n, 0n];
     const modulus = 1000000007n;
-    for (const line of rows) {
-      const [leftText, rightText] = line.split('\t');
-      const left = BigInt(leftText), right = BigInt(rightText);
-      const values = [left + right, left * right, left / right, left % right];
-      for (let i = 0; i < values.length; i += 1) sums[i] = (sums[i] + values[i] % modulus) % modulus;
-    }
-    return `add=${sums[0]} mul=${sums[1]} div=${sums[2]} rem=${sums[3]}\n`;
+    let rowIndex = 0;
+    const output = bigintGroups.map(({ bits, pairs }) => {
+      const sums = [0n, 0n, 0n, 0n];
+      for (let pair = 0; pair < pairs; pair += 1) {
+        const fields = rows[rowIndex++]?.split('\t') ?? [];
+        if (fields.length !== 2) throw new Error(`bad BigInt fixture row ${rowIndex}`);
+        const left = BigInt(fields[0]);
+        const right = BigInt(fields[1]);
+        if (left.toString(2).length !== bits || right.toString(2).length !== bits || right === 0n) {
+          throw new Error(`BigInt fixture row ${rowIndex} is not a nonzero ${bits}-bit pair`);
+        }
+        const quotient = left / right;
+        const remainder = left % right;
+        if (quotient * right + remainder !== left || remainder >= right) {
+          throw new Error(`BigInt oracle division check failed at row ${rowIndex}`);
+        }
+        const values = [left + right, left * right, quotient, remainder];
+        for (let index = 0; index < values.length; index += 1) sums[index] = (sums[index] + values[index] % modulus) % modulus;
+      }
+      return `bits=${bits} add=${sums[0]} mul=${sums[1]} div=${sums[2]} rem=${sums[3]}`;
+    });
+    if (rowIndex !== rows.length) throw new Error(`BigInt fixture has ${rows.length} rows; expected ${rowIndex}`);
+    return `${output.join('\n')}\n`;
   }
   return undefined;
 }

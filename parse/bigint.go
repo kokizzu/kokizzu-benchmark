@@ -8,8 +8,10 @@ import (
 	"strings"
 )
 
-const count = 1000
-const batches = 16
+const count = 496
+
+var widths = [5]int{128, 256, 512, 1024, 2048}
+var pairCounts = [5]int{256, 128, 64, 32, 16}
 
 type pair struct { a, b big.Int }
 
@@ -37,17 +39,21 @@ func main() {
 	if err := scanner.Err(); err != nil { panic(err) }
 	if len(pairs) != count { panic("wrong bigint input size") }
 	modulus := big.NewInt(1000000007)
-	var sums [4]big.Int
+	var sums [5][4]big.Int
 	var value big.Int
-	for batch := 0; batch < batches; batch++ {
-		sums = [4]big.Int{}
-		for i := range pairs {
+	offset := 0
+	for group := 0; group < len(widths); group++ {
+		for i := offset; i < offset+pairCounts[group]; i++ {
 			p := &pairs[i]
-			value.Add(&p.a, &p.b); accumulate(&sums[0], &value, modulus)
-			value.Mul(&p.a, &p.b); accumulate(&sums[1], &value, modulus)
-			value.Quo(&p.a, &p.b); accumulate(&sums[2], &value, modulus)
-			value.Rem(&p.a, &p.b); accumulate(&sums[3], &value, modulus)
+			value.Add(&p.a, &p.b); accumulate(&sums[group][0], &value, modulus)
+			value.Mul(&p.a, &p.b); accumulate(&sums[group][1], &value, modulus)
+			value.Quo(&p.a, &p.b); accumulate(&sums[group][2], &value, modulus)
+			value.Rem(&p.a, &p.b); accumulate(&sums[group][3], &value, modulus)
 		}
+		offset += pairCounts[group]
 	}
-	fmt.Printf("add=%s mul=%s div=%s rem=%s\n", sums[0].String(), sums[1].String(), sums[2].String(), sums[3].String())
+	for group, width := range widths {
+		fmt.Printf("bits=%d add=%s mul=%s div=%s rem=%s\n", width,
+			sums[group][0].String(), sums[group][1].String(), sums[group][2].String(), sums[group][3].String())
+	}
 }

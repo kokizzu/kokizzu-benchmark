@@ -3,14 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define COUNT 1000
-#define BATCHES 16
+#define COUNT 496
+#define GROUPS 5
 #define BASE 10000u
-#define LIMBS 20
+#define LIMBS 320
 #define MOD 1000000007ull
 
 typedef struct { uint32_t d[LIMBS]; int n; } Big;
 typedef struct { Big a, b; } Pair;
+static const int widths[GROUPS] = {128, 256, 512, 1024, 2048};
+static const int pair_counts[GROUPS] = {256, 128, 64, 32, 16};
 
 static void trim(Big *x) { while (x->n > 0 && x->d[x->n - 1] == 0) x->n--; }
 static void zero(Big *x) { memset(x, 0, sizeof(*x)); }
@@ -89,19 +91,24 @@ static uint64_t mod_big(const Big *x) {
 }
 int main(void) {
     Pair pairs[COUNT]; FILE *f = fopen("data/bigint.tsv", "r"); if (!f) { perror("data/bigint.tsv"); return 2; }
-    char a[64], b[64]; int count = 0;
-    while (count < COUNT && fscanf(f, "%63s %63s", a, b) == 2) { pairs[count].a = parse_big(a); pairs[count].b = parse_big(b); count++; }
+    char a[700], b[700]; int count = 0;
+    while (count < COUNT && fscanf(f, "%699s %699s", a, b) == 2) { pairs[count].a = parse_big(a); pairs[count].b = parse_big(b); count++; }
     fclose(f); if (count != COUNT) { fprintf(stderr, "wrong bigint input size\n"); return 2; }
-    uint64_t sums[4] = {0,0,0,0};
-    for (int batch = 0; batch < BATCHES; batch++) {
-        sums[0]=sums[1]=sums[2]=sums[3]=0;
-        for (int i = 0; i < COUNT; i++) {
+    uint64_t sums[GROUPS][4] = {{0}};
+    int start = 0;
+    for (int group = 0; group < GROUPS; group++) {
+        int end = start + pair_counts[group];
+        for (int i = start; i < end; i++) {
             Big x = add(&pairs[i].a, &pairs[i].b), y = mul(&pairs[i].a, &pairs[i].b), q, r;
             divmod_big(&pairs[i].a, &pairs[i].b, &q, &r);
-            sums[0] = (sums[0] + mod_big(&x)) % MOD; sums[1] = (sums[1] + mod_big(&y)) % MOD;
-            sums[2] = (sums[2] + mod_big(&q)) % MOD; sums[3] = (sums[3] + mod_big(&r)) % MOD;
+            sums[group][0] = (sums[group][0] + mod_big(&x)) % MOD; sums[group][1] = (sums[group][1] + mod_big(&y)) % MOD;
+            sums[group][2] = (sums[group][2] + mod_big(&q)) % MOD; sums[group][3] = (sums[group][3] + mod_big(&r)) % MOD;
         }
+        start = end;
     }
-    printf("add=%llu mul=%llu div=%llu rem=%llu\n", (unsigned long long)sums[0], (unsigned long long)sums[1], (unsigned long long)sums[2], (unsigned long long)sums[3]);
+    for (int group = 0; group < GROUPS; group++)
+        printf("bits=%d add=%llu mul=%llu div=%llu rem=%llu\n", widths[group],
+            (unsigned long long)sums[group][0], (unsigned long long)sums[group][1],
+            (unsigned long long)sums[group][2], (unsigned long long)sums[group][3]);
     return 0;
 }

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const workloads = [
   ['Associative map', 'assoc'],
@@ -14,26 +15,28 @@ const workloads = [
 const readme = readFileSync('README.md', 'utf8');
 const requestedWorkload = process.argv[2] ?? '';
 function validateGooseJit(rows, section = '') {
-  const aheadOfTime = rows.filter(row => row[0].startsWith('Goose · ') && !row[0].startsWith('Goose · JIT · '));
-  const jit = rows.filter(row => row[0].startsWith('Goose · JIT · '));
+  const aheadOfTime = rows.filter(row => row[0] === 'Goose' ||
+    (row[0].startsWith('Goose · ') && row[0] !== 'Goose · JIT' && !row[0].startsWith('Goose · JIT · ')));
+  const jit = rows.filter(row => row[0] === 'Goose · JIT' || row[0].startsWith('Goose · JIT · '));
+  const jitLabelFor = label => label === 'Goose' ? 'Goose · JIT' : `Goose · JIT · ${label.slice('Goose · '.length)}`;
   const aheadLabels = new Set(aheadOfTime.map(row => row[0]));
   const jitLabels = new Set(jit.map(row => row[0]));
-  const expectedJitLabels = new Set(aheadOfTime.map(row => `Goose · JIT · ${row[0].slice('Goose · '.length)}`));
-  const skippedJitLabels = new Set([...section.matchAll(/^- (Goose · JIT · .+?): exceeded the 60-second sample limit; not measured$/gm)]
+  const expectedJitLabels = new Set(aheadOfTime.map(row => jitLabelFor(row[0])));
+  const skippedJitLabels = new Set([...section.matchAll(/^- (Goose · JIT(?: · .+)?): exceeded the 60-second sample limit(?:; not measured)?$/gm)]
     .map(match => match[1])
     .filter(label => expectedJitLabels.has(label)));
   const complete = aheadOfTime.every(row => {
-    const jitLabel = `Goose · JIT · ${row[0].slice('Goose · '.length)}`;
+    const jitLabel = jitLabelFor(row[0]);
     return jitLabels.has(jitLabel) || skippedJitLabels.has(jitLabel);
   }) &&
-    jit.every(row => aheadLabels.has(row[0].replace('Goose · JIT · ', 'Goose · ')) &&
+    jit.every(row => aheadLabels.has(row[0] === 'Goose · JIT' ? 'Goose' : `Goose · ${row[0].slice('Goose · JIT · '.length)}`) &&
       row[1].includes('--jit') && row[2] === '' && row[6] === '') &&
     [...skippedJitLabels].every(label => !jitLabels.has(label));
   return { aheadCount: aheadOfTime.length, jitCount: jit.length, skippedCount: skippedJitLabels.size, complete };
 }
 function zigChartBarsAreGreen(svg, rows) {
   const lines = svg.split('\n');
-  return rows.filter(row => row[0].startsWith('Zig ·')).every(row =>
+  return rows.filter(row => /^Zig(?: ·|$)/.test(row[0])).every(row =>
     lines.some(line => line.includes(`>${row[0]}</text><rect`) && line.includes('fill="#2e8b57"')));
 }
 if (requestedWorkload && !workloads.some(([, slug]) => slug === requestedWorkload)) {
@@ -150,6 +153,67 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
     ok &&= primeOk;
     continue;
   }
+  if (slug === 'bigint') {
+    const expectedGroups = [
+      { bits: 128, pairs: 256 }, { bits: 256, pairs: 128 }, { bits: 512, pairs: 64 },
+      { bits: 1024, pairs: 32 }, { bits: 2048, pairs: 16 },
+    ];
+    let fixtureOk = true;
+    const fixturePath = 'parse/data/bigint.tsv';
+    const fixtureBytes = readFileSync(fixturePath);
+    const fixtureLines = fixtureBytes.toString('ascii').trimEnd().split(/\r?\n/);
+    const manifest = readFileSync('parse/data/manifest.txt', 'utf8');
+    const fixtureHash = createHash('sha256').update(fixtureBytes).digest('hex');
+    fixtureOk &&= fixtureLines.length === 496 && /^bigint_pairs=496$/m.test(manifest) &&
+      /^bigint_groups=128:256,256:128,512:64,1024:32,2048:16$/m.test(manifest) &&
+      new RegExp(`^sha256_bigint=${fixtureHash}$`, 'm').test(manifest);
+    let offset = 0;
+    for (const group of expectedGroups) {
+      for (let index = offset; index < offset + group.pairs; index += 1) {
+        const fields = fixtureLines[index]?.split('\t') ?? [];
+        if (fields.length !== 2 || !fields.every(value => /^\d+$/.test(value))) {
+          fixtureOk = false;
+          continue;
+        }
+        const left = BigInt(fields[0]);
+        const right = BigInt(fields[1]);
+        fixtureOk &&= left.toString(2).length === group.bits && right.toString(2).length === group.bits &&
+          right > 0n && right % 2n === 1n;
+      }
+      offset += group.pairs;
+    }
+    const header = section.match(/^\| Implementation \|.*$/m)?.[0];
+    const rows = header
+      ? section.slice(section.indexOf(header) + header.length).split('\n')
+        .filter(line => line.startsWith('| '))
+        .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
+        .filter(row => row.length === 7 && /^\d+(?:\.\d+)? \(/.test(row[3]))
+      : [];
+    const times = rows.map(row => Number(row[3].match(/^(\d+(?:\.\d+)?)/)?.[1]));
+    const sorted = times.every((time, index) => Number.isFinite(time) && (index === 0 || times[index - 1] <= time));
+    const labelsUnique = new Set(rows.map(row => row[0])).size === rows.length;
+    const columnsValid = rows.every(row =>
+      (row[2] === '' || /^\d+\.\d{3}$/.test(row[2])) &&
+      (row[6] === '' || /^\d+$/.test(row[6])) &&
+      (row[6] !== '' || row[2] === ''));
+    const gooseJit = validateGooseJit(rows, section);
+    const runtimePath = 'benchmarks/charts/bigint.svg';
+    const memoryPath = 'benchmarks/charts/bigint-memory.svg';
+    const runtimeChart = existsSync(runtimePath) ? readFileSync(runtimePath, 'utf8') : '';
+    const memoryChart = existsSync(memoryPath) ? readFileSync(memoryPath, 'utf8') : '';
+    const chartsValid = section.includes(`](${runtimePath})`) && section.includes(`](${memoryPath})`) &&
+      runtimeChart.includes('<svg') && runtimeChart.includes('</svg>') &&
+      memoryChart.includes('<svg') && memoryChart.includes('</svg>') && memoryChart.includes('median peak RAM');
+    const zigColorValid = zigChartBarsAreGreen(runtimeChart, rows) && zigChartBarsAreGreen(memoryChart, rows);
+    const descriptionValid = section.includes('496 deterministic operand pairs') &&
+      expectedGroups.every(({ bits, pairs }) => section.includes(`${pairs} × ${bits.toLocaleString('en-US')}-bit`));
+    const groupOk = fixtureOk && rows.length > 0 && sorted && labelsUnique && columnsValid && gooseJit.complete &&
+      chartsValid && zigColorValid && descriptionValid;
+    console.log(`${groupOk ? 'PASS' : 'FAIL'} Big integer arithmetic: ${fixtureLines.length} exact-width pairs, SHA-256 manifest ${fixtureOk ? 'valid' : 'invalid'}, ${rows.length} unique result rows, checksummed workload description and charts ${chartsValid ? 'valid' : 'missing or invalid'}`);
+    rowTotal += rows.length;
+    ok &&= groupOk;
+    continue;
+  }
   if (slug === 'json') {
     let jsonRows = 0;
     let jsonOk = true;
@@ -256,8 +320,8 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
   ok &&= sectionOk;
 }
 
-if (!readme.includes('Bun') || /JavaScript \/ Node\b/.test(readme)) {
-  console.error('FAIL README does not consistently identify Bun for JavaScript benchmarks');
+if (!readme.includes('JavaScript / Bun') || !readme.includes('JavaScript / Node.js') || !readme.includes('JavaScript / Deno')) {
+  console.error('FAIL README must identify Bun, Node.js, and Deno JavaScript benchmarks');
   ok = false;
 }
 if (!readme.includes('32 GiB')) {

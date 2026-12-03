@@ -150,7 +150,7 @@ repo-commit:
 	node scripts/repo.mjs commit "$(MESSAGE)"
 
 repo-commit-bigint:
-	node scripts/repo.mjs commit "Add cross-language BigInt benchmark"
+	node scripts/repo.mjs commit "Expand BigInt widths and verify results"
 
 repo-commit-num-comb:
 	node scripts/repo.mjs commit "Double numeric comb-sort input to 20 million"

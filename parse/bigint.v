@@ -2,8 +2,7 @@ module main
 
 import os
 
-const count = 1000
-const batches = 16
+const count = 496
 const base = i64(1000000000)
 const modulus = i64(1000000007)
 
@@ -157,16 +156,20 @@ fn main() {
 		if fields.len != 2 { panic('bad bigint row') }
 		pairs << Pair{a: parse_big(fields[0]), b: parse_big(fields[1])}
 	}
-	mut sums := []i64{len: 4}
-	for _ in 0 .. batches {
-		for i in 0 .. 4 { sums[i] = 0 }
-		for pair in pairs {
+	mut offset := 0
+	for group in 0 .. 5 {
+		pair_count := if group == 0 { 256 } else if group == 1 { 128 } else if group == 2 { 64 } else if group == 3 { 32 } else { 16 }
+		width := if group == 0 { 128 } else if group == 1 { 256 } else if group == 2 { 512 } else if group == 3 { 1024 } else { 2048 }
+		mut sums := []i64{len: 4}
+		for i in offset .. offset + pair_count {
+			pair := pairs[i]
 			qr := divmod_big(pair.a, pair.b)
 			sums[0] = (sums[0] + mod_big(add_big(pair.a, pair.b))) % modulus
 			sums[1] = (sums[1] + mod_big(mul_big(pair.a, pair.b))) % modulus
 			sums[2] = (sums[2] + mod_big(qr.quotient)) % modulus
 			sums[3] = (sums[3] + mod_big(qr.remainder)) % modulus
 		}
+		println('bits=' + width.str() + ' add=' + sums[0].str() + ' mul=' + sums[1].str() + ' div=' + sums[2].str() + ' rem=' + sums[3].str())
+		offset += pair_count
 	}
-	println('add=' + sums[0].str() + ' mul=' + sums[1].str() + ' div=' + sums[2].str() + ' rem=' + sums[3].str())
 }

@@ -1,8 +1,9 @@
 from __future__ import print_function
 import io
 
-COUNT = 1000
-BATCHES = 16
+COUNT = 496
+WIDTHS = [128, 256, 512, 1024, 2048]
+PAIR_COUNTS = [256, 128, 64, 32, 16]
 MOD = 1000000007
 try:
     bigint = long
@@ -19,11 +20,13 @@ for row in rows:
     if len(fields) != 2:
         raise ValueError('bad bigint row')
     pairs.append((bigint(fields[0]), bigint(fields[1])))
-sums = [0, 0, 0, 0]
-for _ in range(BATCHES):
-    sums = [0, 0, 0, 0]
-    for a, b in pairs:
+sum_groups = [[0, 0, 0, 0] for _ in WIDTHS]
+offset = 0
+for group, pair_count in enumerate(PAIR_COUNTS):
+    for a, b in pairs[offset:offset + pair_count]:
         values = (a + b, a * b, a // b, a % b)
         for i, value in enumerate(values):
-            sums[i] = (sums[i] + value % MOD) % MOD
-print('add=%d mul=%d div=%d rem=%d' % tuple(sums))
+            sum_groups[group][i] = (sum_groups[group][i] + value % MOD) % MOD
+    offset += pair_count
+for group, width in enumerate(WIDTHS):
+    print('bits=%d add=%d mul=%d div=%d rem=%d' % ((width,) + tuple(sum_groups[group])))

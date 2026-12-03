@@ -1,4 +1,5 @@
-local COUNT, BATCHES, BASE, MOD = 1000, 16, 10000, 1000000007
+local COUNT, BASE, MOD = 496, 10000, 1000000007
+local WIDTHS, PAIR_COUNTS = {128, 256, 512, 1024, 2048}, {256, 128, 64, 32, 16}
 local function zero() return {n = 0, d = {}} end
 local function trim(x) while x.n > 0 and x.d[x.n] == 0 do x.d[x.n] = nil; x.n = x.n - 1 end end
 local function parse_big(s)
@@ -115,15 +116,16 @@ for line in io.lines('data/bigint.tsv') do
   pairs[#pairs + 1] = {parse_big(a), parse_big(b)}
 end
 if #pairs ~= COUNT then error('wrong bigint input size') end
-local sums = {0, 0, 0, 0}
-for batch = 1, BATCHES do
-  sums = {0, 0, 0, 0}
-  for i = 1, COUNT do
+local offset = 1
+for group = 1, #WIDTHS do
+  local sums = {0, 0, 0, 0}
+  for i = offset, offset + PAIR_COUNTS[group] - 1 do
     local a, b = pairs[i][1], pairs[i][2]
     local added, product = add(a, b), mul(a, b)
     local quotient, remainder = divmod(a, b)
     local values = {added, product, quotient, remainder}
     for j = 1, 4 do sums[j] = (sums[j] + mod_big(values[j])) % MOD end
   end
+  io.write(string.format('bits=%d add=%.0f mul=%.0f div=%.0f rem=%.0f\n', WIDTHS[group], sums[1], sums[2], sums[3], sums[4]))
+  offset = offset + PAIR_COUNTS[group]
 end
-io.write(string.format('add=%.0f mul=%.0f div=%.0f rem=%.0f\n', sums[1], sums[2], sums[3], sums[4]))

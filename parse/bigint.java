@@ -5,8 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 class BigIntBench {
-    static final int COUNT = 1000;
-    static final int BATCHES = 16;
+    static final int COUNT = 496;
+    static final int[] WIDTHS = {128, 256, 512, 1024, 2048};
+    static final int[] PAIR_COUNTS = {256, 128, 64, 32, 16};
     static final BigInteger MOD = BigInteger.valueOf(1_000_000_007L);
 
     static class Pair {
@@ -23,15 +24,20 @@ class BigIntBench {
             if (fields.length != 2) throw new IllegalStateException("bad bigint row");
             pairs.add(new Pair(new BigInteger(fields[0]), new BigInteger(fields[1])));
         }
-        BigInteger[] sums = new BigInteger[4];
-        for (int batch = 0; batch < BATCHES; batch++) {
-            for (int i = 0; i < 4; i++) sums[i] = BigInteger.ZERO;
-            for (Pair pair : pairs) {
+        BigInteger[][] sums = new BigInteger[5][4];
+        for (int group = 0; group < WIDTHS.length; group++)
+            for (int i = 0; i < 4; i++) sums[group][i] = BigInteger.ZERO;
+        int offset = 0;
+        for (int group = 0; group < WIDTHS.length; group++) {
+            for (int i = offset; i < offset + PAIR_COUNTS[group]; i++) {
+                Pair pair = pairs.get(i);
                 BigInteger[] qr = pair.a.divideAndRemainder(pair.b);
                 BigInteger[] values = {pair.a.add(pair.b), pair.a.multiply(pair.b), qr[0], qr[1]};
-                for (int i = 0; i < 4; i++) sums[i] = sums[i].add(values[i].mod(MOD)).mod(MOD);
+                for (int j = 0; j < 4; j++) sums[group][j] = sums[group][j].add(values[j].mod(MOD)).mod(MOD);
             }
+            offset += PAIR_COUNTS[group];
         }
-        System.out.printf("add=%s mul=%s div=%s rem=%s%n", sums[0], sums[1], sums[2], sums[3]);
+        for (int group = 0; group < WIDTHS.length; group++)
+            System.out.printf("bits=%d add=%s mul=%s div=%s rem=%s%n", WIDTHS[group], sums[group][0], sums[group][1], sums[group][2], sums[group][3]);
     }
 }

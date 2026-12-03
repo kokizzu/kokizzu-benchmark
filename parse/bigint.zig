@@ -1,7 +1,8 @@
 const std = @import("std");
 
-const count: usize = 1_000;
-const batches: usize = 16;
+const count: usize = 496;
+const widths = [_]usize{ 128, 256, 512, 1024, 2048 };
+const pair_counts = [_]usize{ 256, 128, 64, 32, 16 };
 const modulus: u64 = 1_000_000_007;
 const File = opaque {};
 const Big = std.math.big.int.Managed;
@@ -42,7 +43,7 @@ pub fn main() !void {
 
     const input = fopen("data/bigint.tsv", "r") orelse return error.CannotOpenBigIntInputs;
     defer _ = fclose(input);
-    var line: [128]u8 = undefined;
+    var line: [1300]u8 = undefined;
     while (fgets(line[0..].ptr, @intCast(line.len), input) != null) {
         if (read_count >= count) return error.TooManyBigIntRows;
         if (std.mem.indexOfScalar(u8, line[0..], '\n')) |newline| line[newline] = 0;
@@ -70,25 +71,29 @@ pub fn main() !void {
     var remainder = try Big.init(allocator);
     defer remainder.deinit();
 
-    var sums = [_]u64{ 0, 0, 0, 0 };
-    for (0..batches) |_| {
-        sums = .{ 0, 0, 0, 0 };
-        for (pairs) |*pair| {
+    var group_sums = [_][4]u64{
+        .{ 0, 0, 0, 0 }, .{ 0, 0, 0, 0 }, .{ 0, 0, 0, 0 },
+        .{ 0, 0, 0, 0 }, .{ 0, 0, 0, 0 },
+    };
+    var offset: usize = 0;
+    for (pair_counts, 0..) |pair_count, group| {
+        for (pairs[offset .. offset + pair_count]) |*pair| {
             try addition.add(&pair.left, &pair.right);
-            sums[0] = (sums[0] + modValue(addition)) % modulus;
+            group_sums[group][0] = (group_sums[group][0] + modValue(addition)) % modulus;
 
             try multiplication.mul(&pair.left, &pair.right);
-            sums[1] = (sums[1] + modValue(multiplication)) % modulus;
+            group_sums[group][1] = (group_sums[group][1] + modValue(multiplication)) % modulus;
 
             try Big.divTrunc(&quotient, &remainder, &pair.left, &pair.right);
-            sums[2] = (sums[2] + modValue(quotient)) % modulus;
-            sums[3] = (sums[3] + modValue(remainder)) % modulus;
+            group_sums[group][2] = (group_sums[group][2] + modValue(quotient)) % modulus;
+            group_sums[group][3] = (group_sums[group][3] + modValue(remainder)) % modulus;
         }
+        _ = printf(
+            "bits=%llu add=%llu mul=%llu div=%llu rem=%llu\n",
+            @as(c_ulonglong, @intCast(widths[group])),
+            @as(c_ulonglong, group_sums[group][0]), @as(c_ulonglong, group_sums[group][1]),
+            @as(c_ulonglong, group_sums[group][2]), @as(c_ulonglong, group_sums[group][3]),
+        );
+        offset += pair_count;
     }
-
-    _ = printf(
-        "add=%llu mul=%llu div=%llu rem=%llu\n",
-        @as(c_ulonglong, sums[0]), @as(c_ulonglong, sums[1]),
-        @as(c_ulonglong, sums[2]), @as(c_ulonglong, sums[3]),
-    );
 }

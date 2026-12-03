@@ -216,37 +216,43 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 ### Big integer arithmetic
 
-Sixteen rounds of 1,000 deterministic 128-bit operand pairs. Checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.
+496 deterministic operand pairs: 256 × 128-bit, 128 × 256-bit, 64 × 512-bit, 32 × 1,024-bit, and 16 × 2,048-bit. Per-width checksums verify arbitrary-precision addition, multiplication, quotient, and remainder.
 
 ![Big integer arithmetic runtime chart](benchmarks/charts/bigint.svg)
 ![Big integer arithmetic peak memory chart](benchmarks/charts/bigint-memory.svg)
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Crystal | Crystal 1.22.3 [3462c0774] (2026-11-13) | 11.174 | 0.010 (0.010–0.020) | 0.010 (0.010–0.010) | 4.27 (4.27–4.30) | 1360 |
-| Go | go version go1.26.4 linux/amd64 | 0.995 | 0.020 (0.010–0.020) | 0.010 (0.010–0.010) | 5.84 (5.36–6.59) | 2559 |
-| Dart | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 3.351 | 0.030 (0.030–0.030) | 0.020 (0.020–0.020) | 18.96 (18.46–19.09) | 5876 |
-| Rust | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.428 | 0.030 (0.030–0.030) | 0.020 (0.020–0.020) | 2.11 (1.81–2.20) | 3821 |
-| JavaScript / Node.js | v24.18.0 |  | 0.040 (0.040–0.040) | 0.030 (0.030–0.040) | 55.66 (55.17–55.75) |  |
-| C / GCC | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.156 | 0.050 (0.050–0.050) | 0.050 (0.050–0.050) | 1.82 (1.81–1.82) | 21 |
-| C++ / GCC | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.191 | 0.050 (0.050–0.050) | 0.050 (0.040–0.050) | 1.82 (1.82–1.82) | 21 |
-| Python / CPython | Python 3.12.3 |  | 0.050 (0.040–0.060) | 0.040 (0.030–0.050) | 10.44 (10.19–10.72) |  |
-| Nim | Nim Compiler Version 2.4.2 [Linux: amd64] | 2.242 | 0.050 (0.050–0.050) | 0.050 (0.040–0.050) | 1.82 (1.80–1.82) | 107 |
-| JavaScript / Deno | deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) |  | 0.050 (0.050–0.050) | 0.040 (0.030–0.040) | 45.39 (45.04–46.63) |  |
-| Python / PyPy | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.060 (0.060–0.070) | 0.030 (0.020–0.030) | 60.80 (60.77–61.29) |  |
-| JavaScript / Bun | 1.0.6 |  | 0.070 (0.060–0.070) | 0.040 (0.040–0.050) | 63.27 (63.05–63.41) |  |
-| Ruby | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.090 (0.080–0.090) | 0.060 (0.050–0.060) | 21.35 (20.80–21.43) |  |
-| C# | dotnet SDK 11.0.100 | 4.138 | 0.090 (0.090–0.100) | 0.070 (0.060–0.070) | 36.65 (36.29–36.98) | 6 |
-| Visual Basic | dotnet SDK 11.0.100 | 3.105 | 0.090 (0.080–0.090) | 0.060 (0.050–0.060) | 35.91 (35.54–36.18) | 6 |
-| V | V 0.5.2 ca8db7c | 0.721 | 0.100 (0.100–0.110) | 0.100 (0.090–0.110) | 3.75 (3.73–3.77) | 1005 |
-| Goose | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.356 | 0.110 (0.110–0.110) | 0.110 (0.110–0.110) | 1.81 (1.58–1.87) | 78 |
-| C / TCC | tcc version 0.9.27 (x86_64 Linux) | 0.007 | 0.130 (0.130–0.140) | 0.130 (0.120–0.130) | 1.82 (1.56–1.87) | 10 |
-| Zig | 0.17.1 | 15.491 | 0.180 (0.160–0.180) | 0.020 (0.020–0.030) | 9.34 (8.84–9.34) | 3876 |
-| Java | javac 21.0.13.1 | 0.781 | 0.190 (0.190–0.200) | 0.520 (0.480–0.530) | 74.89 (73.88–78.64) | 3 |
-| Lua / LuaJIT | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.430 (0.410–0.450) | 0.420 (0.400–0.440) | 4.64 (3.90–4.68) |  |
-| Julia | julia version 1.13.4 |  | 0.550 (0.500–0.550) | 1.410 (1.360–1.440) | 235.53 (235.47–236.85) |  |
-| Goose · JIT | Goose v2026.4 --jit (TinyCC) |  | 0.610 (0.590–0.630) | 0.600 (0.580–0.610) | 14.54 (14.07–14.93) |  |
-| PHP | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 1.070 (1.010–1.080) | 1.050 (1.000–1.070) | 18.39 (18.08–18.51) |  |
+| Dart | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 2.939 | 0.010 (0.010–0.010) | 0.000 (0.000–0.000) | 12.64 (12.61–12.84) | 5877 |
+| Nim | Nim Compiler Version 2.4.2 [Linux: amd64] | 1.878 | 0.010 (0.010–0.010) | 0.010 (0.010–0.010) | 1.87 (1.82–1.87) | 111 |
+| Zig | 0.17.1 | 16.818 | 0.010 (0.010–0.010) | 0.000 (0.000–0.000) | 5.61 (5.09–5.85) | 3879 |
+| C / GCC | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.151 | 0.020 (0.020–0.020) | 0.010 (0.010–0.020) | 2.61 (2.61–2.91) | 21 |
+| C++ / GCC | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.169 | 0.020 (0.020–0.020) | 0.010 (0.010–0.010) | 2.36 (2.30–2.60) | 17 |
+| Python / CPython | Python 3.12.3 |  | 0.020 (0.020–0.020) | 0.010 (0.010–0.010) | 10.00 (9.70–10.26) |  |
+| V | V 0.5.2 ca8db7c | 0.770 | 0.020 (0.020–0.020) | 0.020 (0.020–0.020) | 4.73 (4.72–5.03) | 1005 |
+| JavaScript / Bun | 1.0.6 |  | 0.030 (0.030–0.040) | 0.020 (0.010–0.020) | 44.38 (43.11–44.83) |  |
+| C# | dotnet SDK 11.0.100 | 3.572 | 0.040 (0.040–0.040) | 0.030 (0.020–0.030) | 29.09 (28.81–29.46) | 7 |
+| JavaScript / Node.js | v24.18.0 |  | 0.040 (0.040–0.050) | 0.020 (0.020–0.030) | 47.38 (47.11–47.79) |  |
+| Python / PyPy | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.040 (0.040–0.050) | 0.020 (0.010–0.020) | 59.57 (58.91–60.69) |  |
+| C / TCC | tcc version 0.9.27 (x86_64 Linux) | 0.006 | 0.050 (0.050–0.050) | 0.050 (0.050–0.050) | 2.60 (2.60–2.60) | 11 |
+| Visual Basic | dotnet SDK 11.0.100 | 2.538 | 0.050 (0.050–0.050) | 0.030 (0.030–0.030) | 28.96 (28.36–29.34) | 7 |
+| JavaScript / Deno | deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) |  | 0.060 (0.050–0.060) | 0.030 (0.030–0.040) | 39.62 (38.82–40.38) |  |
+| Ruby | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.060 (0.060–0.070) | 0.040 (0.040–0.050) | 20.86 (20.57–21.37) |  |
+| Lua / LuaJIT | LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall. https://luajit.org/ |  | 0.100 (0.090–0.110) | 0.090 (0.090–0.110) | 4.15 (3.93–4.16) |  |
+| Java | javac 21.0.13.1 | 0.526 | 0.110 (0.090–0.110) | 0.210 (0.180–0.220) | 51.24 (49.52–51.24) | 4 |
+| Goose | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.267 | 0.170 (0.160–0.180) | 0.170 (0.160–0.170) | 2.83 (2.83–2.83) | 82 |
+| PHP | PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) |  | 0.230 (0.230–0.230) | 0.220 (0.220–0.220) | 18.14 (18.07–18.46) |  |
+| Julia | julia version 1.13.4 |  | 0.370 (0.350–0.380) | 1.380 (1.370–1.380) | 218.95 (216.70–219.57) |  |
+| Goose · JIT | Goose v2026.4 --jit (TinyCC) |  | 0.570 (0.550–0.600) | 0.560 (0.540–0.580) | 15.89 (15.82–15.96) |  |
+
+<details>
+<summary>Failures (3)</summary>
+
+- Go · bigint: completed in under 5 ms; omitted as an incomplete or no-op workload
+- Rust · bigint: completed in under 5 ms; omitted as an incomplete or no-op workload
+- Crystal · bigint: completed in under 5 ms; omitted as an incomplete or no-op workload
+
+</details>
 
 ### Numeric comb sort
 

@@ -545,6 +545,8 @@ if (operation === 'state') {
     'parse/bigint.go', 'parse/bigint.goose', 'parse/bigint.java', 'parse/bigint.jl',
     'parse/bigint.js', 'parse/bigint.lua', 'parse/bigint.nim', 'parse/bigint.php',
     'parse/bigint.py', 'parse/bigint.rb', 'parse/bigint.rs', 'parse/bigint.v',
+    'parse/bigint.vb', 'parse/bigint.zig', 'parse/data/bigint.tsv', 'parse/data/manifest.txt',
+    'parse/tools/main.go',
     'benchmarks/charts/bigint.svg', 'benchmarks/charts/bigint-memory.svg',
     'scripts/benchmark-all.mjs', 'scripts/repo.mjs',
   ];
