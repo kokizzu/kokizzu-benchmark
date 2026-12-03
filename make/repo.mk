@@ -151,7 +151,7 @@ repo-commit:
 	node scripts/repo.mjs commit "$(MESSAGE)"
 
 repo-commit-bigint:
-	node scripts/repo.mjs commit "Expand BigInt workload to 496,000 pair operations"
+	node scripts/repo.mjs commit "Optimize Goose BigInt arithmetic"
 
 repo-commit-num-comb:
 	node scripts/repo.mjs commit "Double numeric comb-sort input to 20 million"

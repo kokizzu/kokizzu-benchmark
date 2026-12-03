@@ -223,6 +223,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 
 | Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Goose | Goose v2026.4 + gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | 0.356 | 0.190 (0.190–0.190) | 0.190 (0.180–0.190) | 2.08 (2.08–2.08) | 82 |
 | JavaScript / Deno | deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) |  | 0.250 (0.240–0.250) | 0.240 (0.230–0.240) | 47.30 (45.58–47.57) |  |
 | Python / PyPy | Python 2.7.18 (7.3.9+dfsg-1, Apr 01 2022, 21:40:34) |  | 0.260 (0.260–0.270) | 0.230 (0.230–0.250) | 62.22 (61.94–62.81) |  |
 | JavaScript / Node.js | v24.18.0 |  | 0.340 (0.320–0.350) | 0.330 (0.310–0.340) | 55.35 (54.73–56.21) |  |
@@ -235,6 +236,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | Dart | Dart SDK version: 2.16.1 (stable) (Tue Feb 8 12:02:33 2022 +0100) on "linux_x64" | 3.337 | 0.770 (0.770–0.810) | 0.730 (0.730–0.770) | 43.20 (43.18–43.31) | 5877 |
 | Java | javac 21.0.13.1 | 0.581 | 0.780 (0.740–0.850) | 1.140 (1.100–1.180) | 283.57 (280.50–291.65) | 4 |
 | Ruby | ruby 2.7.6p219 (2022-04-12 revision c9c2245c0a) [x86_64-linux] |  | 0.890 (0.860–0.890) | 0.860 (0.840–0.860) | 22.30 (21.81–22.32) |  |
+| Goose · JIT | Goose v2026.4 --jit (TinyCC) |  | 1.100 (1.030–1.120) | 1.080 (1.010–1.100) | 15.80 (15.34–15.89) |  |
 | Julia | julia version 1.13.4 |  | 1.750 (1.730–2.000) | 2.600 (2.590–2.780) | 376.13 (375.74–403.58) |  |
 | Zig | 0.17.1 | 18.602 | 5.250 (5.240–5.380) | 0.720 (0.700–0.730) | 5.59 (5.34–5.59) | 3880 |
 | Rust | rustc 1.93.1 (01f6ddf75 2026-02-11) | 0.330 | 5.460 (5.080–5.510) | 5.440 (5.060–5.490) | 1.89 (1.82–1.89) | 3822 |
@@ -245,12 +247,10 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | C / TCC | tcc version 0.9.27 (x86_64 Linux) | 0.009 | 52.230 (51.780–52.570) | 51.700 (51.550–52.270) | 2.60 (2.60–2.60) | 11 |
 
 <details>
-<summary>Failures (4)</summary>
+<summary>Failures (2)</summary>
 
 - Lua / LuaJIT · bigint: exceeded the 60-second sample limit
 - PHP · bigint: exceeded the 60-second sample limit
-- Goose · JIT · bigint: exceeded the 60-second sample limit
-- Goose · bigint: exceeded the 60-second sample limit
 
 </details>
 
