@@ -575,6 +575,7 @@ if (operation === 'state') {
     'benchmarks/charts/assoc-memory.svg',
     'benchmarks/charts/assoc-small.svg',
     'benchmarks/charts/assoc-small-memory.svg',
+    'benchmarks/charts/num-comb-memory.svg',
     'benchmarks/charts/sort.svg',
     'benchmarks/charts/sort-memory.svg',
     'benchmarks/charts/sort-200k.svg',

@@ -249,7 +249,7 @@ repo-commit-judy:
 	node scripts/repo.mjs commit "Fix Judy array zero-value handling"
 
 repo-commit-report:
-	node scripts/repo.mjs commit "Clarify benchmark failure notes"
+	node scripts/repo.mjs commit "Keep unmeasured variants out of result tables"
 
 repo-commit-benchmark-routing:
 	node scripts/repo.mjs commit "Add safe missing-only benchmark runs"

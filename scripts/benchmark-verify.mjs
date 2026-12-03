@@ -39,6 +39,82 @@ function zigChartBarsAreGreen(svg, rows) {
   return rows.filter(row => /^Zig(?: ·|$)/.test(row[0])).every(row =>
     lines.some(line => line.includes(`>${row[0]}</text><rect`) && line.includes('fill="#2e8b57"')));
 }
+function restoreReportLabel(workload, label, group) {
+  const append = suffix => label.endsWith(suffix) ? label : `${label}${suffix}`;
+  if (workload === 'assoc' || workload === 'assoc-small') {
+    const small = workload === 'assoc-small' ? ' (small)' : '';
+    if (label === 'Goose') return `Goose · Associative map${small}`;
+    if (label === 'Goose · JIT') return `Goose · JIT · Associative map${small}`;
+    return workload === 'assoc-small' && label.startsWith('Goose · ') ? append(' (small)') : label;
+  }
+  if (workload === 'sort') {
+    const count = group.match(/^N=(.+)$/)?.[1];
+    return count ? append(` (N=${count})`) : label;
+  }
+  if (workload === 'json') {
+    const suffix = group === 'Dynamic map' ? ' · JSON dynamic map' : group === 'Typed record' ? ' · JSON typed record' : '';
+    return suffix ? append(suffix) : label;
+  }
+  if (workload === 'prime') {
+    const suffix = group === 'Segmented sieve' ? ' · prime (segmented sieve)' : group === 'Trial division' ? ' · prime' : '';
+    return suffix ? append(suffix) : label;
+  }
+  const suffix = { parse: ' · convert', bigint: ' · bigint', 'num-comb': ' · comb sort', 'str-comb': ' · scomb' }[workload];
+  return suffix ? append(suffix) : label;
+}
+function canonicalReportLabel(workload, label) {
+  if (workload === 'prime') {
+    if (label.endsWith(' · prime (trial division)')) return `${label.slice(0, -' (trial division)'.length)}`;
+    if (label.endsWith(' · Prime generation (segmented sieve)')) {
+      return `${label.slice(0, -'Prime generation (segmented sieve)'.length)}prime (segmented sieve)`;
+    }
+  }
+  if (label.startsWith('Goose')) {
+    const replacements = {
+      parse: ['Integer and floating-point conversion', 'convert'],
+      bigint: ['Big integer arithmetic', 'bigint'],
+      'num-comb': ['Numeric comb sort', 'comb sort'],
+      'str-comb': ['String comb sort', 'scomb'],
+      prime: ['Prime generation (segmented sieve)', 'prime (segmented sieve)'],
+    };
+    const [source, replacement] = replacements[workload] ?? [];
+    if (source && label.endsWith(` · ${source}`)) return `${label.slice(0, -source.length)}${replacement}`;
+  }
+  return label;
+}
+function reportMeasurementNoteOverlaps(readmeText) {
+  const overlaps = [];
+  let notesChecked = 0;
+  for (const [heading, slug] of workloads) {
+    const start = readmeText.indexOf(`### ${heading}`);
+    if (start < 0) continue;
+    const next = readmeText.indexOf('\n### ', start + heading.length + 4);
+    const section = readmeText.slice(start, next < 0 ? undefined : next);
+    const measured = new Set();
+    let group = '';
+    for (const line of section.split(/\r?\n/)) {
+      if (line.startsWith('#### ')) {
+        group = line.slice('#### '.length).trim();
+        continue;
+      }
+      if (!line.startsWith('| ') || line.startsWith('| Implementation') || line.startsWith('| ---')) continue;
+      const cells = line.split('|').slice(1, -1).map(cell => cell.trim());
+      const realTime = cells.length === 7 ? cells[3] : cells.length === 6 ? cells[2] : '';
+      if (!/^\d+(?:\.\d+)? \(/.test(realTime)) continue;
+      measured.add(canonicalReportLabel(slug, restoreReportLabel(slug, cells[0], group)));
+    }
+    for (const details of section.matchAll(/<details>([\s\S]*?)<\/details>/g)) {
+      for (const line of details[1].split(/\r?\n/).filter(item => item.startsWith('- '))) {
+        const separator = line.indexOf(': ');
+        if (separator < 0) continue;
+        notesChecked += 1;
+        const implementation = canonicalReportLabel(slug, line.slice(2, separator));
+        if (measured.has(implementation)) overlaps.push(`${heading}: ${implementation}`);
+      }
+    }
+  }
+  return { overlaps, notesChecked };
+}
 if (requestedWorkload && !workloads.some(([, slug]) => slug === requestedWorkload)) {
   throw new Error(`unknown workload: ${requestedWorkload}`);
 }
@@ -323,6 +399,30 @@ for (const [heading, slug] of workloads.filter(([, itemSlug]) => !requestedWorkl
 if (!readme.includes('JavaScript / Bun') || !readme.includes('JavaScript / Node.js') || !readme.includes('JavaScript / Deno')) {
   console.error('FAIL README must identify Bun, Node.js, and Deno JavaScript benchmarks');
   ok = false;
+}
+const noteOverlapAudit = reportMeasurementNoteOverlaps(readme);
+if (noteOverlapAudit.overlaps.length) {
+  console.error(`FAIL measured rows also listed under Failures: ${noteOverlapAudit.overlaps.join('; ')}`);
+  ok = false;
+} else {
+  console.log(`PASS Failure note audit: ${noteOverlapAudit.notesChecked} notes checked across all workloads; no implementation appears in both a timed table and the notes`);
+}
+const overlapRegression = reportMeasurementNoteOverlaps([
+  '### Prime generation',
+  '#### Trial division',
+  '| Implementation | Interpreter / compiler | Compile time (s) | Real time (s) | CPU time (s) | Peak RAM (MiB) | Binary size (KiB) |',
+  '| --- | --- | ---: | ---: | ---: | ---: | ---: |',
+  '| Python / CPython | Python 3.12.3 |  | 3.290 (3.100–3.980) | 3.250 (3.070–3.770) | 9.94 (9.01–9.96) |  |',
+  '<details>',
+  '<summary>Failures (1)</summary>',
+  '- Python / CPython · prime: exceeded the 60-second sample limit; not measured',
+  '</details>',
+].join('\n'));
+if (overlapRegression.overlaps.length !== 1 || !overlapRegression.overlaps[0].includes('Python / CPython · prime')) {
+  console.error('FAIL Failure note audit does not catch a timed Python row duplicated in the not-measured notes');
+  ok = false;
+} else {
+  console.log('PASS Failure note regression: timed Python / CPython rows are detected when also listed as not measured');
 }
 if (!readme.includes('32 GiB')) {
   console.error('FAIL README does not document the 32 GiB process limit');

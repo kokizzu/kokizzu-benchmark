@@ -1130,13 +1130,26 @@ function readPreviousResults() {
       const separator = line.indexOf(': ');
       if (separator < 0) continue;
       const implementation = line.slice(2, separator);
-      if (implementation.startsWith('Goose') && !implementation.startsWith('Goose · JIT · ')) continue;
       let reason = line.slice(separator + 2);
       if (/Command exited with non-zero status 124|Command terminated by signal 15/.test(reason)) {
         reason = 'previous run exceeded the 10-minute limit; not retried under the 60-second sample cap';
       }
-      previous.notMeasured.push({ workload, implementation, reason });
+      previous.notMeasured.push({ workload, implementation: normalizeResultLabel(workload, implementation), reason });
     }
+  }
+  const seenNotes = new Set();
+  previous.notMeasured = previous.notMeasured.filter((item) => {
+    const key = `${item.workload}\u0000${item.implementation}`;
+    if (seenNotes.has(key)) return false;
+    seenNotes.add(key);
+    return true;
+  });
+  const overlapping = previous.results.filter((item) =>
+    previous.notMeasured.some((note) => `${note.workload}\u0000${note.implementation}` === `${item.workload}\u0000${item.label}`));
+  if (overlapping.length) {
+    const overlappingKeys = new Set(overlapping.map((item) => `${item.workload}\u0000${item.label}`));
+    previous.results = previous.results.filter((item) => !overlappingKeys.has(`${item.workload}\u0000${item.label}`));
+    process.stdout.write(`Removed ${overlapping.length} stale measurement row(s) that also had an unmeasured note.\n`);
   }
   return previous;
 }
@@ -1440,6 +1453,16 @@ async function main() {
     compileMissingForWorkload(requestedWorkload, knownPlans);
   }
   deduplicateSharedCompileMeasurements(mainPlans());
+  const failedKeys = new Set([...failed, ...skipped].map((item) =>
+    `${item.workload}\u0000${normalizeResultLabel(item.workload, item.implementation)}`));
+  const staleResultRows = results.filter((item) => failedKeys.has(`${item.workload}\u0000${item.label}`));
+  if (staleResultRows.length) {
+    const staleKeys = new Set(staleResultRows.map((item) => `${item.workload}\u0000${item.label}`));
+    for (let index = results.length - 1; index >= 0; index -= 1) {
+      if (staleKeys.has(`${results[index].workload}\u0000${results[index].label}`)) results.splice(index, 1);
+    }
+    process.stdout.write(`Removed ${staleResultRows.length} stale measurement row(s) that also failed or timed out.\n`);
+  }
   const shouldUpdateReport = mode === 'render' || measuredThisRun.length > 0 || failed.length > 0 || currentSkips.length > 0 ||
     Boolean(priorForMode && results.length !== priorForMode.results.length);
   if (shouldUpdateReport) {
