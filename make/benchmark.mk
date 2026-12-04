@@ -146,7 +146,10 @@ benchmark-timsort-goose:
 benchmark-goose-prime:
 	bun scripts/benchmark-all.mjs goose-prime prime
 
-.PHONY: benchmark-goose-jit-prime-segmented-refresh
+.PHONY: benchmark-goose-prime-segmented-refresh benchmark-goose-jit-prime-segmented-refresh
+benchmark-goose-prime-segmented-refresh:
+	bun scripts/benchmark-all.mjs workload-refresh-variant prime "Goose · prime (segmented sieve)"
+
 benchmark-goose-jit-prime-segmented-refresh:
 	bun scripts/benchmark-all.mjs workload-refresh-variant prime "Goose · JIT · prime (segmented sieve)"
 

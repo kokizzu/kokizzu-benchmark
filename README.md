@@ -16,7 +16,7 @@ For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
 
-Measurements were last refreshed 2026-12-03 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process 3 times, with a 60-second limit per sample; samples that exceed it are listed under Failures. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate linear runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
+Measurements were last refreshed 2026-12-04 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process 3 times, with a 60-second limit per sample; samples that exceed it are listed under Failures. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate linear runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
 
 The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal are installed from upstream checksum-verified archives under the user account without sudo, with command links in `~/go/bin`. Goose used the local v2026.4 compiler. Goose JIT rows use `goose --jit` with TinyCC, so their measured time and peak RAM include compiler startup, compilation, and execution. Processes were capped at 32 GiB of virtual address space (256 GiB for Deno's V8 heap cage) and runs were sequential; Deno uses an 8 GiB V8 old-space limit and a checked 32 GiB peak-RSS ceiling.
 
@@ -382,8 +382,8 @@ Trial division uses N=25,000,000 (cutoff 24,999,999); segmented sieve uses N=200
 | Crystal | 11.707 | 0.550 (0.550–0.560) | 0.550 (0.550–0.550) | 2.92 (2.64–2.98) | 1296 |
 | Lua / LuaJIT |  | 0.570 (0.560–0.580) | 0.560 (0.560–0.570) | 2.66 (1.93–2.70) |  |
 | Julia |  | 0.660 (0.640–0.670) | 1.690 (1.690–1.690) | 205.08 (204.63–205.81) |  |
+| Goose · JIT |  | 0.780 (0.770–0.840) | 0.780 (0.760–0.830) | 9.44 (9.18–9.58) |  |
 | V | 0.348 | 0.790 (0.760–0.830) | 0.790 (0.760–0.820) | 2.43 (2.21–2.43) | 771 |
-| Goose · JIT |  | 0.830 (0.830–0.850) | 0.820 (0.820–0.840) | 9.21 (9.15–9.29) |  |
 | Python / PyPy |  | 1.150 (1.120–1.190) | 1.080 (1.040–1.110) | 95.66 (92.08–95.80) |  |
 | PHP |  | 4.250 (4.240–4.410) | 4.230 (4.200–4.370) | 18.30 (18.29–18.61) |  |
 | Ruby |  | 9.230 (8.850–9.250) | 9.180 (8.790–9.190) | 20.48 (20.02–20.80) |  |

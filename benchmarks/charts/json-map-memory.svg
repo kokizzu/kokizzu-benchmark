@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="798" viewBox="0 0 1240 798" role="img" aria-labelledby="title desc">
-<title id="title">JSON · Dynamic map memory comparison</title><desc id="desc">Median peak resident memory over 3 runs. Horizontal axis uses a linear MiB scale starting at zero. Measured 2026-12-03.</desc>
-<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">JSON · Dynamic map · median peak RAM</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-03 · MiB, linear scale · lower uses less memory</text>
+<title id="title">JSON · Dynamic map memory comparison</title><desc id="desc">Median peak resident memory over 3 runs. Horizontal axis uses a linear MiB scale starting at zero. Measured 2026-12-04.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">JSON · Dynamic map · median peak RAM</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-04 · MiB, linear scale · lower uses less memory</text>
 <line x1="260" y1="66" x2="260" y2="736" stroke="#d9e2ec" stroke-width="1"/><text x="260" y="760" text-anchor="middle" fill="#526173" font-size="13">0 MiB</text>
 <line x1="455" y1="66" x2="455" y2="736" stroke="#d9e2ec" stroke-width="1"/><text x="455" y="760" text-anchor="middle" fill="#526173" font-size="13">200 MiB</text>
 <line x1="650" y1="66" x2="650" y2="736" stroke="#d9e2ec" stroke-width="1"/><text x="650" y="760" text-anchor="middle" fill="#526173" font-size="13">400 MiB</text>

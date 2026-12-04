@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="768" viewBox="0 0 1240 768" role="img" aria-labelledby="title desc">
-<title id="title">Prime generation · trial division runtime comparison</title><desc id="desc">Median real runtime over 3 runs. Horizontal axis uses a linear seconds scale starting at zero. Measured 2026-12-03.</desc>
-<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">Prime generation · trial division · median real time</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-03 · seconds, linear scale · lower is faster</text>
+<title id="title">Prime generation · trial division runtime comparison</title><desc id="desc">Median real runtime over 3 runs. Horizontal axis uses a linear seconds scale starting at zero. Measured 2026-12-04.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/><text x="28" y="34" fill="#182333" font-family="sans-serif" font-size="23" font-weight="700">Prime generation · trial division · median real time</text><text x="28" y="57" fill="#526173" font-family="sans-serif" font-size="13">2026-12-04 · seconds, linear scale · lower is faster</text>
 <line x1="260" y1="66" x2="260" y2="706" stroke="#d9e2ec" stroke-width="1"/><text x="260" y="730" text-anchor="middle" fill="#526173" font-size="13">0 s</text>
 <line x1="520" y1="66" x2="520" y2="706" stroke="#d9e2ec" stroke-width="1"/><text x="520" y="730" text-anchor="middle" fill="#526173" font-size="13">20 s</text>
 <line x1="780" y1="66" x2="780" y2="706" stroke="#d9e2ec" stroke-width="1"/><text x="780" y="730" text-anchor="middle" fill="#526173" font-size="13">40 s</text>

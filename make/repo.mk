@@ -175,6 +175,10 @@ repo-commit-prime:
 repo-commit-prime-check:
 	node scripts/repo.mjs commit "Verify Goose prime checkpoints"
 
+.PHONY: repo-commit-goose-prime-segmented-refresh
+repo-commit-goose-prime-segmented-refresh:
+	node scripts/repo.mjs commit "Refresh Goose segmented-sieve benchmark"
+
 repo-commit-prime-split:
 	node scripts/repo.mjs commit "Compare prime algorithms separately"
 
