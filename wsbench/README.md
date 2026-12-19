@@ -1,7 +1,7 @@
 
 # Simple Echo WebSocket Benchmark
 
-This is a simple echo WebSocket benchmark for Bun/Node.js (uWebSockets), Go (nbio), and Goose (goose-http).
+This is a simple echo WebSocket benchmark for Bun/Node.js (uWebSockets), Go (Fib), and Goose (goose-http). The previous NBIO server remains as a benchmark-only baseline.
 
 benchmark plan:
 - 10,000 clients
@@ -12,8 +12,13 @@ benchmark plan:
 
 ```
 # go
+# Requires Go 1.27.3+; with GOTOOLCHAIN=auto, Go selects a compatible toolchain.
 go mod tidy
-go run go-nbio-server.go
+go run go-fib-server.go
+
+# verify both Go servers and compare Fib with the previous NBIO implementation
+make -C .. wsbench-go-check
+make -C .. wsbench-go-compare
 
 # bun
 curl -fsSL https://bun.sh/install | bash # for macOS, Linux, and WSL
@@ -35,7 +40,11 @@ make wsbench-goose-test # text/binary smoke test, then a bounded 10,000-client r
 go run go-gorilla-client.go localhost:8888
 ```
 
-## result
+The Fib server keeps the UseOnDataFrame option and echoes fragmented messages frame by frame, using valid Text/Continuation opcodes and the incoming FIN bits. The Go check target covers ordinary text and binary messages, the HTTP error response, and a raw fragmented-message exchange against Fib frame mode.
+
+## Historical results (pre-migration)
+
+The Go, Bun, and Node figures below are retained from the original README. The Go line used Go 1.20.5 and NBIO 1.3.16; its run date and host details were not recorded.
 
 ```
 go 1.20.5 nbio 1.3.16
@@ -90,6 +99,23 @@ rps: 114449.91 avg/max latency = 72.62ms/295.33ms elapsed 10.3
 59 MB RAM
 1.0 core usage
 ```
+
+## Fib vs NBIO result (2026-12-19)
+
+Measured on Pop!_OS 24.04, Linux 7.2.15, AMD Ryzen 9 5950X (32 logical CPUs), using Go 1.27.3, Fib v1.13.0, NBIO v1.6.8, and the same Gorilla WebSocket v1.5.3 load client. Both implementations used the same 10,000-client workload: each client sends one binary and one text message, then sleeps for 100 ms. Each trial has a 13-second launch window and uses the last five of 12 one-second cumulative samples. The order alternated by pair: NBIO/Fib, Fib/NBIO, NBIO/Fib.
+
+| Implementation | Pair | Mean RPS | Mean latency (ms) | Highest latency in late window (ms) | Peak server RSS (MiB) | Server CPU (cores) | Trial wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NBIO v1.6.8 | 1 | 192,352.49 | 0.80 | 295.52 | 68.8 | 5.46 | 13.3 |
+| Fib v1.13.0 | 1 | 185,940.98 | 1.07 | 685.01 | 52.2 | 3.78 | 13.4 |
+| Fib v1.13.0 | 2 | 192,778.03 | 0.52 | 410.02 | 40.4 | 3.82 | 13.4 |
+| NBIO v1.6.8 | 2 | 186,997.09 | 0.82 | 529.99 | 70.9 | 5.21 | 13.3 |
+| NBIO v1.6.8 | 3 | 189,460.26 | 1.20 | 575.03 | 74.4 | 5.32 | 13.3 |
+| Fib v1.13.0 | 3 | 188,139.98 | 0.98 | 534.97 | 49.1 | 3.77 | 13.3 |
+| NBIO mean | — | 189,603.28 | 0.94 | 466.85 | 71.4 | 5.33 | 13.3 |
+| Fib mean | — | 188,953.00 | 0.86 | 543.33 | 47.2 | 3.79 | 13.4 |
+
+Fib averaged 0.34% lower throughput, 8.51% lower mean latency, 33.89% lower peak server RSS, and 28.89% lower server CPU. The mean of each trial's highest late-window latency was 16.38% higher for Fib. Throughput was effectively similar in this run; the latency outliers favored NBIO. A process snapshot just before the benchmark showed concurrent build work and ClickHouse/browser activity, so these measurements describe a busy-host run and should be treated as indicative.
 
 ## Goose result (2026-12-03)
 
