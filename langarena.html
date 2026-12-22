@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>LangArena · Benchmark explorer</title>
+<style>
+:root {
+  --paper:#f6f8fb; --surface:#fff; --ink:#16223a; --muted:#566579; --rule:#dce3ec;
+  --subtle:#f1f5fa; --hover:#f3f7fe; --track:#e9eef6; --blue:#315bda; --a:#406ae4;
+  --b:#098b82; --teal:#06756e; --line:#ccd5e4; --tint:#eaf0ff;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --paper:#111620; --surface:#181f2b; --ink:#edf2ff; --muted:#acb9cd; --rule:#303b50;
+    --subtle:#202b3c; --hover:#212f45; --track:#2c394e; --blue:#a6bcff; --a:#83a3ff;
+    --b:#49c8ba; --teal:#67dcd1; --line:#43526c; --tint:#2a395c;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;max-width:100%}
+button,select,summary{cursor:pointer}
+button{background:none;padding:0;border:none}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus,select:focus{outline:3px solid var(--a);outline-offset:2px}
+button:disabled{opacity:.6;cursor:default}
+h1,h2,p{margin:0}
+.wrap{width:min(1220px,94%);margin:0 auto}
+header{background:var(--surface);border-bottom:1px solid var(--rule)}
+.brand,.top,.links,.tabs,.row,.facts,.actions,.legend,.compare-head,.counts{display:flex;align-items:center}
+.top,.compare-head,.counts{justify-content:space-between;gap:14px}
+.top{min-height:62px}
+.brand{gap:9px;font-size:19px;font-weight:730;letter-spacing:-.65px}
+.logo{display:flex;align-items:end;gap:3px;padding:6px;width:31px;height:31px;border-radius:8px;background:var(--a)}
+.logo i{background:var(--surface);width:5px;border-radius:1px}
+.logo i:first-child{height:40%}.logo i:nth-child(2){height:70%}.logo i:last-child{height:100%}
+.links{gap:20px}
+.links a{font-size:13px;text-decoration:none;color:var(--muted);font-weight:550}
+.links a:hover,.tabs a:hover{color:var(--blue)}
+.intro{padding:26px 0 18px}
+h1{font-size:clamp(24px,3.3vw,34px);font-weight:690;letter-spacing:-.04em;line-height:1.2}
+.facts{color:var(--muted);flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:13px}
+.facts span{display:inline-flex;align-items:center;gap:6px}
+.facts span+span:before{content:"";width:3px;height:3px;background:var(--muted);border-radius:50%;margin-right:10px}
+.tabs{gap:26px;flex-wrap:wrap;margin-bottom:-1px}
+.tabs a{text-decoration:none;font-weight:620;color:var(--muted);padding:9px 0 12px;border-bottom:3px solid transparent}
+.tabs a[aria-current]{color:var(--blue);border-color:var(--blue)}
+main{padding:22px 0 36px}
+.sheet{background:var(--surface);border:1px solid var(--rule);border-radius:13px;box-shadow:0 2px 4px #10204005}
+.row{gap:14px;align-items:end;padding:18px 20px;flex-wrap:wrap}
+.field{flex:1 1 200px;min-width:0;display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.field select,.field input,.action{height:38px;font-size:14px;font-weight:450;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:0 11px;min-width:0;width:100%}
+.field input::placeholder{color:var(--muted)}
+.action{width:auto;font-weight:550;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.action:hover{background:var(--subtle)}
+#findField{flex:0.75 1 155px}
+#scopeField{flex:1.18 1 242px}
+#measureField{flex:0.6 1 145px}
+.hint,.summary{padding:0 20px 16px;color:var(--muted);font-size:13px}
+.hint strong{color:var(--ink);font-weight:600}
+.grid{display:grid;align-items:center;column-gap:18px;padding:0 20px}
+.rank{grid-template-columns:32px minmax(167px,1.06fr) minmax(210px,1.82fr) 72px minmax(150px,1.25fr) 66px 50px}
+.single{grid-template-columns:32px minmax(167px,1.06fr) minmax(210px,1.82fr) 72px minmax(150px,1.25fr) 66px}
+.build{grid-template-columns:32px minmax(167px,1.13fr) minmax(162px,1.3fr) minmax(162px,1.3fr) 86px 85px 85px}
+.grid>*{min-width:0}
+.cols{position:sticky;z-index:2;top:0;background:var(--subtle);border-block:1px solid var(--rule);font-size:12px;line-height:1.3;font-weight:570;color:var(--muted);min-height:42px}
+.cols button{width:100%;min-height:42px;text-align:right;line-height:1.35}
+.cols button:hover,.cols [aria-sort] button{color:var(--blue)}
+.cols button.left{text-align:left}
+.cols [aria-sort=ascending] button:after{content:" ↑"}
+.cols [aria-sort=descending] button:after{content:" ↓"}
+.record{min-height:45px;border-bottom:1px solid var(--rule)}
+.record:last-child{border-bottom:0}
+.record:hover,.record:focus-within{background:var(--hover)}
+.pos{font:12px var(--mono);color:var(--muted);text-align:right}
+.name{display:flex;align-items:baseline;text-align:left;gap:7px;line-height:1.3;width:100%;padding:10px 0;overflow-wrap:anywhere;font-weight:620}
+.name:before{content:"›";align-self:flex-start;font:18px/1 var(--mono);color:var(--muted);transition:transform .12s}
+.name[aria-expanded=true]:before{transform:rotate(90deg)}
+.sub{color:var(--muted);font-size:12px;font-weight:450}
+.num{font:13px/1.5 var(--mono);text-align:right;white-space:nowrap}
+.best{font-weight:700;color:var(--blue)}
+.measure{display:flex;align-items:center;gap:12px}
+.rail-empty{flex:1}
+.measure .num{width:8ch}
+.measure.second .num{width:7ch}
+.rail{height:9px;flex:1;overflow:hidden;border-radius:2px;background:var(--track)}
+.bar{background:var(--a);height:100%;border-radius:2px}
+.second .bar{background:var(--b)}
+.wins{color:var(--muted)}
+.wins.positive{color:var(--teal);font-weight:650}
+.detail{padding:16px 24px;background:var(--subtle);border-bottom:1px solid var(--rule)}
+dl{margin:0;display:grid;gap:7px 18px;grid-template-columns:140px 1fr;font-size:13px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
+.empty,#loading,#failure{padding:30px 20px;text-align:center}
+#failure p{margin:12px 0}
+.explain{margin:19px 3px;color:var(--muted);font-size:13px;max-width:95ch}
+.explain summary{font-weight:610;color:var(--ink)}
+.explain p{margin-top:10px}
+.foot{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#pairFields .field:first-child,.leftText{color:var(--blue)}
+#pairFields .field:nth-child(3),.rightText{color:var(--teal)}
+.counts{font-size:14px;font-weight:620;flex-wrap:wrap}
+.split{display:flex;gap:0;height:9px;border-radius:3px;overflow:hidden;margin:9px 0 13px;background:var(--track)}
+.split span:first-child{background:var(--a)}.split span:last-child{background:var(--b);margin-left:auto}
+.pair{grid-template-columns:minmax(160px,1.1fr) minmax(74px,.45fr) minmax(220px,2fr) minmax(74px,.45fr)}
+.pair .num:last-child{text-align:left}
+.pair .metricName{overflow-wrap:anywhere;font-size:13px;padding:8px 0}
+.diff{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:linear-gradient(90deg,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px));height:100%;min-height:35px}
+.half{display:flex;align-items:center;padding:0 1px;gap:5px}
+.half:first-child{justify-content:flex-end}
+.half i{height:11px;background:var(--a);border-radius:2px}
+.half:last-child i{background:var(--b)}
+.half span{font:12px var(--mono);color:var(--muted);margin:0 6px}
+.ch{text-align:center}
+.pair .r{text-align:right}
+.overview{background:var(--hover);font-weight:610}
+.overview .num{font-weight:650}
+.tag{font-size:11px;font-weight:540;margin-left:6px;color:var(--muted)}
+@media(max-width:1060px){
+  .grid{column-gap:12px;padding:0 14px}
+  .rank{grid-template-columns:24px 1fr 1.35fr 62px 1fr 58px 45px}
+  .build{grid-template-columns:24px 1fr 1.25fr 1.25fr 77px 73px 73px}
+  .single{grid-template-columns:24px 1fr 1.35fr 62px 1fr 58px}
+  .row{padding:15px 14px;gap:10px}
+  .hint,.summary{padding:0 14px 15px}
+  .measure{gap:7px}
+}
+@media(max-width:860px){
+  .rank,.build{grid-template-columns:20px minmax(110px,1.4fr) 1fr 54px 1fr 54px 43px}
+  .build{grid-template-columns:20px minmax(110px,1.4fr) 1fr 1fr 66px 60px 68px}
+  .single{grid-template-columns:20px minmax(110px,1.4fr) 1fr 54px 1fr 54px}
+  .measure{flex-direction:column-reverse;gap:2px;align-items:end}
+  .rail{flex:none;width:100%;height:5px}
+  .pair{grid-template-columns:1fr 68px 1.35fr 68px}
+  .field,#scopeField,#findField,#measureField{flex:1 1 40%}
+  .actions{flex:1 1 40%;justify-content:flex-end}
+  .row .action{height:40px}
+  .grid{column-gap:10px}
+  .facts{gap:4px 10px}
+  .facts span+span:before{margin-right:3px}
+}
+@media(max-width:680px){
+  .wrap{width:95%}
+  .links,.tabs{gap:15px}
+  .links a{font-size:12px}
+  .brand{font-size:17px}
+  .tabs{font-size:13px}
+  .intro{padding:18px 0 10px}
+  .facts{font-size:12px}
+  .facts span+span:before{display:none}
+  .facts span:first-child{width:100%}
+  main{padding-top:13px}
+  .row{padding:13px 10px}
+  .field,#scopeField,#findField,#measureField{flex:1 1 100%}
+  #findField{flex-basis:53%}
+  .actions{flex:0 0 auto}
+  .field input,.field select,.row .action{height:43px}
+  .field input,.field select{font-size:16px}
+  #pairFields{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  #pairFields .field:nth-child(3){grid-column:1;grid-row:2}
+  #pairFields .field:last-child{grid-column:1/-1}
+  #swap{grid-column:2;grid-row:1/3;align-self:center}
+  .grid{padding:0 10px;column-gap:8px}
+  .cols{font-size:11px}
+  .rank,.single,.build{grid-template-columns:minmax(0,1.45fr) minmax(61px,1fr) minmax(62px,1fr) minmax(41px,.55fr)}
+  .rank .pos,.single .pos,.build .pos,.optional{display:none}
+  .name{font-size:13px;gap:3px;min-height:44px;align-items:center}
+  .name:before{align-self:center}
+  .name .sub{display:block;font-size:11px}
+  .num{font-size:12px}
+  .cols button{min-height:48px}
+  .pair{grid-template-columns:minmax(70px,1fr) 53px minmax(90px,1.35fr) 53px;column-gap:5px}
+  .pair .metricName{font-size:12px}
+  .pair .num{font-size:11px}
+  .half span{font-size:10px;margin:0 3px}
+  .counts{gap:4px 10px;font-size:13px}
+  .detail{padding:12px}
+  dl{grid-template-columns:1fr;gap:2px}
+  dd{margin-bottom:6px}
+  .hint,.summary{padding:0 10px 12px}
+}
+@media(max-width:385px){
+  .tabs,.links{gap:10px}
+  .links a{font-size:11px}
+  .grid{padding:0 6px;column-gap:5px}
+  .pair{padding:0 4px;column-gap:3px;grid-template-columns:1fr 48px 1.3fr 48px}
+  .pair .num{letter-spacing:-.25px}
+  .tag{display:block;margin:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>LangArena</div>
+      <div class="links">
+        <a href="https://github.com/kostya/LangArena/blob/master/results/2026-11-28-kostya-ms7c37.js">Source data ↗</a>
+        <a href="https://github.com/kostya/LangArena#benchmarking-methodology">Methodology ↗</a>
+      </div>
+    </div>
+    <div class="intro">
+      <h1>Language benchmarks</h1>
+      <div class="facts" id="facts"></div>
+    </div>
+    <nav class="tabs" aria-label="Results" hidden>
+      <a href="#rankings">Rankings</a>
+      <a href="#compare">Head to head</a>
+      <a href="#builds">Builds &amp; code</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="sheet" id="loading" role="status">Loading the 28 November 2026 results…</div>
+  <noscript>Enable JavaScript to load and compare the benchmark results.</noscript>
+  <div class="sheet" id="failure" role="alert" hidden>
+    <h2>Couldn’t load the results</h2>
+    <p>Retry the download or open a saved copy of the <a id="raw" target="_blank" rel="noopener">original results file</a>.</p>
+    <button type="button" class="action" id="retry">Retry</button>
+    <button type="button" class="action" id="openFile">Open file</button>
+    <input type="file" id="local" accept=".js,.json" hidden>
+    <p id="problem"></p>
+  </div>
+  <section class="sheet" id="viewer" aria-label="Benchmark results" hidden>
+    <div class="row" id="rankFields">
+      <label class="field" id="scopeField">Configurations<select id="scope"></select></label>
+      <label class="field" id="testField">Benchmark<select id="test"></select></label>
+      <label class="field" id="buildField" hidden>Compiler measure
+        <select id="buildMetric"><option value="time">Wall time (seconds)</option><option value="memory">Peak RSS (MB)</option></select>
+      </label>
+      <label class="field" id="findField">Find a configuration<input type="search" id="find" placeholder="e.g. Rust, Go" autocomplete="off"></label>
+      <div class="actions"><button class="action" id="export" type="button">CSV ↓</button></div>
+    </div>
+    <div class="row" id="pairFields" hidden>
+      <label class="field">A · Left<select id="first"></select></label>
+      <button type="button" id="swap" class="action" aria-label="Swap the two configurations">⇄ Swap</button>
+      <label class="field">B · Right<select id="second"></select></label>
+      <label class="field" id="measureField">Measure
+        <select id="measure"><option value="time">Runtime (s)</option><option value="rss">Peak RSS (MB)</option></select>
+      </label>
+    </div>
+    <div class="hint" id="hint" aria-live="polite"></div>
+    <div class="summary" id="summary" aria-live="polite" hidden></div>
+    <div id="results" role="table" aria-label="Measurements"></div>
+  </section>
+  <details class="explain" hidden>
+    <summary>How to read these results</summary>
+    <p id="method"></p>
+    <p>Runtime sums the timed parts of the selected tests after warmup. Memory is the mean of each test’s peak resident memory (RSS). Shorter bars mean less time or memory. Each ranking column starts at zero and scales to its largest value. The time multiple uses the quickest result in the selected group as 1×.</p>
+    <p>Wins count first-place finishes, including ties. Points use LangArena’s <a href="https://github.com/kostya/LangArena/blob/master/docs/gen.rb#L100-L141">normalized runtime scoring</a> from 0 to 100, averaged across tests. Higher scores are better. The reference times include the alternate configurations. Searching keeps the same ranks, scales and reference group.</p>
+    <p>Cold builds start without a build cache. Incremental builds follow a one-file change. A dash indicates no separate build or an unavailable size. Select a configuration name for the toolchain, build commands and additional measurements.</p>
+    <p>In head-to-head comparisons, the bar points toward the configuration that used less time or memory. Its length shows the saving as a percentage of the larger measurement. Each half ranges from 0% to 100%.</p>
+  </details>
+  <p class="foot" id="foot"></p>
+</main>
+<script>
+'use strict';
+const file = '2026-11-28-kostya-ms7c37.js';
+const source = 'https://raw.githubusercontent.com/kostya/LangArena/master/results/' + file;
+const revision = 'c5eec9fd27de5218f5d2fd44d531ed3764adb9c3';
+const backup = 'https://api.github.com/repos/kostya/LangArena/contents/results/' + file + '?ref=' + revision;
+const $ = id => document.getElementById(id);
+const node = (tag, cls = '', text = '') => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== '') e.textContent = text;
+  return e;
+};
+// Use a compensated sum for the floating-point scoring anchors, as in Ruby's Array#sum.
+function sum(values) {
+  let total=0, correction=0;
+  for (const x of values) {
+    const next=total+x;
+    correction += total>=x ? (total-next)+x : (x-next)+total;
+    total=next;
+  }
+  return total+correction;
+}
+const mean = values => sum(values)/values.length;
+const fmt = (x,digits=2) => x == null ? '—' : x.toLocaleString('en-US',
+  {minimumFractionDigits:digits, maximumFractionDigits:digits,useGrouping:false});
+const prettyTest = test => test.replace('::',' · ');
+const language = n => n.split('/')[0].replace(/^Nim\+\+$/, 'Nim');
+const sourceKey = n => ({'Go':'golang','C++':'cpp','F#':'fsharp','C#':'csharp','JS':'javascript'}[language(n)] || language(n).toLowerCase());
+const label = n => n.replace(/\/Default$/, '').replace('/Gcc','/GCC').replace('/PYPY','/PyPy');
+let data, runs, production, alternatives, representatives, view, order, csv;
+const groups = new Map();
+const initialSort = () => ({key:view === 'builds' ? 'cold' : 'time', dir:1});
+
+// The upstream .js is a JSON object. Never execute it as a script.
+async function download(url, headers = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(url, {headers, signal:controller.signal, credentials:'omit'});
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    return await response.json();
+  } finally { clearTimeout(timer); }
+}
+
+function prepare(d) {
+  if (d.date !== '2026-11-28' || !Array.isArray(d.tests) || !d.tests.length ||
+      !d.tests.every(t => typeof t === 'string') || !d.runs) throw Error('Expected ' + file);
+  const all = Object.keys(d.runs).filter(n => ['prod','hack'].includes(d.runs[n])).map(n => {
+    const key = sourceKey(n);
+    const t = d.tests.map(test => d[test+'-runtime']?.[n]);
+    const m = d.tests.map(test => d[test+'-mem-mb']?.[n]);
+    if (![...t,...m].every(x => Number.isFinite(x) && x>0)) throw Error('Incomplete results for '+n);
+    const build = d['build-cmd'][n] !== 'true';
+    const value = k => build && Number.isFinite(d[k]?.[n]) ? d[k][n] : null;
+    return {n, lang:language(n), group:d.runs[n], t, m, time:sum(t), rss:mean(m),
+      cold:value('compile-time-cold'), inc:value('compile-time-incremental'),
+      coldRSS:value('compile-memory-cold'), incRSS:value('compile-memory-incremental'),
+      lines:d['source-lines-count'][key], size:d['source-size-kb'][key],
+      gzip:d['source-gzip-size-kb'][key], binary:d['binary-size-kb'][n] || null};
+  });
+  // Match calc_anchors, performance and small_data in LangArena/docs/gen.rb.
+  const fast = all.filter(r => ['C/Gcc','C++/G++','Rust','Zig','D/LDC','Crystal'].includes(r.n));
+  if (!fast.length || !all.some(r => r.group==='prod')) throw Error('Missing reference configurations');
+  const round = v => Math.round(v*1000)/1000;
+  const refs = d.tests.map((_,i) => {
+    const times = all.map(r => r.t[i]);
+    return [Math.min(...times), mean(fast.map(r=>r.t[i])), mean(times), Math.max(...times)].map(round);
+  });
+  for (const r of all) {
+    r.scores = r.t.map((x,i) => {
+      const [low,quick,avg,high] = refs[i];
+      if (x<=low) return 100;
+      if (x<=quick) return 100-10*(x-low)/(quick-low);
+      if (x<=avg) return 90-40*(x-quick)/(avg-quick);
+      return x>=high*.99 ? 0 : 50-50*(x-avg)/(high-avg);
+    });
+    r.points = mean(r.scores);
+  }
+  return all;
+}
+
+function init(d,via) {
+  runs = prepare(d);
+  data = d;
+  production = runs.filter(r=>r.group==='prod');
+  alternatives = runs.filter(r=>r.group==='hack');
+  // Pick one configuration by full-suite runtime and hold it fixed across tests.
+  const best = new Map();
+  for (const r of production) {
+    if (!best.has(r.lang) || r.time<best.get(r.lang).time) best.set(r.lang,r);
+  }
+  representatives = Array.from(best.values());
+  groups.set('best',representatives).set('prod',production).set('hack',alternatives).set('all',runs);
+  const labels = ['Best per language','All production','Other configurations','All configurations'];
+  $('scope').replaceChildren(...Array.from(groups, ([key,g],i)=>new Option(labels[i]+' ('+g.length+')',key)));
+  $('test').replaceChildren(new Option('All '+d.tests.length+' tests','-1'),
+    ...d.tests.map((test,i)=>new Option(prettyTest(test),String(i))));
+  for (const id of ['first','second']) {
+    const select = $(id);
+    select.replaceChildren();
+    for (const [name,list] of [['Production',production],['Other configurations',alternatives]]) {
+      const group=node('optgroup');
+      group.label=name;
+      for (const r of [...list].sort((a,b)=>a.n.localeCompare(b.n))) group.append(new Option(r.n,r.n));
+      select.append(group);
+    }
+    select.value=id==='first'?'Rust':'Go';
+    if (!select.value) select.selectedIndex=id==='first'?0:1;
+  }
+  const date = new Date(d.date+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const machine=d.pc.replace(/ Processor (\d+)GB$/, ' · $1 GB RAM');
+  for (const part of [date, machine, d.arch,
+    d.tests.length+' tests',new Set(runs.map(r=>r.lang)).size+' languages',runs.length+' configurations']) {
+    $('facts').append(node('span','',part));
+  }
+  const skip = Object.values(d.runs).filter(g=>g==='pgo_gen').length;
+  $('method').textContent = 'The default view uses the quickest production configuration for each language over the full suite. The same set stays selected for individual tests. The file contains '+
+    production.length+' production configurations and '+alternatives.length+' others, including experimental or unsafe options. The '+skip+' profile-generation runs are excluded.';
+  $('foot').textContent = 'Source: kostya/LangArena · '+file+' · '+via;
+  $('loading').hidden=$('failure').hidden=true;
+  $('viewer').hidden=document.querySelector('nav').hidden=document.querySelector('details').hidden=false;
+  route();
+}
+
+function fail(message) {
+  $('loading').hidden=true;
+  $('failure').hidden=false;
+  $('problem').textContent=message;
+}
+async function load() {
+  $('loading').hidden=false;
+  $('failure').hidden=true;
+  try {
+    init(await download(source),'GitHub');
+  } catch {
+    try {
+      init(await download(backup,{Accept:'application/vnd.github.raw+json'}),'GitHub snapshot '+revision.slice(0,7));
+    } catch (err) { fail(err.message); }
+  }
+}
+
+function cell(cls='', text='', role='cell') {
+  const el=node('div',cls,text);
+  el.setAttribute('role',role);
+  return el;
+}
+function row(cls) { return cell('grid '+cls,'','row'); }
+function bar(x,max,digits,second=false) {
+  const el=cell('measure'+(second?' second':''));
+  if (x!=null) {
+    const rail=node('div','rail'), fill=node('div','bar');
+    fill.style.width=(max>0?100*x/max:0)+'%';
+    rail.append(fill);
+    rail.setAttribute('aria-hidden','true');
+    el.append(rail);
+  } else el.append(node('div','rail-empty'));
+  el.append(node('span','num',fmt(x,digits)));
+  return el;
+}
+function detailsFor(r) {
+  const el=cell('detail','','row'), box=cell(), dl=node('dl');
+  const items=[
+    ['Configuration',r.n+' · '+(r.group==='prod'?'production':'other')],
+    ['Version',data.version[r.n]],
+    ['Suite runtime',fmt(r.time,3)+' s · '+fmt(r.points)+' / 100 points · '+fmt(r.rss)+' MB mean peak RSS'],
+    ['Cold build',r.cold==null?'No separate build':fmt(r.cold)+' s · '+fmt(r.coldRSS)+' MB peak RSS'],
+    ['Incremental build',r.inc==null?'No separate build':fmt(r.inc)+' s · '+fmt(r.incRSS)+' MB peak RSS'],
+    ['Source',r.lines+' lines · '+fmt(r.size)+' KB · '+fmt(r.gzip)+' KB compressed'],
+    ['Binary',r.binary==null?'Unavailable':r.binary+' KB'],
+    ['Build command',r.cold==null?'—':data['build-cmd'][r.n]],
+    ['Run command',data['run-cmd'][r.n]]
+  ];
+  for (const [key,value] of items) dl.append(node('dt','',key),node('dd','',value??'—'));
+  box.append(dl); el.append(box);
+  return el;
+}
+function runName(r,owner) {
+  const el=cell('','','rowheader'), button=node('button','name');
+  const [name,...flags]=label(r.n).split('/'), title=node('span','',name);
+  if (flags.length) title.append(node('span','sub',' / '+flags.join('/')));
+  if ($('scope').value==='all' && r.group==='hack') title.append(node('span','tag','other'));
+  button.append(title);
+  button.setAttribute('aria-expanded','false');
+  button.setAttribute('aria-label',r.n+' details');
+  button.title=r.n+' · '+data.version[r.n];
+  let detail;
+  button.onclick=()=>{
+    if (detail) {detail.remove(); detail=null;}
+    else {detail=detailsFor(r); owner.after(detail);}
+    button.setAttribute('aria-expanded',String(!!detail));
+  };
+  el.append(button); return el;
+}
+function heading(layout,cols) {
+  const head=row(layout+' cols');
+  head.append(cell('pos','#','columnheader'));
+  for (const [key,title,cls='',description=''] of cols) {
+    const th=cell(cls,'','columnheader'), btn=node('button',key==='n'?'left':'',title);
+    if (key===order.key) th.setAttribute('aria-sort',order.dir>0?'ascending':'descending');
+    btn.dataset.sort=key;
+    btn.title=description || 'Sort by '+title;
+    btn.onclick=()=>{
+      order={key,dir:key===order.key?-order.dir:['wins','score'].includes(key)?-1:1};
+      ranking();
+      $('results').querySelector('[data-sort="'+key+'"]').focus({preventScroll:true});
+    };
+    th.append(btn);head.append(th);
+  }
+  return head;
+}
+function ranking() {
+  const builds=view==='builds', byMemory=$('buildMetric').value==='memory';
+  const group=groups.get($('scope').value);
+  const test=Number($('test').value), suite=test<0;
+  const layout=builds?'build':suite?'rank':'single';
+  const unit=byMemory?'MB':'s';
+  const cols=builds
+    ? [['n','Configuration'],['cold','Cold ('+unit+')'],['inc','Rebuild ('+unit+')'],['size','Source KB','optional'],['binary','Binary KB','optional'],['lines','Lines']]
+    : [['n','Configuration'],['time',(suite?'Total':'Time')+' (s)'],['ratio','× fastest','optional'],
+       ['rss',suite?'Avg peak (MB)':'Peak (MB)','','Resident memory, lower is better'],
+       ['score','Points',suite?'optional':'','Normalized runtime score out of 100'],
+       ...(suite?[['wins','Wins','','First-place finishes, including ties']]:[])];
+  const quickest=data.tests.map((_,i)=>Math.min(...group.map(r=>r.t[i])));
+  const baseline=suite?Math.min(...group.map(r=>r.time)):quickest[test];
+  const records=group.map(r=>{
+    const time=suite?r.time:r.t[test];
+    return {r,n:r.n,time,ratio:time/baseline,rss:suite?r.rss:r.m[test],score:suite?r.points:r.scores[test],
+      wins:r.t.filter((v,i)=>v===quickest[i]).length,lines:r.lines,size:r.size,binary:r.binary,
+      cold:byMemory?r.coldRSS:r.cold,inc:byMemory?r.incRSS:r.inc};
+  });
+  const largest=key=>Math.max(...records.map(v=>v[key]??0));
+  const firstMax=largest(builds?'cold':'time'),secondMax=largest(builds?'inc':'rss');
+  const key=order.key;
+  records.sort((p,q)=>{
+    const a=p[key],b=q[key];
+    if (a==null || b==null) return (a==null)-(b==null);
+    return (key==='n'?a.localeCompare(b):a-b)*order.dir || p.time-q.time;
+  });
+  let rank=0;
+  records.forEach((v,i)=>{
+    if (!i || v[key]!==records[i-1][key]) rank=i+1;
+    v.rank=v[key]==null?'—':String(rank);
+  });
+  const query=$('find').value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+  const shown=records.filter(v=>!query.length || query.some(q=>v.n.toLowerCase().includes(q)));
+  const scope=$('scope').value;
+  const note=scope==='best'?'Each language uses its fastest production configuration across the full suite.':
+    scope==='prod'?'Production configurations only.':'Includes nonstandard builds and runtimes. Some disable safety checks.';
+  $('hint').textContent=(query.length?shown.length+' of '+records.length+' shown. ':'')+note+' '+
+    (builds?'Each column has its own scale. A dash marks a missing value or no separate build.':
+     'Shorter bars mean less time or memory.'+(suite?' Wins include ties.':''));
+  const body=document.createDocumentFragment();
+  body.append(heading(layout,cols));
+  csv=[cols.map(c=>c[1]),...shown.map(v=>cols.map(([k])=>v[k]))];
+  for (const v of shown) {
+    const el=row(layout+' record');
+    el.append(cell('pos',v.rank),runName(v.r,el));
+    if (builds) {
+      el.append(bar(v.cold,firstMax,2),bar(v.inc,secondMax,2,true),cell('num optional',fmt(v.size)),
+        cell('num optional',v.binary?.toLocaleString('en-US')??'—'),cell('num',v.lines.toLocaleString('en-US')));
+    } else {
+      el.append(bar(v.time,firstMax,3),cell('num optional'+(v.ratio===1?' best':''),fmt(v.ratio)+'×'),
+        bar(v.rss,secondMax,1,true),cell('num'+(suite?' optional':''),fmt(v.score,1)));
+      if (suite) el.append(cell('num wins'+(v.wins?' positive':''),String(v.wins)));
+    }
+    body.append(el);
+  }
+  $('results').replaceChildren(body);
+  if (!shown.length) $('results').append(node('p','empty','No configurations match this search.'));
+  $('export').disabled=!shown.length;
+}
+
+function keepDistinct() {
+  for (const [x,y] of [['first','second'],['second','first']]) {
+    for (const opt of $(x).options) opt.disabled=opt.value===$(y).value;
+  }
+}
+function compare() {
+  keepDistinct();
+  const a=runs.find(r=>r.n===$('first').value), b=runs.find(r=>r.n===$('second').value);
+  const memory=$('measure').value==='rss', metric=memory?'m':'t', unit=memory?'MB':'s';
+  const delta=(x,y)=>(x-y)/Math.max(x,y);
+  const rows=data.tests.map((name,i)=>{
+    const x=a[metric][i],y=b[metric][i];
+    return {name:prettyTest(name),x,y,change:delta(x,y)};
+  }).sort((p,q)=>p.change-q.change);
+  const aw=rows.filter(r=>r.x<r.y).length, bw=rows.filter(r=>r.y<r.x).length;
+  const tie=rows.length-aw-bw;
+  const counts=node('div','counts');
+  counts.append(node('div','leftText',a.n+' · '+aw+' wins'));
+  if (tie) counts.append(node('div','',tie+' tied'));
+  counts.append(node('div','rightText',b.n+' · '+bw+' wins'));
+  const split=node('div','split');
+  for (const n of [aw,bw]) {
+    const segment=node('span');
+    segment.style.width=100*n/rows.length+'%'; split.append(segment);
+  }
+  const total=memory?'rss':'time',x=a[total],y=b[total];
+  const saved=Math.abs(delta(x,y))*100;
+  const message=x===y?'The aggregate results are tied.':(x<y?a.n:b.n)+' used '+fmt(saved,1)+'% less '+
+    (memory?'memory on average':'time overall')+' than '+(x>y?a.n:b.n)+'.';
+  $('summary').replaceChildren(counts,split,node('p','',message));
+  const body=document.createDocumentFragment(), header=row('pair cols');
+  header.append(cell('','Benchmark','columnheader'),cell('leftText r','A ('+unit+')','columnheader'),
+    cell('ch','Saving vs. larger value','columnheader'),cell('rightText','B ('+unit+')','columnheader'));
+  body.append(header);
+  rows.unshift({name:memory?'Mean peak RSS':'Total runtime',x,y,change:delta(x,y)});
+  rows.forEach((r,i)=>{
+    const el=row('pair record'+(i===0?' overview':''));
+    const diff=cell('diff'),left=node('div','half'),right=node('div','half');
+    const pct=Math.abs(r.change)*100;
+    const amount=pct===0?'Tie':pct<0.1?'<0.1%':fmt(pct,1)+'%';
+    const bar=node('i');
+    bar.style.width=pct+'%';
+    const text=node('span','',amount);
+    if (r.change<0) {left.append(bar);right.append(text);}
+    else {right.append(bar);left.append(text);}
+    const desc=r.change===0?'Tie':(r.change<0?a.n:b.n)+' used '+amount+' less '+(memory?'memory':'time');
+    diff.setAttribute('aria-label',desc);
+    diff.append(left,right);
+    el.title=desc;
+    const precision=memory?2:3;
+    el.append(cell('metricName',r.name,'rowheader'),cell('num'+(r.change<0?' leftText':''),fmt(r.x,precision)),
+      diff,cell('num'+(r.change>0?' rightText':''),fmt(r.y,precision)));
+    body.append(el);
+  });
+  $('results').replaceChildren(body);
+}
+
+function route() {
+  const path=location.hash.slice(1);
+  view=['builds','compare'].includes(path)?path:'rankings';
+  document.querySelectorAll('.tabs a').forEach(link=>{
+    if (link.hash==='#'+view) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  $('rankFields').hidden=$('hint').hidden=view==='compare';
+  $('pairFields').hidden=$('summary').hidden=view!=='compare';
+  $('testField').hidden=view!=='rankings';
+  $('buildField').hidden=view!=='builds';
+  order=initialSort();
+  if (view==='compare') compare(); else ranking();
+}
+function exportRows() {
+  const field=x=>'"'+String(x??'').replaceAll('"','""')+'"';
+  const content=csv.map(r=>r.map(field).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+  const link=node('a');
+  link.href=url;
+  const selection=view==='rankings'&&$('test').value!=='-1'?'-'+data.tests[$('test').value].replace('::','-'):'';
+  link.download='langarena-'+data.date+'-'+view+selection+'.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+window.addEventListener('hashchange',()=>{if(data)route();});
+$('scope').onchange=ranking;
+$('find').oninput=ranking;
+$('test').onchange=$('buildMetric').onchange=()=>{order=initialSort();ranking();};
+$('first').onchange=$('second').onchange=$('measure').onchange=compare;
+$('swap').onclick=()=>{
+  const temp=$('first').value;
+  $('first').value=$('second').value;
+  $('second').value=temp;
+  compare();
+};
+$('export').onclick=exportRows;
+$('raw').href=source;
+$('retry').onclick=load;
+$('openFile').onclick=()=>$('local').click();
+$('local').onchange=async e=>{
+  const f=e.target.files[0];
+  if (!f) return;
+  try { init(JSON.parse(await f.text()),'Local file'); }
+  catch (err) { fail(err.message); }
+  e.target.value='';
+};
+load();
+</script>
+</body>
+</html>
