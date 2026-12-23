@@ -16,7 +16,7 @@ For database benchmark moved [here](https://github.com/kokizzu/hugedbbench/)
 
 ## Comparative language benchmarks
 
-Measurements were last refreshed 2026-12-04 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process 3 times, with a 60-second limit per sample; samples that exceed it are listed under Failures. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate linear runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
+Measurements were last refreshed 2026-12-23 on AMD Ryzen 9 5950X 16-Core Processor. Compile time is one separate build measurement taken outside the timed runs; it is blank for programs without a separate build, including Goose JIT where compilation is included in the timed run. Each program was started in a fresh process 3 times, with a 60-second limit per sample; samples that exceed it are listed under Failures. Tables are sorted by median real time; parenthesized values show min–max. Each workload has separate linear runtime and median peak-RSS charts. `/usr/bin/time` reports CPU seconds, real seconds, and peak RSS; RAM is converted from KiB to MiB. Binary size is rounded up to whole KiB and is blank when no standalone binary is emitted. Variants finishing under 5 ms are omitted as incomplete or no-op workloads.
 
 The benchmark programs and pinned source dependencies were taken from this checkout. Go modules were fetched at the exact versions in `assoc/go.mod` through the official Go module proxy with checksum database verification, then verified offline against `assoc/go.sum`; subsequent Go builds ran with module downloads disabled. Julia, Nim, and Crystal are installed from upstream checksum-verified archives under the user account without sudo, with command links in `~/go/bin`. Goose used the local v2026.4 compiler. Goose JIT rows use `goose --jit` with TinyCC, so their measured time and peak RAM include compiler startup, compilation, and execution. Processes were capped at 32 GiB of virtual address space (256 GiB for Deno's V8 heap cage) and runs were sequential; Deno uses an 8 GiB V8 old-space limit and a checked 32 GiB peak-RSS ceiling.
 
@@ -26,6 +26,7 @@ Toolchain versions are listed once here; implementation measurements and failure
 
 | Toolchain | Version | Used by |
 | --- | --- | --- |
+| Blood | blood 0.0.19 (#5e13f0cd, store vintage #c0ae8ad1) | Numeric comb sort |
 | C / GCC | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | Associative map, Associative map (small), Big integer arithmetic, Integer and floating-point conversion, JSON serialization and deserialization, Numeric comb sort, String comb sort |
 | C / TCC | tcc version 0.9.27 (x86_64 Linux) | Associative map, Associative map (small), Big integer arithmetic, Integer and floating-point conversion, Numeric comb sort, String comb sort |
 | C# | dotnet SDK 11.0.100 | Associative map, Big integer arithmetic, Integer and floating-point conversion, JSON serialization and deserialization, Numeric comb sort, Prime generation, Sorting algorithms |
@@ -297,6 +298,7 @@ Sixteen rounds of 10,000 deterministic values per width. Converts signed 32-bit 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Rust | 0.154 | 1.050 (1.020–1.070) | 0.970 (0.920–0.980) | 153.63 (153.38–153.64) | 3803 |
 | Go | 2.921 | 1.080 (1.020–1.120) | 1.000 (0.950–1.030) | 155.08 (154.83–155.08) | 2342 |
+| Blood | 0.568 | 1.090 (1.090–1.110) | 0.990 (0.990–1.020) | 153.07 (152.82–153.57) | 115 |
 | Goose | 0.111 | 1.130 (1.080–1.250) | 1.040 (1.000–1.150) | 153.08 (153.05–153.08) | 78 |
 | C++ / GCC | 0.095 | 1.230 (1.210–1.240) | 1.140 (1.130–1.150) | 155.00 (154.70–155.22) | 16 |
 | C# | 3.085 | 1.270 (1.260–1.300) | 1.180 (1.160–1.210) | 172.86 (172.63–173.38) | 5 |

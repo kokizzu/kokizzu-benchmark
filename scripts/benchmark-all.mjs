@@ -13,12 +13,12 @@ const repetitions = 3;
 const sampleTimeoutMs = 60 * 1000;
 const addressSpaceLimitBytes = 32 * 1024 ** 3;
 const limitCommand = '/usr/bin/prlimit';
-const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
+const sourceExtensions = new Set(['.blood', '.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
 const versionCommands = {
   gcc: ['--version'], 'g++': ['--version'], go: ['version'], javac: ['-version'], java: ['--version'],
   bun: ['--version'], node: ['--version'], deno: ['--version'], pypy: ['--version'], python3: ['--version'], luajit: ['-v'], ruby: ['--version'],
   php: ['--version'], julia: ['--version'], v: ['-version'], nim: ['--version'], crystal: ['--version'],
-  dart: ['--version'], tcc: ['--version'], rustc: ['--version'], cargo: ['--version'], dotnet: ['--version'], zig: ['version'],
+  dart: ['--version'], blood: ['--version'], tcc: ['--version'], rustc: ['--version'], cargo: ['--version'], dotnet: ['--version'], zig: ['version'],
 };
 const workloadInfo = {
   assoc: { title: 'Associative map', description: '12,000,000 entries (the large associative-map workload).' },
@@ -67,13 +67,14 @@ const offlineEnv = {
 };
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'kokizzu-benchmark-rerun-'));
 const userBins = process.env.HOME
-  ? [path.join(process.env.HOME, 'go', 'bin'), path.join(process.env.HOME, '.local', 'bin')]
+  ? [path.join(process.env.HOME, 'go', 'bin'), path.join(process.env.HOME, '.local', 'bin'), path.join(process.env.HOME, '.blood', 'bin')]
   : [];
 for (const userBin of userBins) {
   if (userBin && !(process.env.PATH ?? '').split(path.delimiter).includes(userBin)) {
     process.env.PATH = `${userBin}${path.delimiter}${process.env.PATH ?? ''}`;
   }
 }
+offlineEnv.PATH = process.env.PATH;
 const chartsDir = path.join(root, 'benchmarks', 'charts');
 const resultsTsvPath = path.join(root, 'benchmarks', 'results.tsv');
 const resultTsvColumns = [
@@ -315,6 +316,8 @@ function buildPlans(workload, sourcePath, relativePath) {
     add({ suffix: 'Crystal', command: 'crystal', compileArgs: ['build', '--release', '-o', artifact, sourcePath], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   } else if (extension === '.dart') {
     add({ suffix: 'Dart', command: 'dart', compileArgs: ['compile', 'exe', sourcePath, '-o', artifact], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
+  } else if (extension === '.blood') {
+    add({ suffix: 'Blood', command: 'blood', compileArgs: ['--db', path.join(tmpRoot, 'blood-db'), 'build', '-o', artifact, '--release', '--opt=3'], runCommand: artifact, runArgs: [], binary: artifact, cwd: directory });
   } else if (extension === '.rs') {
     if (workload === 'json' && fs.existsSync(path.join(directory, 'Cargo.toml'))) {
       const targetDir = `${artifact}-target`;
@@ -352,7 +355,7 @@ function collectSources(workload) {
   if (!fs.existsSync(directory)) return [];
   const found = [];
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.isFile() && sourceExtensions.has(path.extname(entry.name).toLowerCase())) {
+    if (entry.isFile() && entry.name !== 'package.blood' && sourceExtensions.has(path.extname(entry.name).toLowerCase())) {
       if (parseWorkload && !entry.name.startsWith(workload === 'parse' ? 'convert.' : 'bigint.')) continue;
       if (workload === 'assoc' && entry.name === 'judy-findbug.cpp') continue;
       found.push({ absolute: path.join(directory, entry.name), relative: `${parseWorkload ? 'parse' : workload}/${entry.name}` });
@@ -444,7 +447,7 @@ function toolchainIdForDisplay(display) {
     'Python / CPython': 'python3', 'Python / PyPy': 'pypy', 'Lua / LuaJIT': 'luajit',
     'Goose': 'goose', 'Goose JIT': 'goose', 'Visual Basic': 'dotnet', 'C#': 'dotnet',
     'Rust': 'rustc', 'Java': 'javac', 'Go': 'go', 'V': 'v', 'Zig': 'zig', 'Nim': 'nim',
-    'Crystal': 'crystal', 'Dart': 'dart', 'Ruby': 'ruby', 'PHP': 'php', 'Julia': 'julia',
+    'Crystal': 'crystal', 'Dart': 'dart', 'Blood': 'blood', 'Ruby': 'ruby', 'PHP': 'php', 'Julia': 'julia',
   };
   return ids[display] ?? display.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }

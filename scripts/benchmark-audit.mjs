@@ -4,13 +4,15 @@ import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const workloads = ['assoc', 'assoc-small', 'num-comb', 'prime', 'parse', 'json', 'bigint', 'sort', 'str-comb'];
-const sourceExtensions = new Set(['.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.goose', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
+const sourceExtensions = new Set(['.blood', '.c', '.cc', '.cpp', '.cr', '.cs', '.dart', '.go', '.goose', '.java', '.jl', '.js', '.lua', '.nim', '.php', '.py', '.rb', '.rs', '.v', '.vb', '.zig']);
+const bloodBin = path.join(process.env.HOME ?? '', '.blood', 'bin');
+if (process.env.HOME && !(process.env.PATH ?? '').split(path.delimiter).includes(bloodBin)) process.env.PATH = `${bloodBin}${path.delimiter}${process.env.PATH ?? ''}`;
 const tools = [
   ['gcc', ['--version']], ['g++', ['--version']], ['go', ['version']], ['javac', ['-version']],
   ['java', ['--version']], ['bun', ['--version']], ['node', ['--version']], ['pypy', ['--version']], ['pypy3', ['--version']],
   ['python3', ['--version']], ['lua', ['-v']], ['luajit', ['-v']], ['ruby', ['--version']],
   ['php', ['--version']], ['julia', ['--version']], ['v', ['-version']], ['nim', ['--version']],
-  ['crystal', ['--version']], ['dart', ['--version']], ['tcc', ['--version']], ['rustc', ['--version']], ['zig', ['version']],
+  ['crystal', ['--version']], ['dart', ['--version']], ['blood', ['--version']], ['tcc', ['--version']], ['rustc', ['--version']], ['zig', ['version']],
   ['dotnet', ['--list-sdks']],
   ['/usr/bin/prlimit', ['--version']],
 ];
@@ -34,7 +36,7 @@ for (const workload of workloads) {
   if (!fs.existsSync(dir)) continue;
   const prefix = workload === 'parse' ? 'convert.' : workload === 'bigint' ? 'bigint.' : '';
   const files = fs.readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && (!prefix || entry.name.startsWith(prefix)) && sourceExtensions.has(path.extname(entry.name).toLowerCase()))
+    .filter((entry) => entry.isFile() && entry.name !== 'package.blood' && (!prefix || entry.name.startsWith(prefix)) && sourceExtensions.has(path.extname(entry.name).toLowerCase()))
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b));
   process.stdout.write(`${workload}: ${files.length ? files.join(', ') : '(no sources)'}\n`);
@@ -137,7 +139,7 @@ const makefileSources = [path.join(root, 'Makefile'), ...fs.readdirSync(makeDire
   .filter((name) => name.endsWith('.mk'))
   .map((name) => path.join(makeDirectory, name))];
 const makefile = makefileSources.map((source) => fs.readFileSync(source, 'utf8')).join('\n');
-for (const target of ['benchmark-v', 'benchmark-toolchains', 'benchmark-toolchains-plan', 'benchmark-update-v', 'benchmark-install-toolchains', 'benchmark-toolchains-verify', 'benchmark-goose-check', 'benchmark-goose-hat-trie', 'benchmark-goose-sort']) {
+for (const target of ['benchmark-v', 'benchmark-toolchains', 'benchmark-toolchains-plan', 'benchmark-update-v', 'benchmark-install-toolchains', 'benchmark-toolchains-verify', 'benchmark-goose-check', 'benchmark-goose-hat-trie', 'benchmark-goose-sort', 'benchmark-blood-num-comb']) {
   if (!new RegExp(`^${target}:`, 'm').test(makefile)) throw new Error(`missing Makefile target ${target}`);
 }
 process.stdout.write('Toolchain installer syntax and benchmark targets: ok\n');

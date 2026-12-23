@@ -18,6 +18,7 @@ const implementationColors = [
   ['Zig ·', '#2e8b57'],
   ['Dart ·', '#0086a8'],
   ['V ·', '#568f31'],
+  ['Blood ·', '#9b2c4a'],
 ];
 
 export function implementationColor(label) {

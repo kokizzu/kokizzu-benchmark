@@ -1,0 +1,39 @@
+namespace comb
+
+const N: u64 = 20_000_000
+
+fn next_gap(gap: u64) -> u64 {
+    let next = gap * 10 / 13
+    if next == 9 || next == 10 { return 11 }
+    if next < 1 { return 1 }
+    next
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let values: Vec<f64> = Vec.with_capacity(N)
+    for index in 0..N {
+        values.push((N - index).to_f64())
+    }
+
+    let gap = values.len()
+    let swapped = false
+    loop {
+        swapped = false
+        gap = next_gap(gap)
+        for index in 0..(values.len() - gap) {
+            if values[index] > values[index + gap] {
+                swapped = true
+                let temporary = values[index]
+                values[index] = values[index + gap]
+                values[index + gap] = temporary
+            }
+        }
+        if !(gap > 1 || swapped) { break }
+    }
+
+    let sorted = true
+    for index in 1..values.len() {
+        if values[index] < values[index - 1] { sorted = false }
+    }
+    if !sorted { std.sys.Stdio.write_out("!")? }
+}

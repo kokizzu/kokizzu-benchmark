@@ -86,6 +86,10 @@ benchmark-zig-sort:
 benchmark-zig-str-comb:
 	bun scripts/benchmark-all.mjs zig str-comb
 
+.PHONY: benchmark-blood-num-comb
+benchmark-blood-num-comb:
+	bun scripts/benchmark-all.mjs workload-refresh-variant num-comb "Blood · comb sort"
+
 benchmark-goose-check:
 	bun scripts/benchmark-goose-check.mjs
 

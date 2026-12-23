@@ -1,0 +1,5 @@
+Package {
+    name: "comb"
+    version: "0.1.0"
+    entry: "comb.main"
+}
